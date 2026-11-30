@@ -9661,24 +9661,24 @@
   "n": 2
  },
  "scan": {
-  "seq": 1090,
-  "started": "2026-11-30 08:42:44.622000",
-  "finished": "2026-11-30 08:45:24.298641",
-  "seconds": 159,
+  "seq": 1091,
+  "started": "2026-11-30 08:47:01.462664",
+  "finished": "2026-11-30 08:47:17.940990",
+  "seconds": 16,
   "status": "SUCCESS",
-  "note": "api requests 201 ok 191 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 3",
+  "note": "api requests 18 ok 0 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 0",
   "api": {
-   "calls": 201,
-   "ok": 191,
+   "calls": 18,
+   "ok": 0,
    "rate_limited": 0,
    "skipped": 0,
    "deadline_skips": 0,
    "failed": 0,
    "mem_hits": 0,
-   "disk_hits": 0
+   "disk_hits": 191
   },
   "errors": 0,
-  "messages": 3
+  "messages": 0
  },
  "paper": {
   "E_BUY_v1": {
