@@ -5323,8 +5323,8 @@
    "date": "2026-11-27",
    "uhi": 126400.0,
    "ulo": 122910.0,
-   "ulast": 123885.0,
-   "uat": "2026-12-01 19:47:01.664813",
+   "ulast": 124031.0,
+   "uat": "2026-12-01 19:47:59.710714",
    "best_px": 126251.0,
    "worst_px": 124000.0,
    "mfe_R": 0.403,
@@ -5354,8 +5354,8 @@
    "date": "2026-11-27",
    "uhi": 126400.0,
    "ulo": 122910.0,
-   "ulast": 123885.0,
-   "uat": "2026-12-01 19:47:01.664813",
+   "ulast": 124031.0,
+   "uat": "2026-12-01 19:47:59.710714",
    "best_px": 125816.0,
    "worst_px": 124000.0,
    "mfe_R": -0.02,
@@ -5385,11 +5385,11 @@
    "date": "2026-11-30",
    "uhi": 330.0,
    "ulo": 312.1,
-   "ulast": 328.2,
-   "uat": "2026-12-01 19:47:01.664813",
-   "best_px": 329.9,
+   "ulast": 328.6,
+   "uat": "2026-12-01 19:47:59.710714",
+   "best_px": 330.0,
    "worst_px": 311.1,
-   "mfe_R": 0.232,
+   "mfe_R": 0.235,
    "mae_R": -0.35,
    "excursion_measure": "15-min candle highs/lows",
    "excursion_upd": "2026-12-01 19:30:00",
@@ -5498,11 +5498,11 @@
    "date": "2026-12-01",
    "uhi": 329.2,
    "ulo": 317.2,
-   "ulast": 328.2,
-   "uat": "2026-12-01 19:47:01.664813",
-   "best_px": 329.9,
+   "ulast": 328.6,
+   "uat": "2026-12-01 19:47:59.710714",
+   "best_px": 330.0,
    "worst_px": 316.8,
-   "mfe_R": 1.263,
+   "mfe_R": 1.274,
    "mae_R": -0.116,
    "excursion_measure": "15-min candle highs/lows",
    "excursion_upd": "2026-12-01 19:30:00",
@@ -10237,21 +10237,21 @@
   "n": 4
  },
  "scan": {
-  "seq": 1191,
-  "started": "2026-12-01 19:47:01.664813",
-  "finished": "2026-12-01 19:47:09.589370",
-  "seconds": 7,
+  "seq": 1192,
+  "started": "2026-12-01 19:47:59.710714",
+  "finished": "2026-12-01 19:48:42.583214",
+  "seconds": 42,
   "status": "SUCCESS",
-  "note": "api requests 3 ok 3 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 0",
+  "note": "api requests 27 ok 27 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 0",
   "api": {
-   "calls": 3,
-   "ok": 3,
+   "calls": 27,
+   "ok": 27,
    "rate_limited": 0,
    "skipped": 0,
    "deadline_skips": 0,
    "failed": 0,
    "mem_hits": 0,
-   "disk_hits": 16
+   "disk_hits": 0
   },
   "errors": 0,
   "messages": 0
@@ -21824,7 +21824,7 @@
    ],
    "2026-12-01": [
     "CRUDEOIL18DEC26FUT",
-    703800.0
+    705900.0
    ]
   },
   "NATURALGAS": {
@@ -21846,7 +21846,7 @@
    ],
    "2026-12-01": [
     "NATURALGAS28DEC26FUT",
-    38977500.0
+    38950000.0
    ]
   },
   "GOLD": {
@@ -21868,7 +21868,7 @@
    ],
    "2026-12-01": [
     "GOLD05FEB27FUT",
-    11953.0
+    11956.0
    ]
   },
   "SILVER": {
@@ -21890,7 +21890,7 @@
    ],
    "2026-12-01": [
     "SILVER05MAR27FUT",
-    480360.0
+    480180.0
    ]
   },
   "COPPER": {
@@ -21912,7 +21912,7 @@
    ],
    "2026-12-01": [
     "COPPER31DEC26FUT",
-    16460000.0
+    16450000.0
    ]
   },
   "ZINC": {
