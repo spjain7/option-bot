@@ -9967,15 +9967,15 @@
   "n": 4
  },
  "scan": {
-  "seq": 1148,
-  "started": "2026-12-01 00:17:01.601192",
-  "finished": "2026-12-01 00:17:04.961047",
-  "seconds": 3,
+  "seq": 1149,
+  "started": "2026-12-01 08:42:17.902481",
+  "finished": "2026-12-01 08:44:54.543210",
+  "seconds": 156,
   "status": "SUCCESS",
-  "note": "api requests 0 ok 0 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 1",
+  "note": "api requests 198 ok 191 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 0",
   "api": {
-   "calls": 0,
-   "ok": 0,
+   "calls": 198,
+   "ok": 191,
    "rate_limited": 0,
    "skipped": 0,
    "deadline_skips": 0,
@@ -9984,7 +9984,7 @@
    "disk_hits": 0
   },
   "errors": 0,
-  "messages": 1
+  "messages": 0
  },
  "paper": {
   "E_BUY_v1": {
