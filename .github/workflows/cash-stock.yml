@@ -6,7 +6,11 @@ name: Cash stock – positional BUY (NSE bhavcopy, no Angel calls)
 # Status: live-monitoring candidate (research EQ-MOM-001). Alerts only – never places orders.
 on:
   schedule:
+    # 2-Dec-2026: GitHub starts scheduled jobs up to ~22 h late; several start times, each data day processed once (run.py).
+    - cron: "47 13 * * 1-5"          # 19:17 IST (NSE bhavcopy is normally out by then)
     - cron: "21 15 * * 1-5"          # 20:51 IST
+    - cron: "33 17 * * 1-5"          # 23:03 IST
+    - cron: "11 1 * * 2-6"           # 06:41 IST next morning (last chance before the 09:15 open)
   workflow_dispatch:
     inputs:
       note: { description: "optional one-off notice to send", default: "" }

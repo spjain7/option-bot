@@ -38,6 +38,8 @@ def main(dry=False):
     dp = S.deliv_panel(F, X)
     fo = S.fo_symbols(last)
     st = json.loads(STATE.read_text()) if STATE.exists() else {}
+    if st.get("processed") == str(last.date()) and os.getenv("CASHSTOCK_FORCE") != "1":   # 2-Dec: several cron starts, once per data day
+        print(f"[cash-swing] data to {last.date()} already processed – nothing new"); return
     msgs = []
     S.step(st, F, today, dp, msgs, fo=fo, full=full)
     if os.getenv("CASHSTOCK_ALERTS", "1") == "0":
@@ -50,6 +52,7 @@ def main(dry=False):
         if not dry and os.getenv("CASHSTOCK_TELEGRAM") == "1":
             from crude.run import telegram
             print("telegram:", telegram(m))
+    st["processed"] = str(last.date())
     STATE.parent.mkdir(parents=True, exist_ok=True)
     STATE.write_text(json.dumps(st, indent=1, default=str))
 

@@ -52,15 +52,24 @@ def main(dry=False):
     A = M.adjusted(P)
     C, T = M.panels(A)
     last = C.index[-1]
+    data_day = str(last.date())
     st = json.loads(STATE.read_text()) if STATE.exists() else dict(holdings=[], last_rebalance=None, pending=None)
     msgs = []
+    # 2-Dec-2026 (owner: "why does it come in the evening / late?"): GitHub ran the 20:51 IST cron up to 22 h late (30-Nov job at
+    # 11:23 IST on 1-Dec, after the 09:15 entry open). The job now has several cron times; each NSE data day is processed ONCE
+    # (the first run that sees it), so extra runs never repeat messages.
+    if st.get("processed") == data_day and not os.getenv("CASHSTOCK_NOTE") and os.getenv("CASHSTOCK_FORCE") != "1":
+        print(f"[cashstock] data to {last.date()} already processed – nothing new (NSE file for today not out yet, or a repeat run)")
+        return
+    now_ist = pd.Timestamp.now(tz="Asia/Kolkata").tz_localize(None)
     if os.getenv("CASHSTOCK_NOTE"):                               # one-off owner notice (workflow_dispatch input)
         msgs.append(os.getenv("CASHSTOCK_NOTE"))
     # entry confirmation for the previous rebalance (actual open from today's bhavcopy)
     pend = st.get("pending")
     if pend and pd.Timestamp(pend["entry_day"]) <= last:
         rows = P[(P.date == pd.Timestamp(pend["entry_day"])) & P.symbol.isin([b["symbol"] for b in pend["buys"]])]
-        L_ = [f"📋 CASH POSITIONAL – entries on {pend['entry_day']} (actual NSE opening prices)"]
+        L_ = [f"📋 CASH POSITIONAL – RECORD ONLY (not a new call): opening prices on {pend['entry_day']} for the month-end BUY "
+              f"calls of {st.get('last_rebalance')} · taken from the NSE end-of-day file, which is published only after the close"]
         for b in pend["buys"]:
             r = rows[rows.symbol == b["symbol"]]
             if r.empty:
@@ -82,6 +91,10 @@ def main(dry=False):
         res = M.rank(C, T, asof=asof)
         last = asof if catch_up else last
         text, hold = M.messages(res, st.get("holdings", []))
+        if now_ist >= nxt + pd.Timedelta(hours=9, minutes=15):     # delivered after the planned entry open
+            text = (f"⏰ LATE – this month-end message was due on the evening of {last.date()} but GitHub started the job late. "
+                    f"The planned entry (open of {nxt.date()}) has already passed: enter only if the price is still within 3 % of "
+                    f"the reference close.\n") + text
         msgs.append(text)
         st["pending"] = dict(entry_day=str(nxt.date()), buys=[p for p in res["picks"] if p["symbol"] not in st.get("holdings", [])])
         st["holdings"], st["last_rebalance"] = hold, str(last.date())
@@ -107,6 +120,7 @@ def main(dry=False):
         if not dry and os.getenv("CASHSTOCK_TELEGRAM") == "1":
             from crude.run import telegram
             print("telegram:", telegram(m))
+    st["processed"] = data_day
     STATE.parent.mkdir(parents=True, exist_ok=True)
     STATE.write_text(json.dumps(st, indent=1, default=str))
 
