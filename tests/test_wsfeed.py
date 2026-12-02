@@ -180,6 +180,16 @@ check("options: ATM ± 2 strikes, CE and PE (10 tokens) around the live price", 
 check("options: never above the remaining token room", len(WF.option_tokens(om, NOW, {"TITAN": 3312.0}, ["TITAN"], set(), 4)) == 4)
 check("options: tokens already subscribed are not added again",
       len(WF.option_tokens(om, NOW, {"TITAN": 3312.0}, ["TITAN"], {x["token"] for x in ot}, 100)) == 0)
+# 7b. QR-002: MCX options of the researched commodities (research recording only), ATM +/- 3, nearest expiry >= 1 day
+mo = pd.DataFrame([dict(exch_seg="MCX", instrumenttype="OPTFUT", name="GOLD", token=f"G{t}{k}{e}", symbol=f"GOLD{e}{k}{t}",
+                        expiry_dt=DAY + pd.Timedelta(days=e), strike=k * 100) for k in range(120000, 130001, 1000)
+                   for t in ("CE", "PE") for e in (0, 20)])
+mt = WF.option_tokens(mo, NOW, {"GOLD": 125400.0}, WF.MCX_OPT_NAMES, set(), 100, exch="MCX", wing=WF.MCX_OPT_WING)
+check("MCX options: ATM ± 3 strikes CE + PE of the nearest expiry >= 1 day away, tagged MCX",
+      len(mt) == 14 and all(x["exch"] == "MCX" and x["expiry"] == (DAY + pd.Timedelta(days=20)).strftime("%Y-%m-%d") for x in mt)
+      and sorted({int(x["symbol"][6:12]) for x in mt}) == [122000, 123000, 124000, 125000, 126000, 127000, 128000])
+check("MCX options: the 5 researched commodities only", WF.MCX_OPT_NAMES == ["GOLD", "SILVER", "CRUDEOIL", "COPPER", "ZINC"])
+check("NFO option selection unchanged by the MCX extension", WF.option_tokens(om, NOW, {"TITAN": 3312.0}, ["TITAN"], set(), 100) == ot)
 
 # 8. export for the data branch
 with tempfile.TemporaryDirectory() as w:

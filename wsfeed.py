@@ -26,6 +26,11 @@ STALE_SEC = 120
 CAP = 950                     # tokens on the one connection (Angel limit 1,000)
 TOP_STOCKS, WING = 40, 2      # option underlyings by traded value · strikes each side of ATM
 OPT_START, RECENTRE_MIN = "09:30", 30
+# 2-Dec-2026 QR-002 phase 8 (owner: "start collecting reliable live option data where the feed permits"): MCX options of the
+# five researched commodities, ATM +/- 3 strikes CE + PE of the nearest option expiry (>= 1 day away), re-centred every 30 min
+# from 09:15. RESEARCH RECORDING ONLY: their ticks become 1-minute bars (premium, volume, OI) and best-5 depth (bid / ask)
+# in the existing archives; no engine reads them and nothing is sent. config.MCX_OPTION_RESEARCH = False switches it off.
+MCX_OPT_NAMES, MCX_OPT_WING, MCX_OPT_START = ["GOLD", "SILVER", "CRUDEOIL", "COPPER", "ZINC"], 3, "09:15"
 # 11-Nov: best-5 depth is recorded from the SNAP_QUOTE packets already received (wsdepth.py, research only; WS_DEPTH=0 off).
 # To check depth for indices and cash too, a few depth-only NSE tokens are added (exchange type 1); they never reach the
 # bar builder, the stale-feed rule or the engines. Index tokens: Angel's published NSE index tokens (verified by the log).
@@ -48,11 +53,12 @@ def tokens(master, now):
     return {ex: [str(t) for t in g["token"]] for ex, g in f.groupby("exch_seg")}
 
 
-def option_tokens(master, now, px, names, have, room):
-    """ATM ± WING strikes (CE + PE) of each underlying at its live price px[name]; skips tokens already subscribed;
-    stops at `room` new tokens. -> list of master rows (token, name, symbol, expiry, strike)."""
+def option_tokens(master, now, px, names, have, room, exch="NFO", wing=WING):
+    """ATM ± wing strikes (CE + PE) of each underlying at its live price px[name]; skips tokens already subscribed;
+    stops at `room` new tokens. -> list of master rows (token, name, symbol, expiry, strike). exch "MCX": MCX options."""
     today = now.normalize()
-    o = master[(master["exch_seg"] == "NFO") & master["instrumenttype"].isin(["OPTSTK", "OPTIDX"]) & master["name"].isin(names)
+    types = ["OPTSTK", "OPTIDX"] if exch == "NFO" else ["OPTFUT", "OPTCOM"]
+    o = master[(master["exch_seg"] == exch) & master["instrumenttype"].isin(types) & master["name"].isin(names)
                & (master["expiry_dt"] >= today)]
     out = []
     for nm in names:
@@ -61,7 +67,7 @@ def option_tokens(master, now, px, names, have, room):
         x = o[o["name"] == nm]
         if x.empty:
             continue
-        min_days = 1 if nm in IDX_NAMES else 3                 # stock options: skip an expiry 0-2 days away
+        min_days = 1 if (nm in IDX_NAMES or exch == "MCX") else 3   # stock options: skip an expiry 0-2 days away
         exps = sorted(e for e in x["expiry_dt"].unique() if (pd.Timestamp(e) - today).days >= min_days)
         if not exps:
             continue
@@ -71,11 +77,11 @@ def option_tokens(master, now, px, names, have, room):
         if not ks:
             continue
         i = min(range(len(ks)), key=lambda j: abs(ks[j] - px[nm]))
-        pick = set(ks[max(0, i - WING): i + WING + 1])
+        pick = set(ks[max(0, i - wing): i + wing + 1])
         for r in x[x["K"].isin(pick)].itertuples():
             t = str(r.token)
             if t not in have and len(out) < room:
-                out.append(dict(token=t, exch="NFO", name=nm, symbol=r.symbol, expiry=pd.Timestamp(r.expiry_dt).strftime("%Y-%m-%d"),
+                out.append(dict(token=t, exch=exch, name=nm, symbol=r.symbol, expiry=pd.Timestamp(r.expiry_dt).strftime("%Y-%m-%d"),
                                 lot=getattr(r, "lotsize", "")))
     return out
 
@@ -216,6 +222,30 @@ def main():
             pass
         print(f"[ws] {n:%H:%M} options subscribed +{len(new)} (total tokens {len(have)} / cap {CAP})", flush=True)
 
+    try:
+        mcx_opt_on = bool(getattr(_cfg, "MCX_OPTION_RESEARCH", True))
+    except Exception:
+        mcx_opt_on = True
+    last_mcx_centre = None
+
+    def add_mcx_options(n):
+        px = {}
+        for t, p in lastpx.items():
+            if fut_name.get(t) in MCX_OPT_NAMES:
+                px.setdefault(fut_name[t], p)
+        new = option_tokens(master, n, px, MCX_OPT_NAMES, have, max(CAP - len(have), 0), exch="MCX", wing=MCX_OPT_WING)
+        if not new:
+            return
+        ws.subscribe(f"mo{len(have)}"[:10], ws.SNAP_QUOTE, [{"exchangeType": EXCH_TYPE["MCX"], "tokens": [x["token"] for x in new]}])
+        have.update(x["token"] for x in new)
+        with lock:
+            st["tokens"] = sorted(have); st.setdefault("counts", {})["MCX_options"] = st["counts"].get("MCX_options", 0) + len(new)
+        try:
+            pd.DataFrame(new).to_csv(WB._dir() / "tokens.csv", mode="a", header=False, index=False)
+        except Exception:
+            pass
+        print(f"[ws] {n:%H:%M} MCX options (research) subscribed +{len(new)} (total tokens {len(have)} / cap {CAP})", flush=True)
+
     while True:
         time.sleep(15)
         n = now_ist()
@@ -235,6 +265,13 @@ def main():
                 add_options(n)
         except Exception as e:
             print("[ws] option subscribe skipped:", type(e).__name__, e, flush=True)
+        try:                                             # QR-002: MCX options, research recording only
+            if mcx_opt_on and is_open("MCX", n) and f"{n:%H:%M}" >= MCX_OPT_START and lastpx and (
+                    last_mcx_centre is None or (n - last_mcx_centre).total_seconds() >= RECENTRE_MIN * 60):
+                last_mcx_centre = n
+                add_mcx_options(n)
+        except Exception as e:
+            print("[ws] MCX option subscribe skipped:", type(e).__name__, e, flush=True)
         if n.hour == 23 and n.minute >= 58:
             print("[ws] day over – exit", flush=True); break
         if not th.is_alive():
