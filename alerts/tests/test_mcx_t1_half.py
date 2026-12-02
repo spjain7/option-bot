@@ -27,7 +27,8 @@ check(sorted(v["names"][0] + " " + v["tf"] for v in new.values()) == ["COPPER 1d
       "new rules: gold 3h + 4h, silver / copper / zinc daily")
 check(all(v["k"] == 2.0 and v["r"] == 1.5 and v["fam"] == "BO" and v["par"] == "N10 vol0" and v["side"] == "BUY" and v["status"] == "LIVE"
           for v in new.values()), "SL 2 ATR, T2 1.5R, 10-candle breakout BUY, live")
-old_live = [k for k, v in R.items() if v["mkt"] == "MCX" and v["status"] == "LIVE" and not v.get("half_t1")]
+old_live = [k for k, v in R.items() if v["mkt"] == "MCX" and v["status"] == "LIVE" and not v.get("half_t1")
+            and v.get("study") != "MCX-BOTH-001"]                  # 2-Dec: the 3 MCX SELL rules have their own test
 check(len(old_live) == 8, f"the other 8 MCX rules still live ({len(old_live)})")
 check(EN._positional_only() == {"ALUMINIUM"}, "aluminium is weekly / monthly only")
 for k in ("PETRONET", "GLENMARK", "TITAN"):

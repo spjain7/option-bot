@@ -1,4 +1,4 @@
-"""2-Dec-2026 MCX-BOTH-001: three MCX SELL rules (GOLD SILVER CRUDEOIL COPPER ZINC), log-only (SHADOW) until the owner approves.
+"""2-Dec-2026 MCX-BOTH-001: three MCX SELL rules (GOLD SILVER CRUDEOIL COPPER ZINC), LIVE (owner 2-Dec-2026: "Do live").
 python -m alerts.tests.test_mcx_both_sell"""
 import subprocess
 import sys
@@ -19,8 +19,8 @@ def check(n, c):
 
 
 NEW = {"RB_MCX_4h_EMA921_SELL", "RB_MCX_1h_MACD_SELL_PDL", "RB_MCX_4h_BO20_SELL_SB"}
-check("3 new rules, all SELL, all SHADOW, only the 5 commodities",
-      NEW <= set(RB.RULES) and all(RB.RULES[k]["side"] == "SELL" and RB.RULES[k]["status"] == "SHADOW"
+check("3 new rules, all SELL, all LIVE, only the 5 commodities",
+      NEW <= set(RB.RULES) and all(RB.RULES[k]["side"] == "SELL" and RB.RULES[k]["status"] == "LIVE"
                                    and RB.RULES[k]["names"] == ("GOLD", "SILVER", "CRUDEOIL", "COPPER", "ZINC") for k in NEW))
 try:
     src = subprocess.check_output(["git", "-C", str(ROOT), "show", "dbc04b45:alerts/rulebook.py"], text=True)

@@ -42,13 +42,13 @@ RULES = {
     # MCX-BOTH-001 (2-Dec-2026, owner: "don't miss – GOLD SILVER CRUDE COPPER ZINC, both sides"): all live MCX rules are BUY with a
     # daily-uptrend filter, so the bot caught 0 % of the 171 big falls (zig-zag legs >= 2 daily ATR) in Jul-2022..Oct-2026; with
     # these 3 SELL rules 72 %. Angel hourly MCX, stop 1.5 ATR, costs 0.04 %, periods Jul22-Dec23 / 2024 / 2025-Oct26.
-    # Random SELL entries in the same data: -0.13 to -0.31R (metals bull market). Log-only (SHADOW) until the owner approves.
+    # Random SELL entries in the same data: -0.13 to -0.31R (metals bull market). LIVE by the owner's decision 2-Dec-2026 ("Do live").
     "RB_MCX_4h_EMA921_SELL": dict(_r("MCX", "4h", "EMAX", "9/21", "DT PDDOWN", "SELL", 1.5, 2.0, 20, 58, 50, 0.37, "+0.41/+0.45/+0.26", "B",
-                                     "EMA 9/21 cross down, daily downtrend, yesterday lower", status="SHADOW"), names=MCX_BOTH, study="MCX-BOTH-001"),
+                                     "EMA 9/21 cross down, daily downtrend, yesterday lower", status="LIVE"), names=MCX_BOTH, study="MCX-BOTH-001"),
     "RB_MCX_1h_MACD_SELL_PDL": dict(_r("MCX", "1h", "MACD", "signal0", "PDL", "SELL", 1.5, 2.0, 24, 323, 43, 0.145, "+0.02/+0.27/+0.18", "B",
-                                       "MACD cross down below zero, below yesterday's low", status="SHADOW"), names=MCX_BOTH, study="MCX-BOTH-001"),
+                                       "MACD cross down below zero, below yesterday's low", status="LIVE"), names=MCX_BOTH, study="MCX-BOTH-001"),
     "RB_MCX_4h_BO20_SELL_SB": dict(_r("MCX", "4h", "BO", "N20 x", "OISB", "SELL", 1.5, 2.0, 20, 141, 41, 0.135, "+0.14/+0.05/+0.19", "B",
-                                      "20-candle breakdown after yesterday's short build-up", status="SHADOW"), names=MCX_BOTH, study="MCX-BOTH-001"),
+                                      "20-candle breakdown after yesterday's short build-up", status="LIVE"), names=MCX_BOTH, study="MCX-BOTH-001"),
     "RB_MCX_1d_RETEST_BUY": _r("MCX", "1d", "RETEST", "20/5", "DT", "BUY", 2.0, 3.0, 20, 121, 55, 0.47, "+0.47/+0.05/+0.75", "B",
                                "breakout retest"),
     "RB_MCX_1h_MACD_BUY": _r("MCX", "1h", "MACD", "signal", "DT", "BUY", 3.0, 6.0, 60, 742, 42, 0.21, "+0.20/+0.07/+0.30", "B",
