@@ -713,6 +713,12 @@ def _breakouts(state, msgs, info, name, ex, c, h1full, c15, now, oi, q, sw_day=N
                                       after_close=not is_open("MCX" if ex == "MCX" else "NFO", now))   # 17-Nov: held to the next open
         except Exception as e_:
             print(f"[rulebook] {name} skipped: {type(e_).__name__}: {e_}")
+    if ex == "MCX" and name in ("GOLD", "SILVER", "ZINC"):          # 2-Dec QR-002 (owner: "SHADOW trading only"): QR-001
+        try:                                                        # shortlist paper-traded – logged in state["qrshadow"], never sent
+            from alerts import qr_shadow as QS
+            info["qr_shadow"] = QS.run(state, name, c, h1full, q, now)
+        except Exception as e_:
+            print(f"[qr-shadow] {name} skipped: {type(e_).__name__}: {e_}")
     if ex == "MCX" and _cfg("PAPER_EBUY", True):                     # 4-Nov: E_BUY_v1 PAPER ONLY (never sent, alerts/paper.py)
         try:
             from alerts import paper as PP
