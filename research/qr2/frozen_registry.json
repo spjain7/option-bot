@@ -305,6 +305,406 @@
    },
    "frozen_at": "2026-12-02T22:00:00+05:30",
    "data_exposed_to": "2026-12-02"
+  },
+  {
+   "id": "QR3_AGREE_CRUDEOIL_BUY_CONFIRM_S1.5_RR1_H10_K2@v1",
+   "kind": "FORWARD WATCH (offline, research data only)",
+   "commodity": "CRUDEOIL",
+   "side": "BUY",
+   "tf": "1d",
+   "rule": "at least 2 of the 6 pre-2022-credible QR-003 rules for this setting fire on the same day",
+   "entry": "CONFIRM",
+   "stop_atr": 1.5,
+   "rr": 1.0,
+   "hold_days": 10,
+   "research_record": "2006-16 38 trades 74% | 2017-21 20 70% | 2022-26 13 77% (base 49%) +0.51R; selected using 2022-26, so only forward data counts",
+   "code": "exp/stock-call-audit: research/qr3/{discover,placebo}.py + results/qr3_all_rules.csv",
+   "code_sha256": {
+    "discover.py": "e449a026112ca845487e4e02ae4c8672fc4257f912f4bb7f2fc54360cfab414a",
+    "engine.py": "9dddf681e802f5211af5b168983d09eca85fcfe56cf61263a4460a810eaeb13a"
+   },
+   "frozen_at": "2026-12-02T23:30:00+05:30",
+   "data_exposed_to": "2026-12-02"
+  },
+  {
+   "id": "QR3_AGREE_GOLD_BUY_CONFIRM_S1.5_RR1_H30_K2@v1",
+   "kind": "FORWARD WATCH (offline, research data only)",
+   "commodity": "GOLD",
+   "side": "BUY",
+   "tf": "1d",
+   "rule": "at least 2 of the 8 pre-2022-credible QR-003 rules for this setting fire on the same day",
+   "entry": "CONFIRM",
+   "stop_atr": 1.5,
+   "rr": 1.0,
+   "hold_days": 30,
+   "research_record": "2006-16 59 trades 75% | 2017-21 21 71% | 2022-26 37 76% (base 68%) +0.47R; selected using 2022-26, so only forward data counts",
+   "code": "exp/stock-call-audit: research/qr3/{discover,placebo}.py + results/qr3_all_rules.csv",
+   "code_sha256": {
+    "discover.py": "e449a026112ca845487e4e02ae4c8672fc4257f912f4bb7f2fc54360cfab414a",
+    "engine.py": "9dddf681e802f5211af5b168983d09eca85fcfe56cf61263a4460a810eaeb13a"
+   },
+   "frozen_at": "2026-12-02T23:30:00+05:30",
+   "data_exposed_to": "2026-12-02"
+  },
+  {
+   "id": "QR3_AGREE_CRUDEOIL_BUY_CONFIRM_S2_RR1_H7_K4@v1",
+   "kind": "FORWARD WATCH (offline, research data only)",
+   "commodity": "CRUDEOIL",
+   "side": "BUY",
+   "tf": "1d",
+   "rule": "at least 4 of the 13 pre-2022-credible QR-003 rules for this setting fire on the same day",
+   "entry": "CONFIRM",
+   "stop_atr": 2.0,
+   "rr": 1.0,
+   "hold_days": 7,
+   "research_record": "2006-16 44 trades 84% | 2017-21 16 81% | 2022-26 11 73% (base 47%) +0.38R; selected using 2022-26, so only forward data counts",
+   "code": "exp/stock-call-audit: research/qr3/{discover,placebo}.py + results/qr3_all_rules.csv",
+   "code_sha256": {
+    "discover.py": "e449a026112ca845487e4e02ae4c8672fc4257f912f4bb7f2fc54360cfab414a",
+    "engine.py": "9dddf681e802f5211af5b168983d09eca85fcfe56cf61263a4460a810eaeb13a"
+   },
+   "frozen_at": "2026-12-02T23:30:00+05:30",
+   "data_exposed_to": "2026-12-02"
+  },
+  {
+   "id": "QR3_AGREE_GOLD_BUY_CONFIRM_S2_RR1_H30_K2@v1",
+   "kind": "FORWARD WATCH (offline, research data only)",
+   "commodity": "GOLD",
+   "side": "BUY",
+   "tf": "1d",
+   "rule": "at least 2 of the 11 pre-2022-credible QR-003 rules for this setting fire on the same day",
+   "entry": "CONFIRM",
+   "stop_atr": 2.0,
+   "rr": 1.0,
+   "hold_days": 30,
+   "research_record": "2006-16 66 trades 65% | 2017-21 35 74% | 2022-26 33 73% (base 66%) +0.44R; selected using 2022-26, so only forward data counts",
+   "code": "exp/stock-call-audit: research/qr3/{discover,placebo}.py + results/qr3_all_rules.csv",
+   "code_sha256": {
+    "discover.py": "e449a026112ca845487e4e02ae4c8672fc4257f912f4bb7f2fc54360cfab414a",
+    "engine.py": "9dddf681e802f5211af5b168983d09eca85fcfe56cf61263a4460a810eaeb13a"
+   },
+   "frozen_at": "2026-12-02T23:30:00+05:30",
+   "data_exposed_to": "2026-12-02"
+  },
+  {
+   "id": "QR3_AGREE_COPPER_BUY_REJECT_S1.5_RR1_H7_K2@v1",
+   "kind": "FORWARD WATCH (offline, research data only)",
+   "commodity": "COPPER",
+   "side": "BUY",
+   "tf": "1d",
+   "rule": "at least 2 of the 4 pre-2022-credible QR-003 rules for this setting fire on the same day",
+   "entry": "REJECT",
+   "stop_atr": 1.5,
+   "rr": 1.0,
+   "hold_days": 7,
+   "research_record": "2006-16 55 trades 78% | 2017-21 22 82% | 2022-26 14 71% (base 56%) +0.26R; selected using 2022-26, so only forward data counts",
+   "code": "exp/stock-call-audit: research/qr3/{discover,placebo}.py + results/qr3_all_rules.csv",
+   "code_sha256": {
+    "discover.py": "e449a026112ca845487e4e02ae4c8672fc4257f912f4bb7f2fc54360cfab414a",
+    "engine.py": "9dddf681e802f5211af5b168983d09eca85fcfe56cf61263a4460a810eaeb13a"
+   },
+   "frozen_at": "2026-12-02T23:30:00+05:30",
+   "data_exposed_to": "2026-12-02"
+  },
+  {
+   "id": "QR3_AGREE_GOLD_BUY_NEXT_S1.5_RR1_H30_K2@v1",
+   "kind": "FORWARD WATCH (offline, research data only)",
+   "commodity": "GOLD",
+   "side": "BUY",
+   "tf": "1d",
+   "rule": "at least 2 of the 12 pre-2022-credible QR-003 rules for this setting fire on the same day",
+   "entry": "NEXT",
+   "stop_atr": 1.5,
+   "rr": 1.0,
+   "hold_days": 30,
+   "research_record": "2006-16 91 trades 71% | 2017-21 41 73% | 2022-26 27 70% (base 63%) +0.37R; selected using 2022-26, so only forward data counts",
+   "code": "exp/stock-call-audit: research/qr3/{discover,placebo}.py + results/qr3_all_rules.csv",
+   "code_sha256": {
+    "discover.py": "e449a026112ca845487e4e02ae4c8672fc4257f912f4bb7f2fc54360cfab414a",
+    "engine.py": "9dddf681e802f5211af5b168983d09eca85fcfe56cf61263a4460a810eaeb13a"
+   },
+   "frozen_at": "2026-12-02T23:30:00+05:30",
+   "data_exposed_to": "2026-12-02"
+  },
+  {
+   "id": "QR3_AGREE_GOLD_BUY_NEXT_S2_RR1_H15_K2@v1",
+   "kind": "FORWARD WATCH (offline, research data only)",
+   "commodity": "GOLD",
+   "side": "BUY",
+   "tf": "1d",
+   "rule": "at least 2 of the 11 pre-2022-credible QR-003 rules for this setting fire on the same day",
+   "entry": "NEXT",
+   "stop_atr": 2.0,
+   "rr": 1.0,
+   "hold_days": 15,
+   "research_record": "2006-16 117 trades 63% | 2017-21 40 78% | 2022-26 45 69% (base 62%) +0.27R; selected using 2022-26, so only forward data counts",
+   "code": "exp/stock-call-audit: research/qr3/{discover,placebo}.py + results/qr3_all_rules.csv",
+   "code_sha256": {
+    "discover.py": "e449a026112ca845487e4e02ae4c8672fc4257f912f4bb7f2fc54360cfab414a",
+    "engine.py": "9dddf681e802f5211af5b168983d09eca85fcfe56cf61263a4460a810eaeb13a"
+   },
+   "frozen_at": "2026-12-02T23:30:00+05:30",
+   "data_exposed_to": "2026-12-02"
+  },
+  {
+   "id": "QR3_AGREE_CRUDEOIL_BUY_CONFIRM_S2_RR1_H5_K4@v1",
+   "kind": "FORWARD WATCH (offline, research data only)",
+   "commodity": "CRUDEOIL",
+   "side": "BUY",
+   "tf": "1d",
+   "rule": "at least 4 of the 17 pre-2022-credible QR-003 rules for this setting fire on the same day",
+   "entry": "CONFIRM",
+   "stop_atr": 2.0,
+   "rr": 1.0,
+   "hold_days": 5,
+   "research_record": "2006-16 63 trades 73% | 2017-21 25 68% | 2022-26 16 69% (base 52%) +0.17R; selected using 2022-26, so only forward data counts",
+   "code": "exp/stock-call-audit: research/qr3/{discover,placebo}.py + results/qr3_all_rules.csv",
+   "code_sha256": {
+    "discover.py": "e449a026112ca845487e4e02ae4c8672fc4257f912f4bb7f2fc54360cfab414a",
+    "engine.py": "9dddf681e802f5211af5b168983d09eca85fcfe56cf61263a4460a810eaeb13a"
+   },
+   "frozen_at": "2026-12-02T23:30:00+05:30",
+   "data_exposed_to": "2026-12-02"
+  },
+  {
+   "id": "QR3_AGREE_COPPER_SELL_CONFIRM_S1_RR1_H30_K2@v1",
+   "kind": "FORWARD WATCH (offline, research data only)",
+   "commodity": "COPPER",
+   "side": "SELL",
+   "tf": "1d",
+   "rule": "at least 2 of the 6 pre-2022-credible QR-003 rules for this setting fire on the same day",
+   "entry": "CONFIRM",
+   "stop_atr": 1.0,
+   "rr": 1.0,
+   "hold_days": 30,
+   "research_record": "2006-16 36 trades 86% | 2017-21 18 61% | 2022-26 16 69% (base 42%) +0.30R; selected using 2022-26, so only forward data counts",
+   "code": "exp/stock-call-audit: research/qr3/{discover,placebo}.py + results/qr3_all_rules.csv",
+   "code_sha256": {
+    "discover.py": "e449a026112ca845487e4e02ae4c8672fc4257f912f4bb7f2fc54360cfab414a",
+    "engine.py": "9dddf681e802f5211af5b168983d09eca85fcfe56cf61263a4460a810eaeb13a"
+   },
+   "frozen_at": "2026-12-02T23:30:00+05:30",
+   "data_exposed_to": "2026-12-02"
+  },
+  {
+   "id": "QR3_AGREE_ZINC_BUY_CONFIRM_S2_RR1_H10_K2@v1",
+   "kind": "FORWARD WATCH (offline, research data only)",
+   "commodity": "ZINC",
+   "side": "BUY",
+   "tf": "1d",
+   "rule": "at least 2 of the 8 pre-2022-credible QR-003 rules for this setting fire on the same day",
+   "entry": "CONFIRM",
+   "stop_atr": 2.0,
+   "rr": 1.0,
+   "hold_days": 10,
+   "research_record": "2006-16 38 trades 71% | 2017-21 18 67% | 2022-26 16 69% (base 58%) +0.22R; selected using 2022-26, so only forward data counts",
+   "code": "exp/stock-call-audit: research/qr3/{discover,placebo}.py + results/qr3_all_rules.csv",
+   "code_sha256": {
+    "discover.py": "e449a026112ca845487e4e02ae4c8672fc4257f912f4bb7f2fc54360cfab414a",
+    "engine.py": "9dddf681e802f5211af5b168983d09eca85fcfe56cf61263a4460a810eaeb13a"
+   },
+   "frozen_at": "2026-12-02T23:30:00+05:30",
+   "data_exposed_to": "2026-12-02"
+  },
+  {
+   "id": "QR3_AGREE_COPPER_BUY_CONFIRM_S1_RR1_H5_K2@v1",
+   "kind": "FORWARD WATCH (offline, research data only)",
+   "commodity": "COPPER",
+   "side": "BUY",
+   "tf": "1d",
+   "rule": "at least 2 of the 11 pre-2022-credible QR-003 rules for this setting fire on the same day",
+   "entry": "CONFIRM",
+   "stop_atr": 1.0,
+   "rr": 1.0,
+   "hold_days": 5,
+   "research_record": "2006-16 105 trades 68% | 2017-21 48 67% | 2022-26 47 68% (base 56%) +0.25R; selected using 2022-26, so only forward data counts",
+   "code": "exp/stock-call-audit: research/qr3/{discover,placebo}.py + results/qr3_all_rules.csv",
+   "code_sha256": {
+    "discover.py": "e449a026112ca845487e4e02ae4c8672fc4257f912f4bb7f2fc54360cfab414a",
+    "engine.py": "9dddf681e802f5211af5b168983d09eca85fcfe56cf61263a4460a810eaeb13a"
+   },
+   "frozen_at": "2026-12-02T23:30:00+05:30",
+   "data_exposed_to": "2026-12-02"
+  },
+  {
+   "id": "QR3_AGREE_COPPER_BUY_REJECT_S1.5_RR1_H5_K3@v1",
+   "kind": "FORWARD WATCH (offline, research data only)",
+   "commodity": "COPPER",
+   "side": "BUY",
+   "tf": "1d",
+   "rule": "at least 3 of the 12 pre-2022-credible QR-003 rules for this setting fire on the same day",
+   "entry": "REJECT",
+   "stop_atr": 1.5,
+   "rr": 1.0,
+   "hold_days": 5,
+   "research_record": "2006-16 84 trades 70% | 2017-21 35 69% | 2022-26 37 68% (base 57%) +0.25R; selected using 2022-26, so only forward data counts",
+   "code": "exp/stock-call-audit: research/qr3/{discover,placebo}.py + results/qr3_all_rules.csv",
+   "code_sha256": {
+    "discover.py": "e449a026112ca845487e4e02ae4c8672fc4257f912f4bb7f2fc54360cfab414a",
+    "engine.py": "9dddf681e802f5211af5b168983d09eca85fcfe56cf61263a4460a810eaeb13a"
+   },
+   "frozen_at": "2026-12-02T23:30:00+05:30",
+   "data_exposed_to": "2026-12-02"
+  },
+  {
+   "id": "QR3_AGREE_GOLD_BUY_NEXT_S2_RR1_H30_K2@v1",
+   "kind": "FORWARD WATCH (offline, research data only)",
+   "commodity": "GOLD",
+   "side": "BUY",
+   "tf": "1d",
+   "rule": "at least 2 of the 21 pre-2022-credible QR-003 rules for this setting fire on the same day",
+   "entry": "NEXT",
+   "stop_atr": 2.0,
+   "rr": 1.0,
+   "hold_days": 30,
+   "research_record": "2006-16 146 trades 64% | 2017-21 54 72% | 2022-26 49 67% (base 63%) +0.33R; selected using 2022-26, so only forward data counts",
+   "code": "exp/stock-call-audit: research/qr3/{discover,placebo}.py + results/qr3_all_rules.csv",
+   "code_sha256": {
+    "discover.py": "e449a026112ca845487e4e02ae4c8672fc4257f912f4bb7f2fc54360cfab414a",
+    "engine.py": "9dddf681e802f5211af5b168983d09eca85fcfe56cf61263a4460a810eaeb13a"
+   },
+   "frozen_at": "2026-12-02T23:30:00+05:30",
+   "data_exposed_to": "2026-12-02"
+  },
+  {
+   "id": "QR3_AGREE_COPPER_BUY_CONFIRM_S2_RR1_H5_K2@v1",
+   "kind": "FORWARD WATCH (offline, research data only)",
+   "commodity": "COPPER",
+   "side": "BUY",
+   "tf": "1d",
+   "rule": "at least 2 of the 3 pre-2022-credible QR-003 rules for this setting fire on the same day",
+   "entry": "CONFIRM",
+   "stop_atr": 2.0,
+   "rr": 1.0,
+   "hold_days": 5,
+   "research_record": "2006-16 77 trades 66% | 2017-21 28 68% | 2022-26 24 67% (base 54%) +0.26R; selected using 2022-26, so only forward data counts",
+   "code": "exp/stock-call-audit: research/qr3/{discover,placebo}.py + results/qr3_all_rules.csv",
+   "code_sha256": {
+    "discover.py": "e449a026112ca845487e4e02ae4c8672fc4257f912f4bb7f2fc54360cfab414a",
+    "engine.py": "9dddf681e802f5211af5b168983d09eca85fcfe56cf61263a4460a810eaeb13a"
+   },
+   "frozen_at": "2026-12-02T23:30:00+05:30",
+   "data_exposed_to": "2026-12-02"
+  },
+  {
+   "id": "QR3_AGREE_ZINC_BUY_LIMIT25_S1.5_RR1_H10_K2@v1",
+   "kind": "FORWARD WATCH (offline, research data only)",
+   "commodity": "ZINC",
+   "side": "BUY",
+   "tf": "1d",
+   "rule": "at least 2 of the 4 pre-2022-credible QR-003 rules for this setting fire on the same day",
+   "entry": "LIMIT25",
+   "stop_atr": 1.5,
+   "rr": 1.0,
+   "hold_days": 10,
+   "research_record": "2006-16 74 trades 65% | 2017-21 37 62% | 2022-26 30 67% (base 60%) +0.28R; selected using 2022-26, so only forward data counts",
+   "code": "exp/stock-call-audit: research/qr3/{discover,placebo}.py + results/qr3_all_rules.csv",
+   "code_sha256": {
+    "discover.py": "e449a026112ca845487e4e02ae4c8672fc4257f912f4bb7f2fc54360cfab414a",
+    "engine.py": "9dddf681e802f5211af5b168983d09eca85fcfe56cf61263a4460a810eaeb13a"
+   },
+   "frozen_at": "2026-12-02T23:30:00+05:30",
+   "data_exposed_to": "2026-12-02"
+  },
+  {
+   "id": "QR3_AGREE_CRUDEOIL_BUY_CONFIRM_S2_RR1_H7_K3@v1",
+   "kind": "FORWARD WATCH (offline, research data only)",
+   "commodity": "CRUDEOIL",
+   "side": "BUY",
+   "tf": "1d",
+   "rule": "at least 3 of the 13 pre-2022-credible QR-003 rules for this setting fire on the same day",
+   "entry": "CONFIRM",
+   "stop_atr": 2.0,
+   "rr": 1.0,
+   "hold_days": 7,
+   "research_record": "2006-16 78 trades 74% | 2017-21 35 77% | 2022-26 21 67% (base 47%) +0.33R; selected using 2022-26, so only forward data counts",
+   "code": "exp/stock-call-audit: research/qr3/{discover,placebo}.py + results/qr3_all_rules.csv",
+   "code_sha256": {
+    "discover.py": "e449a026112ca845487e4e02ae4c8672fc4257f912f4bb7f2fc54360cfab414a",
+    "engine.py": "9dddf681e802f5211af5b168983d09eca85fcfe56cf61263a4460a810eaeb13a"
+   },
+   "frozen_at": "2026-12-02T23:30:00+05:30",
+   "data_exposed_to": "2026-12-02"
+  },
+  {
+   "id": "QR3_AGREE_ZINC_SELL_CONFIRM_S1_RR1_H5_K2@v1",
+   "kind": "FORWARD WATCH (offline, research data only)",
+   "commodity": "ZINC",
+   "side": "SELL",
+   "tf": "1d",
+   "rule": "at least 2 of the 4 pre-2022-credible QR-003 rules for this setting fire on the same day",
+   "entry": "CONFIRM",
+   "stop_atr": 1.0,
+   "rr": 1.0,
+   "hold_days": 5,
+   "research_record": "2006-16 33 trades 79% | 2017-21 15 73% | 2022-26 12 67% (base 43%) +0.20R; selected using 2022-26, so only forward data counts",
+   "code": "exp/stock-call-audit: research/qr3/{discover,placebo}.py + results/qr3_all_rules.csv",
+   "code_sha256": {
+    "discover.py": "e449a026112ca845487e4e02ae4c8672fc4257f912f4bb7f2fc54360cfab414a",
+    "engine.py": "9dddf681e802f5211af5b168983d09eca85fcfe56cf61263a4460a810eaeb13a"
+   },
+   "frozen_at": "2026-12-02T23:30:00+05:30",
+   "data_exposed_to": "2026-12-02"
+  },
+  {
+   "id": "QR3_AGREE_GOLD_BUY_CONFIRM_S2_RR1_H30_K3@v1",
+   "kind": "FORWARD WATCH (offline, research data only)",
+   "commodity": "GOLD",
+   "side": "BUY",
+   "tf": "1d",
+   "rule": "at least 3 of the 11 pre-2022-credible QR-003 rules for this setting fire on the same day",
+   "entry": "CONFIRM",
+   "stop_atr": 2.0,
+   "rr": 1.0,
+   "hold_days": 30,
+   "research_record": "2006-16 36 trades 72% | 2017-21 19 74% | 2022-26 12 67% (base 66%) +0.39R; selected using 2022-26, so only forward data counts",
+   "code": "exp/stock-call-audit: research/qr3/{discover,placebo}.py + results/qr3_all_rules.csv",
+   "code_sha256": {
+    "discover.py": "e449a026112ca845487e4e02ae4c8672fc4257f912f4bb7f2fc54360cfab414a",
+    "engine.py": "9dddf681e802f5211af5b168983d09eca85fcfe56cf61263a4460a810eaeb13a"
+   },
+   "frozen_at": "2026-12-02T23:30:00+05:30",
+   "data_exposed_to": "2026-12-02"
+  },
+  {
+   "id": "QR3_AGREE_CRUDEOIL_BUY_CONFIRM_S2_RR1_H5_K3@v1",
+   "kind": "FORWARD WATCH (offline, research data only)",
+   "commodity": "CRUDEOIL",
+   "side": "BUY",
+   "tf": "1d",
+   "rule": "at least 3 of the 17 pre-2022-credible QR-003 rules for this setting fire on the same day",
+   "entry": "CONFIRM",
+   "stop_atr": 2.0,
+   "rr": 1.0,
+   "hold_days": 5,
+   "research_record": "2006-16 99 trades 71% | 2017-21 40 70% | 2022-26 26 65% (base 52%) +0.18R; selected using 2022-26, so only forward data counts",
+   "code": "exp/stock-call-audit: research/qr3/{discover,placebo}.py + results/qr3_all_rules.csv",
+   "code_sha256": {
+    "discover.py": "e449a026112ca845487e4e02ae4c8672fc4257f912f4bb7f2fc54360cfab414a",
+    "engine.py": "9dddf681e802f5211af5b168983d09eca85fcfe56cf61263a4460a810eaeb13a"
+   },
+   "frozen_at": "2026-12-02T23:30:00+05:30",
+   "data_exposed_to": "2026-12-02"
+  },
+  {
+   "id": "QR3_AGREE_COPPER_BUY_REJECT_S1.5_RR1_H5_K4@v1",
+   "kind": "FORWARD WATCH (offline, research data only)",
+   "commodity": "COPPER",
+   "side": "BUY",
+   "tf": "1d",
+   "rule": "at least 4 of the 12 pre-2022-credible QR-003 rules for this setting fire on the same day",
+   "entry": "REJECT",
+   "stop_atr": 1.5,
+   "rr": 1.0,
+   "hold_days": 5,
+   "research_record": "2006-16 64 trades 70% | 2017-21 27 70% | 2022-26 23 65% (base 57%) +0.18R; selected using 2022-26, so only forward data counts",
+   "code": "exp/stock-call-audit: research/qr3/{discover,placebo}.py + results/qr3_all_rules.csv",
+   "code_sha256": {
+    "discover.py": "e449a026112ca845487e4e02ae4c8672fc4257f912f4bb7f2fc54360cfab414a",
+    "engine.py": "9dddf681e802f5211af5b168983d09eca85fcfe56cf61263a4460a810eaeb13a"
+   },
+   "frozen_at": "2026-12-02T23:30:00+05:30",
+   "data_exposed_to": "2026-12-02"
   }
  ],
  "rule": "Entries are never edited. Forward evaluation uses only data after data_exposed_to. A material change creates a new id (@v2 ...) with its own forward record."
