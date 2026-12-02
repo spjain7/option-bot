@@ -29,6 +29,7 @@ def _r(mkt, tf, fam, par, filt, side, k, r, maxh, n, win, R, periods, tier, labe
                 tier=tier, label=label, status=status, mode=mode)
 
 
+MCX_BOTH = ("GOLD", "SILVER", "CRUDEOIL", "COPPER", "ZINC")
 RULES = {
     "RB_MCX_4h_EMA1348_BUY": _r("MCX", "4h", "EMAX", "13/48", "DT", "BUY", 2.0, 3.0, 40, 112, 52, 0.62, "+0.50/+1.40/+0.35", "A",
                                 "EMA 13/48 cross"),
@@ -38,6 +39,16 @@ RULES = {
                              "momentum candle"),
     "RB_MCX_2h_EMA921_BUY": _r("MCX", "2h", "EMAX", "9/21", "DT", "BUY", 3.0, 6.0, 50, 357, 45, 0.31, "+0.18/+0.24/+0.47", "A",
                                "EMA 9/21 cross"),
+    # MCX-BOTH-001 (2-Dec-2026, owner: "don't miss – GOLD SILVER CRUDE COPPER ZINC, both sides"): all live MCX rules are BUY with a
+    # daily-uptrend filter, so the bot caught 0 % of the 171 big falls (zig-zag legs >= 2 daily ATR) in Jul-2022..Oct-2026; with
+    # these 3 SELL rules 72 %. Angel hourly MCX, stop 1.5 ATR, costs 0.04 %, periods Jul22-Dec23 / 2024 / 2025-Oct26.
+    # Random SELL entries in the same data: -0.13 to -0.31R (metals bull market). Log-only (SHADOW) until the owner approves.
+    "RB_MCX_4h_EMA921_SELL": dict(_r("MCX", "4h", "EMAX", "9/21", "DT PDDOWN", "SELL", 1.5, 2.0, 20, 58, 50, 0.37, "+0.41/+0.45/+0.26", "B",
+                                     "EMA 9/21 cross down, daily downtrend, yesterday lower", status="SHADOW"), names=MCX_BOTH, study="MCX-BOTH-001"),
+    "RB_MCX_1h_MACD_SELL_PDL": dict(_r("MCX", "1h", "MACD", "signal0", "PDL", "SELL", 1.5, 2.0, 24, 323, 43, 0.145, "+0.02/+0.27/+0.18", "B",
+                                       "MACD cross down below zero, below yesterday's low", status="SHADOW"), names=MCX_BOTH, study="MCX-BOTH-001"),
+    "RB_MCX_4h_BO20_SELL_SB": dict(_r("MCX", "4h", "BO", "N20 x", "OISB", "SELL", 1.5, 2.0, 20, 141, 41, 0.135, "+0.14/+0.05/+0.19", "B",
+                                      "20-candle breakdown after yesterday's short build-up", status="SHADOW"), names=MCX_BOTH, study="MCX-BOTH-001"),
     "RB_MCX_1d_RETEST_BUY": _r("MCX", "1d", "RETEST", "20/5", "DT", "BUY", 2.0, 3.0, 20, 121, 55, 0.47, "+0.47/+0.05/+0.75", "B",
                                "breakout retest"),
     "RB_MCX_1h_MACD_BUY": _r("MCX", "1h", "MACD", "signal", "DT", "BUY", 3.0, 6.0, 60, 742, 42, 0.21, "+0.20/+0.07/+0.30", "B",
@@ -290,6 +301,31 @@ def _supertrend(f, n=10, m=3.0):
     return d
 
 
+def prev_day_map(daily):
+    """2-Dec MCX-BOTH-001: date -> previous completed day's high / low / close change (for the PDL / PDH / PDDOWN / PDUP filters)."""
+    if daily is None or len(daily) < 3:
+        return None
+    d = daily.reset_index(drop=True)
+    idx = pd.to_datetime(d["time"]).dt.normalize().values
+    ch = d["close"].astype(float).diff()
+    m = pd.DataFrame({"h": d["high"].astype(float).shift(1).values, "l": d["low"].astype(float).shift(1).values,
+                      "ch": ch.shift(1).values}, index=idx)
+    m = m[~m.index.duplicated(keep="last")]
+    m.attrs["last_day"] = pd.Timestamp(idx[-1])
+    m.attrs["last"] = dict(h=float(d["high"].iloc[-1]), l=float(d["low"].iloc[-1]), ch=float(ch.iloc[-1]) if ch.iloc[-1] == ch.iloc[-1] else 0.0)
+    return m
+
+
+def _pd_row(dtr, day):
+    m = dtr.attrs.get("pd")
+    if m is None or not len(m):
+        return None
+    if day > m.attrs["last_day"]:
+        return m.attrs["last"]                                    # intraday candle: yesterday = last completed day
+    r = m.loc[day] if day in m.index else None
+    return None if r is None else dict(h=r["h"], l=r["l"], ch=r["ch"])
+
+
 def raw(f, fam, par):
     """-> (buy mask, sell mask) of a family / parameter set, before the filter."""
     o, h, l, c = (f[x].values.astype(float) for x in ("open", "high", "low", "close"))
@@ -329,6 +365,8 @@ def raw(f, fam, par):
         m_ = e12 - e26; sg = pd.Series(m_).ewm(span=9, adjust=False).mean().values
         if par == "signal":
             return _xup(m_, sg) & (c > ema200), _xup(sg, m_) & (c < ema200)
+        if par == "signal0":                               # 2-Dec MCX-BOTH-001: signal cross on the trend side of zero
+            return _xup(m_, sg) & (m_ > 0), _xup(sg, m_) & (m_ < 0)
         return _xup(m_, np.zeros(n)), _xup(-m_, np.zeros(n))
     if fam == "ST":
         st = _supertrend(f); stp = np.r_[st[0], st[:-1]]
@@ -418,6 +456,21 @@ def evaluate(f, rule, dtr):
             return dict(rejected="stock below its daily EMA200")
     if "VOL" in flt and not float(f["volx"].iloc[i]) >= 1.5:
         return dict(rejected="volume < 1.5x")
+    if any(k in flt for k in ("PDL", "PDDOWN", "OISB")):        # 2-Dec MCX-BOTH-001 SELL filters (BUY mirrors: PDH / PDUP)
+        day = pd.Timestamp(f["time"].iloc[i]).normalize()
+        pr = _pd_row(dtr, day)
+        if pr is None or pr["l"] != pr["l"]:
+            return dict(rejected="previous day unknown")
+        if "PDL" in flt and not (side * (c - (pr["h"] if side > 0 else pr["l"])) > 0):
+            return dict(rejected=f"not beyond yesterday's {'high' if side > 0 else 'low'}")
+        if "PDDOWN" in flt and not (side * pr["ch"] > 0):
+            return dict(rejected=f"yesterday's close not {'higher' if side > 0 else 'lower'}")
+        if "OISB" in flt:
+            oi_ = dtr.attrs.get("oi_prev")
+            if oi_ is None:
+                return dict(rejected="yesterday's OI change unknown")
+            if not (side * pr["ch"] > 0 and oi_ > 0):
+                return dict(rejected=f"no {'long' if side > 0 else 'short'} build-up yesterday (price {pr['ch']:+.1f}, OI {oi_:+.2f}%)")
     return dict(candle=str(f["time"].iloc[i]), close=c, open=float(f["open"].iloc[i]), high=float(f["high"].iloc[i]), low=float(f["low"].iloc[i]), atr=float(f["atr"].iloc[i]), adx=float(f["adx"].iloc[i]),
                 rsi=float(f["rsi"].iloc[i]), vol_x=float(f["volx"].iloc[i]) if f["volx"].iloc[i] == f["volx"].iloc[i] else None)
 
@@ -455,6 +508,14 @@ def run(state, msgs, api, name, ex, c, frames, daily, q, now, mult, mkt, after_c
     st = FH.store(state)
     seen = state.setdefault("rulebook_seen", [])
     dtr = daily_trend_map(daily)
+    if any(r["mkt"] == mkt and r.get("status") != "OFF" and any(k in r.get("filt", "") for k in ("PDL", "PDDOWN", "OISB"))
+           for r in RULES.values()):
+        try:                                               # 2-Dec MCX-BOTH-001: previous day's levels / OI change
+            dtr.attrs["pd"] = prev_day_map(daily)
+            from alerts import engine as E_
+            dtr.attrs["oi_prev"] = E_.oi_prev_day_change(state, name, now)
+        except Exception as e_:
+            print(f"[rulebook] previous-day filters unavailable for {name}: {type(e_).__name__}: {e_}")
     if any(r.get("filt", "").endswith("A200") and r["mkt"] == mkt and r.get("status") != "OFF" for r in RULES.values()):
         dtr.attrs["a200"] = a200_map(daily, state, name)
     _trail_update(state, msgs, st, name, frames)
