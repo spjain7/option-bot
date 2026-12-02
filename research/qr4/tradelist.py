@@ -19,39 +19,43 @@ def raw_factor(sym, days):
     return np.array([np.prod([r for e, r in rolls.items() if d <= e]) if rolls else 1.0 for d in days])
 
 
-def run():
+def run(cands=None, out_name="tradelist.json"):
     out = []
-    for sym, tf, sd, sig, filt, sch, desc in CANDS:
+    for sym, tf, sd, sig, filt, sch, desc in (cands or CANDS):
         f = SG.context(sym, tf)
         m = {nm: (b, s) for nm, fam, g, b, s in SG.build(f, sym)}[sig][0 if sd > 0 else 1].copy()
         if filt:
-            F = FL.build(f); m &= F[filt][1] if sd > 0 else F[filt][2]
-        R, Xx = X.outcomes(f, sym, True, 0)[sd]; s = SC.SCH.index(sch)
+            F = FL.build(f)
+            for fn in filt.split("+"):
+                m &= F[fn][1] if sd > 0 else F[fn][2]
+        R, Xx = X.outcomes(f, sym, tf in SG.INTRA, SC.MAXH.get(tf, 0))[sd]; s = SC.SCH.index(sch)
         idx, rr = X.trades(m, R[s], Xx[s])
         fac = raw_factor(sym, f.day)
         o, h, l, c = (f[x].to_numpy(float) / fac for x in ("open", "high", "low", "close"))
         a = f.atr.to_numpy() / fac
-        k = float(sch.split("|")[0][3:]); tr_ = float(sch.split("|")[1][:-1])
+        k = float(sch.split("|")[0][3:]); ex_ = sch.split("|")[1]; tr_ = float(ex_[:-1]) if ex_.endswith("R") else None
         trades = []
         for i, r in zip(idx, rr):
             sp = f.split.iat[i]
             if sp not in ("TEST", "FWD"):
                 continue
             j = int(Xx[s][i]); e = o[i + 1]; risk = k * a[i]
-            stop = e - sd * risk; tgt = e + sd * tr_ * risk
+            stop = e - sd * risk; tgt = e + sd * tr_ * risk if tr_ else np.nan
             cost_R = D.cost_frac(sym, e) * e / risk
             gross = r + cost_R; ex = e + sd * gross * risk
             hi, lo = h[i + 1:j + 1].max(), l[i + 1:j + 1].min()
             best = (hi - e) if sd > 0 else (e - lo); worst = (lo - e) if sd > 0 else (e - hi)
             tol = 0.02 * risk
-            if sd * (ex - tgt) >= -tol:
+            if tr_ is None:
+                why = "stop" if abs(ex - stop) <= tol else ("trailing stop / time exit" if sd * (ex - e) > 0 else "trailing stop / time exit (loss)")
+            elif sd * (ex - tgt) >= -tol:
                 why = "target"
             elif sd * (ex - stop) <= tol:
                 why = "stop" if abs(ex - stop) <= tol else "stop (gap through)"
             else:
                 why = "session close"
             trades.append(dict(period="2026" if sp == "TEST" else "Nov-26 (fresh)", signal=str(f.time.iat[i])[:16], entry_time=str(f.time.iat[i + 1])[:16],
-                               exit_time=str(f.time.iat[j])[:16], entry=round(e, 2), stop=round(stop, 2), target=round(tgt, 2), high=round(hi, 2), low=round(lo, 2),
+                               exit_time=str(f.time.iat[j])[:16], entry=round(e, 2), stop=round(stop, 2), target=round(tgt, 2) if tr_ else "trail 2 ATR", high=round(hi, 2), low=round(lo, 2),
                                exit=round(ex, 2), why=why, best_rs=round(max(best, 0) * RS[sym]), worst_rs=round(min(worst, 0) * RS[sym]),
                                pnl_rs=round(r * risk * RS[sym]), R=round(float(r), 3)))
         T = pd.DataFrame(trades)
@@ -62,7 +66,7 @@ def run():
         out.append(dict(sym=sym, side="BUY" if sd > 0 else "SELL", desc=desc, scheme=sch, lot=f"1 lot = Rs {RS[sym]} per point",
                         summary=summ, trades=trades))
         print(sym, sig, summ)
-    json.dump(out, open("research/qr4/results/tradelist.json", "w"), indent=1)
+    json.dump(out, open(f"research/qr4/results/{out_name}", "w"), indent=1)
 
 
 if __name__ == "__main__":
