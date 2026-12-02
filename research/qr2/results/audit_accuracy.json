@@ -1,0 +1,8 @@
+{
+ "rule": "win = net R after costs > 0 (one trade at a time, entry next open)",
+ "trades": 9605,
+ "wins": 2064,
+ "tiny_wins_0_to_0_05R": 44,
+ "tiny_losses_m0_05_to_0R": 31,
+ "losses_beyond_m1_2R": 2669
+}

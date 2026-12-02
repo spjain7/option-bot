@@ -6,7 +6,7 @@ for every exit scheme in one forward walk:
 Integrity: stop is checked before target inside a candle (both touched -> loss); a gap through the stop or target fills at
 the open; a trade never crosses a session end (intraday) or a contract roll (brk) – it is closed at the last bar's close
 before it; risk must be 0.2-6 ATR (else no trade); costs = per-commodity round-trip fraction / risk, in R.
-Returns R (net) and exit index arrays shaped (n_schemes, n)."""
+QR-002 audit (2-Dec-2026): TIME stop bug fixed (see _walk). Returns R (net) and exit index arrays shaped (n_schemes, n)."""
 import numpy as np
 from numba import njit
 
@@ -75,11 +75,13 @@ def _walk(o, h, l, c, atr, lo5, hi5, last, costv, side, out_r, out_x):
                                     if j > j0 and side * (oj - T) >= 0:
                                         px = oj
                                     res[k] = side * (px - e) / risk; resx[k] = j; done_t += 1
-                    if np.isnan(time_r):
-                        if j > j0 and side * (oj - stop) <= 0:
-                            time_r = side * (oj - e) / risk; time_x = j
-                        elif hit_stop:
-                            time_r = -1.0; time_x = j
+                # ---------- TIME (stop only). QR-002 audit fix: this check used to sit inside the fixed-target block, so once all
+                # eight targets were resolved (price had reached 3R) the TIME scheme no longer saw its stop.
+                if np.isnan(time_r):
+                    if j > j0 and side * (oj - stop) <= 0:
+                        time_r = side * (oj - e) / risk; time_x = j
+                    elif (lj <= stop) if side > 0 else (hj >= stop):
+                        time_r = -1.0; time_x = j
                 # ---------- trail
                 if not tr_done:
                     if j > j0 and side * (oj - tstop) <= 0:

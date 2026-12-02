@@ -1,0 +1,67 @@
+{
+ "GOLD": {
+  "duplicate_rows": 2,
+  "off_session_rows": 8,
+  "sessions": 1086,
+  "short_sessions": 112,
+  "forward_join_gap_pct": 0.01,
+  "median_abs_ret_roll_open": 0.0047307322642792665,
+  "median_abs_ret_other_open": 0.0023340060085007075,
+  "daily_ret_corr_vs_bhav": 0.9652182860244085,
+  "daily_ret_mad_vs_bhav_pct": 0.04960333847015552,
+  "days_ret_diff_gt_1pct": 14,
+  "days_compared": 1050
+ },
+ "SILVER": {
+  "duplicate_rows": 2,
+  "off_session_rows": 8,
+  "sessions": 1128,
+  "short_sessions": 91,
+  "forward_join_gap_pct": -0.11,
+  "median_abs_ret_roll_open": 0.006165761129858927,
+  "median_abs_ret_other_open": 0.00411476291111137,
+  "daily_ret_corr_vs_bhav": 0.9910206872535966,
+  "daily_ret_mad_vs_bhav_pct": 0.07654798970244125,
+  "days_ret_diff_gt_1pct": 10,
+  "days_compared": 1096
+ },
+ "CRUDEOIL": {
+  "duplicate_rows": 2,
+  "off_session_rows": 8,
+  "sessions": 1126,
+  "short_sessions": 59,
+  "forward_join_gap_pct": -0.07,
+  "median_abs_ret_roll_open": 0.005374798546548553,
+  "median_abs_ret_other_open": 0.005052463794905563,
+  "daily_ret_corr_vs_bhav": 0.9923093101156857,
+  "daily_ret_mad_vs_bhav_pct": 0.13283034439082186,
+  "days_ret_diff_gt_1pct": 20,
+  "days_compared": 1062
+ },
+ "COPPER": {
+  "duplicate_rows": 2,
+  "off_session_rows": 8,
+  "sessions": 1123,
+  "short_sessions": 152,
+  "forward_join_gap_pct": -0.02,
+  "median_abs_ret_roll_open": 0.004092688802310889,
+  "median_abs_ret_other_open": 0.003042819126683471,
+  "daily_ret_corr_vs_bhav": 0.9347105766788307,
+  "daily_ret_mad_vs_bhav_pct": 0.07367541088657559,
+  "days_ret_diff_gt_1pct": 37,
+  "days_compared": 1060
+ },
+ "ZINC": {
+  "duplicate_rows": 2,
+  "off_session_rows": 8,
+  "sessions": 1120,
+  "short_sessions": 185,
+  "forward_join_gap_pct": 0.02,
+  "median_abs_ret_roll_open": 0.006672274668987342,
+  "median_abs_ret_other_open": 0.003859783291054126,
+  "daily_ret_corr_vs_bhav": 0.8803127285545107,
+  "daily_ret_mad_vs_bhav_pct": 0.09665060273131854,
+  "days_ret_diff_gt_1pct": 66,
+  "days_compared": 1057
+ }
+}

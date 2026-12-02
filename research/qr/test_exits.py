@@ -64,4 +64,8 @@ f = mk([[100, 101, 99, 100]] + [[100, 101, 99.5, 100]] * 6)
 R, Xi = X.outcomes(f, "TEST", True, 10, (1,))[1]
 st = X.evaluate(np.ones(7, bool), R[ix["ATR1|TIME"]], Xi[ix["ATR1|TIME"]], np.zeros(7, np.int64), 1)
 check("no overlapping trades (all signal bars inside one open trade -> 1 trade)", st[0, 0] == 1)
+# QR-002 audit regression: TIME must still see its stop after price has run past every fixed target (3R)
+f = mk([[100, 101, 99, 100], [100, 131, 99, 130], [130, 131, 85, 86], [86, 90, 80, 88]])
+R, Xi = X.outcomes(f, "TEST", intraday=False, maxh=5, sides=(1,))[1]
+check("TIME exit stops at -1R even after a +3R run (audit fix)", abs(R[ix["ATR1|TIME"], 0] + 1.0) < 1e-9 and Xi[ix["ATR1|TIME"], 0] == 2)
 print(f"{ok} checks passed")
