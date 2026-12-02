@@ -214,9 +214,12 @@ def run(state, name, c, h1, q, now):
         rid = r["rule"]; _, tf, sig, filt, side, k, ex_, _ = RULES[rid]
         f = frames.get(tf)
         if r.get("token") and token and r["token"] != token:               # contract rolled: close at the last old-contract close
-            if r.get("entry") is None:                                      # research: no trade when the roll comes first
+            if r.get("entry") is None and r.get("roll_R") is None:          # research: no trade when the roll comes first
                 _log(st, now, "cancel", rid, dict(key=r["key"], why="contract roll before entry"))
                 continue
+            if r.get("entry") is None:                                      # entry candle = the old contract's last, shorter one
+                r.update(entry=r["roll_entry"], risk=r["roll_risk"], stop=r["roll_entry"] - k * r["atr"], entry_time=r.get("roll_entry_time"),
+                         cost_R=r["cost_frac"] * r["roll_entry"] / r["roll_risk"])
             # research: the trade is resolved on the old contract's candles up to its last close (stop / target inside the final,
             # shorter block included) -> result computed on the previous scan with the forming block treated as complete
             px = r.get("roll_px") or r.get("last_close") or r["entry"]
@@ -230,6 +233,13 @@ def run(state, name, c, h1, q, now):
         if not len(idx):
             keep.append(r); continue
         res = simulate(f, int(idx[0]), k, ex_, MAXH[tf], r["atr"], r["cost_frac"])
+        fp = frames_p.get(tf)
+        if res["status"] in ("OPEN", "PENDING") and fp is not None and len(fp) > idx[0] + 1:
+            # provisional result with the still-forming last candle treated as complete: used only if the contract rolls next
+            rp = simulate(fp, int(idx[0]), k, ex_, MAXH[tf], r["atr"], r["cost_frac"])
+            r.update(roll_R=round(rp["R"], 4), roll_px=rp["exit_px"] if rp["status"] == "CLOSED" else float(fp["close"].iat[-1]),
+                     last_time=str(fp["time"].iat[rp["exit_j"]] if rp["status"] == "CLOSED" else fp["time"].iat[-1]),
+                     roll_entry=rp["entry"], roll_risk=rp["risk"], roll_entry_time=str(fp["time"].iat[int(idx[0]) + 1]))
         if res["status"] == "PENDING":
             keep.append(r); continue
         if r.get("entry") is None:
@@ -237,11 +247,6 @@ def run(state, name, c, h1, q, now):
                      entry_time=str(f["time"].iat[int(idx[0]) + 1]))
             _log(st, now, "entry", rid, dict(key=r["key"], entry=res["entry"], stop=round(res["stop"], 4), entry_time=r["entry_time"]))
         r.update(mfe=round(res["mfe"], 3), mae=round(res["mae"], 3), last_close=float(f["close"].iat[-1]))
-        fp = frames_p.get(tf)
-        if res["status"] == "OPEN" and fp is not None and len(fp) > idx[0] + 1:
-            rp = simulate(fp, int(idx[0]), k, ex_, MAXH[tf], r["atr"], r["cost_frac"])
-            r.update(roll_R=round(rp["R"], 4), roll_px=rp["exit_px"] if rp["status"] == "CLOSED" else float(fp["close"].iat[-1]),
-                     last_time=str(fp["time"].iat[rp["exit_j"]] if rp["status"] == "CLOSED" else fp["time"].iat[-1]))
         if res["status"] == "CLOSED":
             r.update(status="CLOSED", exit_px=res["exit_px"], exit_time=str(f["time"].iat[res["exit_j"]]), R=round(res["R"], 4),
                      why=res["why"], closed=str(now))
