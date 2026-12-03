@@ -193,7 +193,7 @@ def _pct(a, b):
 
 
 def call_msgs(c):
-    """ONE message per call (3-Dec-2026 owner: clearer layout): levels first, then why, then the backtest record."""
+    """two messages per call (3-Dec-2026 owner): 1) levels only, 2) positional / experimental label, why and backtest record."""
     setup = c.get("setup", "BO50")
     risk = STOP_ATR * c["atr"]
     ref = c["close"]
@@ -215,19 +215,20 @@ def call_msgs(c):
                f"• Volume {c['volx']:.1f}× its 20-day average and above yesterday's",
                f"• Top {100 - 100 * c['rs126']:.0f}% for 6-month strength · above the 50-day EMA · ADX {c['adx']:.0f}"]
     R = RECORD[setup]
-    msg = "\n".join([
-        f"🟢 BUY {c['symbol']}  ·  NSE cash  ·  positional",
+    levels = "\n".join([                                       # 3-Dec-2026 owner: first message = levels only
+        f"🟢 BUY {c['symbol']}  ·  NSE cash",
+        LINE,
+        f"▶️ Entry   tomorrow's open  (ref. {_f(ref)})",
+        f"🛑 SL      {_f(sl)}   ({_pct(sl, ref)})",
+        f"🎯 T1      {_f(t1)}   ({_pct(t1, ref)})",
+        f"🎯 T2      {_f(t2)}   ({_pct(t2, ref)})",
+        "🚪 Exit    SL, or next open after a close below the 50-day EMA",
+        f"📦 Qty     {QTY} shares ≈ {inr(QTY * ref)}  ·  risk {inr(QTY * risk)}"])
+    why_msg = "\n".join([                                      # second message = positional / experimental label + why + record
+        f"📌 {c['symbol']} BUY – positional (delivery, CNC)",
         f"🧪 EXPERIMENTAL – {TITLE[setup]}",
         LINE,
-        f"▶️ Buy     at tomorrow's open  (ref. close {_f(ref)})",
-        f"🛑 SL      {_f(sl)}   ({_pct(sl, ref)} · 3 ATR)",
-        f"🎯 T1      {_f(t1)}   ({_pct(t1, ref)})   – progress alert",
-        f"🎯 T2      {_f(t2)}   ({_pct(t2, ref)})   – progress alert",
-        "🚪 Exit    SL, or sell at the next open after any daily close below the 50-day EMA (max 250 sessions)",
-        f"📦 Qty     {QTY} shares ≈ {inr(QTY * ref)}  ·  risk {inr(QTY * risk)}  ·  delivery (CNC)",
-        "   Exact SL / targets follow after the open fill.",
-        "",
-        "📌 Why",
+        "Why",
         *why,
         "",
         f"📊 Backtest ({R['period']}, after costs)",
@@ -236,8 +237,9 @@ def call_msgs(c):
         f"• Recent: {R['recent']}",
         "• About 1 trade in 3 wins – a few big winners pay for many small losses. BACKTEST ONLY, no live record yet.",
         "",
+        "SL is 3 ATR below the actual fill; exact SL / targets are sent after the open (max hold 250 sessions).",
         WARN])
-    return [msg]
+    return [levels, why_msg]
 
 
 def _row(F, key, day):
