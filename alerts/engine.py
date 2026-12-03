@@ -719,6 +719,12 @@ def _breakouts(state, msgs, info, name, ex, c, h1full, c15, now, oi, q, sw_day=N
             info["qr_shadow"] = QS.run(state, name, c, h1full, q, now)
         except Exception as e_:
             print(f"[qr-shadow] {name} skipped: {type(e_).__name__}: {e_}")
+    if ex == "MCX" and name == "SILVER":                             # 3-Dec QR-009 (owner: "SHADOW tracking only"): Easy Trendline
+        try:                                                        # BUY paper-traded – logged in state["qr9shadow"], never sent
+            from alerts import qr9_shadow as Q9
+            info["qr9_shadow"] = Q9.run(state, name, c, api, now, ex)
+        except Exception as e_:
+            print(f"[qr9-shadow] {name} skipped: {type(e_).__name__}: {e_}")
     if ex == "MCX" and _cfg("PAPER_EBUY", True):                     # 4-Nov: E_BUY_v1 PAPER ONLY (never sent, alerts/paper.py)
         try:
             from alerts import paper as PP
