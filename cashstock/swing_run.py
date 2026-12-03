@@ -44,6 +44,11 @@ def main(dry=False):
     S.step(st, F, today, dp, msgs, fo=fo, full=full)
     if os.getenv("CASHSTOCK_ALERTS", "1") == "0":
         msgs = []
+    try:                                                          # 3-Dec-2026: same layout as all calls (msgfmt.py)
+        import msgfmt
+        msgs = msgfmt.polish(msgs)
+    except Exception as e:
+        print(f"::warning::message layout step failed: {type(e).__name__}: {e}")
     print(f"[cash-swing] data to {last.date()} · weekly candle complete {weekly} · monthly check {full and S.complete(last, today, 'M')} · "
           f"delivery days {X.date.nunique() if len(X) else 0} · F&O list {len(fo)} · candidates {st.get('last_candidates')} · "
           f"pending {len(st['pending'])} · open {len(st['open'])} · closed {len(st['closed'])} · messages {len(msgs)}")
