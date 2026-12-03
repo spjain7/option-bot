@@ -75,6 +75,11 @@ def scan():
         OUTBOX.write_text(json.dumps(dict(messages=[f"⚠️ ALERTS – Angel login / instrument list failed: {type(e).__name__}. No alerts this run."])))
         print("::error::login failed"); return 2
     state, msgs, rep = E.scan(api, master, now, state)
+    try:                                                      # 3-Dec-2026: cash calls waiting for today's open -> ACTIVE message
+        from cashstock import morning as CM
+        msgs = msgs + CM.run(state, api, master, now)
+    except Exception as e:
+        print(f"::warning::cash morning check failed: {type(e).__name__}: {e}")
     try:                                                      # 4-Nov-2026: MCX news / event context – never blocks a call
         from alerts import news as NW
         msgs = NW.enrich(msgs, now) + NW.alerts(state, now)
