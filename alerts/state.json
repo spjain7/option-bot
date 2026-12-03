@@ -730,14 +730,12 @@
   ]
  },
  "day": {
-  "date": "2026-12-03",
-  "alerts": 4,
+  "date": "2026-12-04",
+  "alerts": 0,
   "watches": 0,
-  "startup_sent": true,
+  "startup_sent": false,
   "eod_sent": false,
-  "outcomes": [],
-  "watch1h_sum_NFO": true,
-  "rep_nse": true
+  "outcomes": []
  },
  "history": [],
  "oi": {
@@ -10797,30 +10795,31 @@
    "copperpriceextendsreboundbutinvestorsremainwaryminingcom",
    "nomiprinsseesjanuaryfedmeetingascatalystforgoldrallyminingcom",
    "oilextendsgainsforthirddayongulfshippingattackconcernsbusinesstodaymalaysia",
-   "themotherofallfinancialcrises41trillionfederrorpredictedtotriggermassive2027gold"
+   "themotherofallfinancialcrises41trillionfederrorpredictedtotriggermassive2027gold",
+   "nigeriascrudeoutputmetits15mbarrelopecquotaforasixthmonthinoctobernuprcdatashowh"
   ],
-  "day": "2026-12-03",
-  "n": 4
+  "day": "2026-12-04",
+  "n": 1
  },
  "scan": {
-  "seq": 1331,
-  "started": "2026-12-03 23:47:01.923854",
-  "finished": "2026-12-03 23:47:11.813762",
-  "seconds": 9,
+  "seq": 1332,
+  "started": "2026-12-04 00:02:02.204537",
+  "finished": "2026-12-04 00:02:12.486903",
+  "seconds": 10,
   "status": "SUCCESS",
-  "note": "api requests 3 ok 3 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 0",
+  "note": "api requests 0 ok 0 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 2",
   "api": {
-   "calls": 3,
-   "ok": 3,
+   "calls": 0,
+   "ok": 0,
    "rate_limited": 0,
    "skipped": 0,
    "deadline_skips": 0,
    "failed": 0,
    "mem_hits": 0,
-   "disk_hits": 17
+   "disk_hits": 0
   },
   "errors": 0,
-  "messages": 0
+  "messages": 2
  },
  "paper": {
   "E_BUY_v1": {
@@ -23114,12 +23113,6 @@
  "health": {
   "api": [
    {
-    "t": "2026-12-03 23:02:01.603588",
-    "calls": 4,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
     "t": "2026-12-03 23:17:02.009623",
     "calls": 3,
     "refused": 0,
@@ -23136,13 +23129,16 @@
     "calls": 3,
     "refused": 0,
     "skipped": 0
+   },
+   {
+    "t": "2026-12-04 00:02:02.204537",
+    "calls": 0,
+    "refused": 0,
+    "skipped": 0
    }
   ],
   "open": {},
-  "blocks": {
-   "2026-12-03 12:15:00": true,
-   "2026-12-03 15:30:00": true
-  },
+  "blocks": {},
   "bad_runs": 0,
   "slow_runs": 0,
   "ws_miss": 0,
