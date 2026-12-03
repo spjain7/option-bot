@@ -42,8 +42,8 @@ check(len(cs) == 1 and cs[0]["close"] == 104.0 and cs[0]["score"] >= 35, f"break
 B.MIN_SCORE = min(B.MIN_SCORE, cs[0]["score"])                      # the synthetic stock need not reach 70
 st, m = {}, []
 B.step(st, F, m)
-check(len(m) == 2 and "EXPERIMENTAL" in m[0] and "BACKTEST ONLY" in m[1] and "1 trade in 3" in m[1] and len(st["pending"]) == 1,
-      "call + WHY sent, labelled EXPERIMENTAL with the honest record; waiting for the open")
+check(len(m) == 1 and "EXPERIMENTAL" in m[0] and "BACKTEST ONLY" in m[0] and "1 trade in 3" in m[0] and len(st["pending"]) == 1,
+      "one call message (levels + why + record), labelled EXPERIMENTAL with the honest record; waiting for the open")
 m2 = []
 B.step(st, F, m2)
 check(not m2 and len(st["pending"]) == 1, "same evening run twice -> nothing new")
