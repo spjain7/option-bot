@@ -114,6 +114,11 @@ def main(dry=False):
             print(f"::warning::cash breakout skipped: {type(e_).__name__}: {e_}")
     if os.getenv("CASHSTOCK_ALERTS", "1") == "0":                 # strategy messages paused (owner notices still go out)
         msgs = [m for m in msgs if m == os.getenv("CASHSTOCK_NOTE")]
+    try:                                                          # 3-Dec-2026: same layout as all calls (msgfmt.py)
+        import msgfmt
+        msgs = msgfmt.polish(msgs)
+    except Exception as e:
+        print(f"::warning::message layout step failed: {type(e).__name__}: {e}")
     print(f"[cashstock] data to {last.date()} · next session {nxt.date()} · messages {len(msgs)}")
     for m in msgs:
         print(m)

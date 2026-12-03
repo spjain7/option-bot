@@ -107,6 +107,11 @@ def scan():
           f"{state['scan']['finished'][11:19]} IST ({state['scan']['seconds']} s) · {state['scan']['note']}")
     tmp = STATE.with_suffix(".tmp"); tmp.write_text(json.dumps(state, indent=1, default=str)); os.replace(tmp, STATE)
     (SD / "scan.json").write_text(json.dumps(state["scan"], indent=1))
+    try:                                                      # 3-Dec-2026 owner: one clear layout for every call (msgfmt.py)
+        import msgfmt
+        msgs = msgfmt.polish(msgs)
+    except Exception as e:
+        print(f"::warning::message layout step failed (originals sent): {type(e).__name__}: {e}")
     OUTBOX.write_text(json.dumps(dict(messages=msgs), indent=1))
     log_report(rep)
     summ = os.getenv("GITHUB_STEP_SUMMARY")
