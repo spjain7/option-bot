@@ -1,0 +1,25 @@
+,side,ai,bi,ci,ti,h,A,B,C
+0,1,15,28,2,1,10,close<SMA10-8%,RSI7<35,3 down closes
+1,1,32,27,2,1,10,close<SMA20-10%,RSI7<30,3 down closes
+2,1,15,1,1,1,10,close<SMA10-8%,RSI2<5,2 down closes
+3,1,5,9,1,1,10,close<SMA5-6%,RSI3<10,2 down closes
+4,1,23,10,3,1,3,close<SMA15-8%,RSI3<15,4 down closes
+5,1,5,9,0,1,10,close<SMA5-6%,RSI3<10,none
+6,1,14,26,2,1,10,close<SMA10-7%,RSI7<25,3 down closes
+7,1,14,17,1,1,10,close<SMA10-7%,RSI5<15,2 down closes
+8,1,23,4,2,1,7,close<SMA15-8%,RSI2<20,3 down closes
+9,1,45,17,2,1,7,close<SMA50-6%,RSI5<15,3 down closes
+10,1,57,17,3,1,10,SMA5-close>=1ATR,RSI5<15,4 down closes
+11,1,44,17,3,1,10,close<SMA50-5%,RSI5<15,4 down closes
+12,-1,8,16,1,0,3,close<SMA5-10%,RSI5<10,2 down closes
+13,-1,8,8,0,0,2,close<SMA5-10%,RSI3<5,none
+14,-1,8,8,2,0,2,close<SMA5-10%,RSI3<5,3 down closes
+15,-1,8,20,3,0,5,close<SMA5-10%,RSI5<30,4 down closes
+16,-1,119,39,1,0,2,"close<=BB(20,2.5)",RSI14<20,2 down closes
+17,-1,7,39,1,0,2,close<SMA5-8%,RSI14<20,2 down closes
+18,-1,75,16,0,1,3,SMA20-close>=2.5ATR,RSI5<10,none
+19,-1,14,16,0,1,3,close<SMA10-7%,RSI5<10,none
+20,-1,30,16,1,1,3,close<SMA20-7%,RSI5<10,2 down closes
+21,-1,6,34,1,1,2,close<SMA5-7%,RSI9<30,2 down closes
+22,-1,39,16,1,1,2,close<SMA30-8%,RSI5<10,2 down closes
+23,-1,31,16,1,1,3,close<SMA20-8%,RSI5<10,2 down closes
