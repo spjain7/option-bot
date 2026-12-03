@@ -1771,12 +1771,14 @@
     "RBLBANK",
     "131NSETEST",
     "011NSETEST",
-    "031NSETEST"
+    "031NSETEST",
+    "041NSETEST"
    ],
    "defer": {
     "131NSETEST": 4,
     "011NSETEST": 4,
-    "041NSETEST": 3
+    "041NSETEST": 4,
+    "161NSETEST": 1
    }
   }
  },
@@ -5322,12 +5324,12 @@
    "date": "2026-11-25",
    "uhi": 26192.8,
    "ulo": 25621.0,
-   "ulast": 25754.0,
-   "uat": "2026-12-03 14:17:02.198294",
+   "ulast": 25790.0,
+   "uat": "2026-12-03 14:22:36.269181",
    "best_px": 26192.8,
-   "worst_px": 25621.7,
+   "worst_px": 25621.0,
    "mfe_R": 0.295,
-   "mae_R": -0.741,
+   "mae_R": -0.742,
    "excursion_measure": "15-min candle highs/lows",
    "excursion_upd": "2026-12-03 14:00:00",
    "t1_hit": false,
@@ -5409,12 +5411,12 @@
    "call_entry": 25935.0,
    "uhi": 26192.8,
    "ulo": 25621.0,
-   "ulast": 25754.0,
-   "uat": "2026-12-03 14:17:02.198294",
+   "ulast": 25790.0,
+   "uat": "2026-12-03 14:22:36.269181",
    "best_px": 26192.8,
-   "worst_px": 25621.7,
+   "worst_px": 25621.0,
    "mfe_R": 0.381,
-   "mae_R": -0.553,
+   "mae_R": -0.554,
    "excursion_measure": "15-min candle highs/lows",
    "excursion_upd": "2026-12-03 14:00:00",
    "t1_hit": false,
@@ -5442,12 +5444,12 @@
    "call_entry": 63930.0,
    "uhi": 64845.0,
    "ulo": 63161.0,
-   "ulast": 63467.6,
-   "uat": "2026-12-03 14:17:02.198294",
+   "ulast": 63570.6,
+   "uat": "2026-12-03 14:22:36.269181",
    "best_px": 64845.0,
-   "worst_px": 63213.2,
+   "worst_px": 63161.0,
    "mfe_R": 0.466,
-   "mae_R": -0.434,
+   "mae_R": -0.463,
    "excursion_measure": "15-min candle highs/lows",
    "excursion_upd": "2026-12-03 14:00:00",
    "t1_hit": false,
@@ -5599,8 +5601,8 @@
    "date": "2026-11-30",
    "uhi": 334.0,
    "ulo": 312.1,
-   "ulast": 327.0,
-   "uat": "2026-12-03 14:17:02.198294",
+   "ulast": 327.7,
+   "uat": "2026-12-03 14:22:36.269181",
    "best_px": 334.0,
    "worst_px": 311.1,
    "mfe_R": 0.359,
@@ -5644,8 +5646,8 @@
    "activated": true,
    "uhi": 54375.0,
    "ulo": 52845.0,
-   "ulast": 53680.0,
-   "uat": "2026-12-03 14:17:02.198294",
+   "ulast": 53710.0,
+   "uat": "2026-12-03 14:22:36.269181",
    "best_px": 54375.0,
    "worst_px": 53055.0,
    "mfe_R": 0.519,
@@ -5689,8 +5691,8 @@
    "activated": true,
    "uhi": 5528.0,
    "ulo": 5293.0,
-   "ulast": 5491.5,
-   "uat": "2026-12-03 14:17:02.198294",
+   "ulast": 5507.0,
+   "uat": "2026-12-03 14:22:36.269181",
    "best_px": 5519.0,
    "worst_px": 5350.0,
    "mfe_R": 0.739,
@@ -5719,8 +5721,8 @@
    "date": "2026-12-01",
    "uhi": 333.4,
    "ulo": 317.2,
-   "ulast": 327.0,
-   "uat": "2026-12-03 14:17:02.198294",
+   "ulast": 327.7,
+   "uat": "2026-12-03 14:22:36.269181",
    "best_px": 334.0,
    "worst_px": 316.8,
    "mfe_R": 1.695,
@@ -5750,8 +5752,8 @@
    "date": "2026-12-02",
    "uhi": 331.8,
    "ulo": 324.9,
-   "ulast": 327.0,
-   "uat": "2026-12-03 14:17:02.198294",
+   "ulast": 327.7,
+   "uat": "2026-12-03 14:22:36.269181",
    "best_px": 332.2,
    "worst_px": 323.5,
    "mfe_R": 0.207,
@@ -5796,8 +5798,8 @@
    "date": "2026-12-03",
    "uhi": 196.9,
    "ulo": 194.46,
-   "ulast": 195.4,
-   "uat": "2026-12-03 14:17:02.198294"
+   "ulast": 195.0,
+   "uat": "2026-12-03 14:22:36.269181"
   }
  ],
  "candle_setups": {
@@ -10832,7 +10834,7 @@
    "sent": 0,
    "defer": {
     "131NSETEST": 4,
-    "011NSETEST": 1
+    "011NSETEST": 2
    }
   }
  },
@@ -10940,21 +10942,21 @@
   "n": 4
  },
  "scan": {
-  "seq": 1294,
-  "started": "2026-12-03 14:17:02.198294",
-  "finished": "2026-12-03 14:21:30.473679",
-  "seconds": 268,
+  "seq": 1295,
+  "started": "2026-12-03 14:22:36.269181",
+  "finished": "2026-12-03 14:34:23.058372",
+  "seconds": 706,
   "status": "RATE_LIMITED",
-  "note": "api requests 29 ok 14 rate-limited 15 skipped 0 (budget 0) failed 2 \u00b7 errors 0 \u00b7 messages 0",
+  "note": "api requests 62 ok 33 rate-limited 29 skipped 5 (budget 0) failed 5 \u00b7 errors 0 \u00b7 messages 0",
   "api": {
-   "calls": 29,
-   "ok": 14,
-   "rate_limited": 15,
-   "skipped": 0,
+   "calls": 62,
+   "ok": 33,
+   "rate_limited": 29,
+   "skipped": 5,
    "deadline_skips": 0,
-   "failed": 2,
-   "mem_hits": 2,
-   "disk_hits": 21
+   "failed": 5,
+   "mem_hits": 1,
+   "disk_hits": 23
   },
   "errors": 0,
   "messages": 0
@@ -12179,7 +12181,7 @@
      113026.0
     ]
    ],
-   "tried": "2026-12-03 13:17:02.198989"
+   "tried": "2026-12-03 14:22:36.269181"
   },
   "SILVER": {
    "month": "2026-11",
@@ -12505,7 +12507,7 @@
      200663.0
     ]
    ],
-   "tried": "2026-12-03 13:17:02.198989"
+   "tried": "2026-12-03 14:22:36.269181"
   },
   "COPPER": {
    "month": "2026-12",
@@ -18100,7 +18102,7 @@
     "rejected": {},
     "shadow": 0,
     "sent": 0,
-    "data": 4,
+    "data": 5,
     "early": 0,
     "setup": 0,
     "triggered": 0,
@@ -18108,7 +18110,8 @@
      "data|131NSETEST|2026-12-03 12:15:00",
      "data|011NSETEST|2026-12-03 12:15:00",
      "data|031NSETEST|2026-12-03 12:15:00",
-     "data|041NSETEST|2026-12-03 12:15:00"
+     "data|041NSETEST|2026-12-03 12:15:00",
+     "data|161NSETEST|2026-12-03 12:15:00"
     ]
    },
    "MCX 4h BUY": {
@@ -22504,7 +22507,7 @@
    ],
    "2026-12-03": [
     "CRUDEOIL18DEC26FUT",
-    769100.0
+    771100.0
    ]
   },
   "NATURALGAS": {
@@ -22530,7 +22533,7 @@
    ],
    "2026-12-03": [
     "NATURALGAS28DEC26FUT",
-    38093750.0
+    38065000.0
    ]
   },
   "GOLD": {
@@ -22556,7 +22559,7 @@
    ],
    "2026-12-03": [
     "GOLD05FEB27FUT",
-    12311.0
+    12323.0
    ]
   },
   "SILVER": {
@@ -22582,7 +22585,7 @@
    ],
    "2026-12-03": [
     "SILVER05MAR27FUT",
-    483690.0
+    483060.0
    ]
   },
   "COPPER": {
@@ -22608,7 +22611,7 @@
    ],
    "2026-12-03": [
     "COPPER31DEC26FUT",
-    16305000.0
+    16300000.0
    ]
   },
   "ZINC": {
@@ -22634,7 +22637,7 @@
    ],
    "2026-12-03": [
     "ZINC31DEC26FUT",
-    10350.0
+    10360.0
    ]
   },
   "ALUMINIUM": {
@@ -22660,15 +22663,56 @@
    ],
    "2026-12-03": [
     "ALUMINIUM31DEC26FUT",
-    22725.0
+    22730.0
    ]
   }
  },
  "qrshadow": {
-  "open": [],
+  "open": [
+   {
+    "rule": "QR1_SILVER_2h_ATREX15_A2_TRAIL",
+    "name": "SILVER",
+    "tf": "2h",
+    "side": "BUY",
+    "key": "QR1_SILVER_2h_ATREX15_A2_TRAIL|2026-12-03 11:00",
+    "signal_time": "2026-12-03 11:00:00",
+    "atr": 2196.1144733697647,
+    "cost_frac": 0.00018738152428945528,
+    "token": "564619",
+    "entry": null,
+    "status": "OPEN",
+    "detected": "2026-12-03 14:22:36.269181",
+    "ltp_at_detection": 160569.0,
+    "version": "v1",
+    "config": "0dd9537a6ea15aa2"
+   }
+  ],
   "closed": [],
-  "log": [],
-  "seen": [],
+  "log": [
+   {
+    "seq": 1,
+    "time": "2026-12-03 14:22:36.269181",
+    "event": "signal",
+    "rule": "QR1_SILVER_2h_ATREX15_A2_TRAIL",
+    "version": "v1",
+    "config": "0dd9537a6ea15aa2",
+    "data": {
+     "key": "QR1_SILVER_2h_ATREX15_A2_TRAIL|2026-12-03 11:00",
+     "signal_time": "2026-12-03 11:00:00",
+     "signal_close": 161531.0,
+     "atr": 2196.1144733697647,
+     "ltp_at_detection": 160569.0,
+     "detected": "2026-12-03 14:22:36.269181",
+     "token": "564619",
+     "skipped_busy": false
+    },
+    "prev": "genesis",
+    "hash": "eecfd45bdaa90574910a7c97"
+   }
+  ],
+  "seen": [
+   "QR1_SILVER_2h_ATREX15_A2_TRAIL|2026-12-03 11:00"
+  ],
   "tokens": {
    "GOLD": {
     "token": "559933",
@@ -22687,12 +22731,6 @@
  },
  "health": {
   "api": [
-   {
-    "t": "2026-12-03 13:17:02.198989",
-    "calls": 21,
-    "refused": 5,
-    "skipped": 0
-   },
    {
     "t": "2026-12-03 13:32:01.621445",
     "calls": 15,
@@ -22716,6 +22754,12 @@
     "calls": 29,
     "refused": 17,
     "skipped": 0
+   },
+   {
+    "t": "2026-12-03 14:22:36.269181",
+    "calls": 62,
+    "refused": 34,
+    "skipped": 5
    }
   ],
   "open": {
@@ -22753,12 +22797,12 @@
    "token": "564619",
    "signal_time": "2026-12-03 12:30:00",
    "entry_time": "2026-12-03 13:00:00",
-   "entry": 161531.0,
+   "entry": 161385.65,
    "atrD": 7766.02,
    "status": "OPEN",
-   "stop": 149881.97,
+   "stop": 149736.62,
    "last_close": 161033.0,
-   "open_ret": -0.00362
+   "open_ret": -0.00272
   },
   "closed": [],
   "log": [
