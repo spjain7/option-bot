@@ -10366,21 +10366,23 @@
    "silverpriceforecastxagusddeclinesasstrongusdatabackshawkishfedprospectsfxstreet",
    "sichuanyangupetrochemicallooksforwardtomeetingyouatsmmlze202722ndleadzincconfere",
    "copperpriceextendsreboundbutinvestorsremainwaryminingcom",
-   "nomiprinsseesjanuaryfedmeetingascatalystforgoldrallyminingcom"
+   "nomiprinsseesjanuaryfedmeetingascatalystforgoldrallyminingcom",
+   "oilextendsgainsforthirddayongulfshippingattackconcernsbusinesstodaymalaysia",
+   "themotherofallfinancialcrises41trillionfederrorpredictedtotriggermassive2027gold"
   ],
   "day": "2026-12-03",
-  "n": 2
+  "n": 4
  },
  "scan": {
-  "seq": 1271,
-  "started": "2026-12-03 00:19:40.960647",
-  "finished": "2026-12-03 00:19:47.247232",
-  "seconds": 6,
+  "seq": 1272,
+  "started": "2026-12-03 08:42:16.533934",
+  "finished": "2026-12-03 08:48:56.330869",
+  "seconds": 399,
   "status": "SUCCESS",
-  "note": "api requests 0 ok 0 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 0",
+  "note": "api requests 343 ok 334 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 2",
   "api": {
-   "calls": 0,
-   "ok": 0,
+   "calls": 343,
+   "ok": 334,
    "rate_limited": 0,
    "skipped": 0,
    "deadline_skips": 0,
@@ -10389,7 +10391,7 @@
    "disk_hits": 0
   },
   "errors": 0,
-  "messages": 0
+  "messages": 2
  },
  "paper": {
   "E_BUY_v1": {
@@ -22236,32 +22238,8 @@
  "health": {
   "api": [
    {
-    "t": "2026-12-02 23:32:01.595492",
-    "calls": 3,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-02 23:47:03.870643",
-    "calls": 3,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-03 00:02:04.639543",
-    "calls": 0,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-03 00:17:03.182897",
-    "calls": 0,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-03 00:19:40.960647",
-    "calls": 0,
+    "t": "2026-12-03 08:42:16.533934",
+    "calls": 343,
     "refused": 0,
     "skipped": 0
    }
@@ -22270,6 +22248,11 @@
   "blocks": {},
   "bad_runs": 0,
   "slow_runs": 0,
-  "ws_miss": 0
+  "ws_miss": 0,
+  "hist_prefetch": {
+   "day": "2026-12-03",
+   "cached": 143,
+   "total": 209
+  }
  }
 }
