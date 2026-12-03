@@ -38,7 +38,8 @@ BULL = {
     "COPPER": ["stimulus", "supply disruption", "mine strike", "shortage", "china demand"],
 }
 BEAR = {
-    "_": ["slump", "plunge", "tumble", "drop", "fall", "slide", "sink", "lowest", "lower", "down ", "decline", "slips", "eases"],
+    "_": ["slump", "plunge", "tumble", "drop", "fall", "slide", "sink", "lowest", "lower", "down ", "decline", "slips", "eases",
+          "crash", "plummet", "sell-off", "selloff", "rout"],
     "CRUDEOIL": ["output hike", "production increase", "inventory build", "stocks rise", "ceasefire", "demand worries", "surplus"],
     "NATURALGAS": ["mild weather", "storage build", "injection", "warm weather", "oversupply"],
     "GOLD": ["rate hike", "strong dollar", "dollar rises", "hawkish", "profit taking", "profit-taking"],
@@ -149,10 +150,26 @@ def headlines(name, now, hours=24):
 
 
 def tone(name, title):
-    t = " " + title.lower() + " "
-    b = sum(w in t for w in BULL["_"] + BULL.get(name, []))
-    s = sum(w in t for w in BEAR["_"] + BEAR.get(name, []))
+    t = " " + re.sub(r"\s+-\s+[^-]{2,40}$", "", title).lower() + " "        # publisher name excluded
+    hit = lambda w: re.search(r"(?<![a-z])" + re.escape(w.strip()) + r"(?:s|es|ed|d|ing)?(?![a-z])", t) is not None   # whole words ('crises' is not 'rise')
+    b = sum(hit(w) for w in BULL["_"] + BULL.get(name, []))
+    s = sum(hit(w) for w in BEAR["_"] + BEAR.get(name, []))
     return "▲ bullish words" if b > s else "▼ bearish words" if s > b else "• neutral"
+
+
+def _publisher(title):
+    m = re.search(r"\s+-\s+([^-]{2,40})$", title)
+    return m.group(1).strip() if m else ""
+
+
+def news_msg(name, h):
+    """3-Dec-2026 owner: clearer news alert – commodity and time up front, headline on its own, source, tone tag explained."""
+    t = tone(name, h["title"])
+    head = re.sub(r"[*_`\[\]]", "", _short(h["title"], 200))           # no Markdown control characters
+    when = f" · {h['time']:%d-%b %H:%M} IST" if h["time"] is not None else ""
+    src = _publisher(h["title"])
+    return "\n".join([f"📰 {name} – HIGH-IMPACT NEWS{when}", "━━━━━━━━━━━━━━", f"“{head}”", *([f"Source: {src}"] if src else []), "",
+                      f"Headline tone: {t}", "(word tag only – not a price forecast, not a trade signal)"])
 
 
 def _short(title, n=95):
@@ -234,7 +251,6 @@ def alerts(state, now):
                 continue
             ns["seen"] = (ns["seen"] + [hid])[-300:]
             ns["n"] += 1
-            msgs.append(f"📰 HIGH-IMPACT NEWS – {name}\n{_short(h['title'], 160)}\n{tone(name, h['title'])} (keyword tag, not a forecast)"
-                        + (f" · {h['time']:%H:%M} IST" if h["time"] is not None else ""))
+            msgs.append(news_msg(name, h))
             break
     return msgs

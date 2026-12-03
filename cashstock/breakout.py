@@ -164,49 +164,80 @@ def _f(x):
     return f"{x:,.2f}"
 
 
+def inr(x):
+    """Indian digit grouping: 191760 -> 1,91,760."""
+    neg = x < 0; n = f"{abs(round(x)):d}"
+    if len(n) > 3:
+        head, tail = n[:-3], n[-3:]
+        parts = []
+        while len(head) > 2:
+            parts.insert(0, head[-2:]); head = head[:-2]
+        if head:
+            parts.insert(0, head)
+        n = ",".join(parts + [tail])
+    return ("−₹" if neg else "₹") + n
+
+
 TITLE = {"BO50": "scored 50-day breakout", "HI52VOL": "52-week high on volume", "MOMBURST": "momentum burst (strong stock)"}
-RECORD = {  # research/cashq/swing_movers_pos.py: same entry / stop / exit as below, NSE bhavcopies 2005-26, delivery costs 0.393 %
-    "BO50": "score ≥ 70 in 2020-26: 461 trades, 34 % winners, T1 reached 49 %, +0.35R avg, PF 1.65; 2024-26 negative",
-    "HI52VOL": "2005-26: 4,051 trades, 36 % winners, +0.24R avg (+2.3 % per trade); 2005-14 +0.26R · 2015-19 +0.04R · 2020-26 "
-               "+0.29R; 2024 −0.12R, 2025 +0.04R, 2026 +0.06R",
-    "MOMBURST": "2005-26: 2,054 trades, 32 % winners, +0.25R avg (+2.9 % per trade); 2005-14 +0.21R · 2015-19 +0.08R · 2020-26 "
-                "+0.32R; 2024 −0.26R, 2025 −0.06R, 2026 +0.21R"}
+# research/cashq/swing_movers_pos.py: same entry / stop / exit as below, NSE bhavcopies 2005-26, delivery costs 0.393 %
+RECORD = {
+    "BO50": dict(n="461", period="2020-26 (score ≥ 70)", win="34%", avg="+0.35R", extra="T1 reached 49% · PF 1.65", recent="2024-26 negative"),
+    "HI52VOL": dict(n="4,051", period="2005-26", win="36%", avg="+0.24R (+2.3%)", extra="2005-14 +0.26R · 2015-19 +0.04R · 2020-26 +0.29R",
+                    recent="2024 −0.12R · 2025 +0.04R · 2026 +0.06R"),
+    "MOMBURST": dict(n="2,054", period="2005-26", win="32%", avg="+0.25R (+2.9%)", extra="2005-14 +0.21R · 2015-19 +0.08R · 2020-26 +0.32R",
+                     recent="2024 −0.26R · 2025 −0.06R · 2026 +0.21R")}
+
+
+def _pct(a, b):
+    return f"{100 * (a / b - 1):+.1f}%"
 
 
 def call_msgs(c):
+    """ONE message per call (3-Dec-2026 owner: clearer layout): levels first, then why, then the backtest record."""
     setup = c.get("setup", "BO50")
     risk = STOP_ATR * c["atr"]
     ref = c["close"]
-    card = "\n".join([
-        f"🟢 BUY  {c['symbol']} (NSE cash)  ·  Positional · 🧪 EXPERIMENTAL – {TITLE[setup]}",
-        LINE,
-        f"Entry   : next session's open (reference close {_f(ref)}) – as in the backtest, whatever the gap",
-        f"SL      : ~{_f(ref - risk)}  (3 ATR = {_f(risk)} below the actual entry – exact level sent after the open)",
-        f"Target  : T1 ~{_f(ref + risk)} (1R) · T2 ~{_f(ref + 2 * risk)} (2R) · then trail: exit on a close below the 50-day EMA",
-        f"Qty     : {QTY} shares ≈ ₹{QTY * ref:,.0f} · risk ≈ ₹{QTY * risk:,.0f} ({100 * risk / ref:.1f} %)  ·  delivery (CNC)"])
+    sl, t1, t2 = ref - risk, ref + risk, ref + 2 * risk
     p = c["parts"]
+    day = f"{pd.Timestamp(c['day']):%d-%b}"
     if setup == "BO50":
-        sig = [f"• Chart   : daily close {_f(ref)} on {pd.Timestamp(c['day']):%d-%b} – first close above the 50-day high in 5 sessions",
-               f"• Score   : {c['score']} / 100 (rank, not a probability)",
-               f"• RS      : stronger than {100 * c['rs126']:.0f} % of liquid stocks over 6 months ({p['rs']}/35)",
-               f"• Trend   : ADX {c['adx']:.0f} ({p['trend']}/25) · base before the breakout: ATR10/50 {c['tight']:.2f} ({p['base']}/20)",
-               f"• Entry   : close at {100 * c['clv']:.0f} % of the day's range ({p['entry']}/10) · market breadth {100 * c['breadth50']:.0f} % above EMA50 ({p['breadth']}/10)"]
+        why = [f"• First close above its 50-day high in 5 sessions ({day})",
+               f"• Score {c['score']}/100 (a rank, not a probability)",
+               f"• Stronger than {100 * c['rs126']:.0f}% of liquid stocks over 6 months",
+               f"• Trend ADX {c['adx']:.0f} · tight base before the move (ATR10/50 {c['tight']:.2f})",
+               f"• Closed at {100 * c['clv']:.0f}% of the day's range · {100 * c['breadth50']:.0f}% of stocks above their 50-day EMA"]
     elif setup == "HI52VOL":
-        sig = [f"• Chart   : daily close {_f(ref)} on {pd.Timestamp(c['day']):%d-%b} – a new 52-week closing high (first in 20 sessions)",
-               f"• Volume  : {c['volx']:.1f}× the 20-day average (needs ≥ 1.5×) · day {100 * c['day_ret']:+.1f} %",
-               f"• RS      : stronger than {100 * c['rs126']:.0f} % of liquid stocks over 6 months · ADX {c['adx']:.0f}"]
+        why = [f"• New 52-week closing high on {day} (first in 20 sessions)",
+               f"• Volume {c['volx']:.1f}× its 20-day average · day {100 * c['day_ret']:+.1f}%",
+               f"• Stronger than {100 * c['rs126']:.0f}% of liquid stocks over 6 months · ADX {c['adx']:.0f}"]
     else:
-        sig = [f"• Chart   : {pd.Timestamp(c['day']):%d-%b} up {100 * c['day_ret']:+.1f} % (needs ≥ 4 %), close at {100 * c['clv']:.0f} % of the day's range, "
-               f"above the 50-day EMA, not already up 8 % in the 5 days before",
-               f"• Volume  : {c['volx']:.1f}× the 20-day average and above yesterday's",
-               f"• RS      : stronger than {100 * c['rs126']:.0f} % of liquid stocks over 6 months (needs top 15 %) · ADX {c['adx']:.0f}"]
-    why = "\n".join([
-        f"📌 WHY – {c['symbol']} BUY (positional, {TITLE[setup]})", LINE, *sig,
-        "• Exit    : SL, or sell at the next open after a daily close below the 50-day EMA · max 250 sessions",
-        f"• Record  : BACKTEST ONLY, after costs – {RECORD[setup]}. About 1 trade in 3 wins – the result depends on a few big "
-        "winners. No live record yet.",
+        why = [f"• Up {100 * c['day_ret']:.1f}% on {day}, closed near the high ({100 * c['clv']:.0f}% of the range)",
+               f"• Volume {c['volx']:.1f}× its 20-day average and above yesterday's",
+               f"• Top {100 - 100 * c['rs126']:.0f}% for 6-month strength · above the 50-day EMA · ADX {c['adx']:.0f}"]
+    R = RECORD[setup]
+    msg = "\n".join([
+        f"🟢 BUY {c['symbol']}  ·  NSE cash  ·  positional",
+        f"🧪 EXPERIMENTAL – {TITLE[setup]}",
+        LINE,
+        f"▶️ Buy     at tomorrow's open  (ref. close {_f(ref)})",
+        f"🛑 SL      {_f(sl)}   ({_pct(sl, ref)} · 3 ATR)",
+        f"🎯 T1      {_f(t1)}   ({_pct(t1, ref)})   – progress alert",
+        f"🎯 T2      {_f(t2)}   ({_pct(t2, ref)})   – progress alert",
+        "🚪 Exit    SL, or sell at the next open after any daily close below the 50-day EMA (max 250 sessions)",
+        f"📦 Qty     {QTY} shares ≈ {inr(QTY * ref)}  ·  risk {inr(QTY * risk)}  ·  delivery (CNC)",
+        "   Exact SL / targets follow after the open fill.",
+        "",
+        "📌 Why",
+        *why,
+        "",
+        f"📊 Backtest ({R['period']}, after costs)",
+        f"• {R['n']} trades · {R['win']} winners · average {R['avg']} per trade",
+        f"• {R['extra']}",
+        f"• Recent: {R['recent']}",
+        "• About 1 trade in 3 wins – a few big winners pay for many small losses. BACKTEST ONLY, no live record yet.",
+        "",
         WARN])
-    return [card, why]
+    return [msg]
 
 
 def _row(F, key, day):
@@ -232,7 +263,7 @@ def step(st, F, msgs):
         if not len(after):
             keep.append(p); continue
         if r is None:
-            msgs.append(f"⛔ CANCELLED – {p['symbol']} BUY (cash positional, EXPERIMENTAL): no trade on {after[0]:%d-%b}. {WARN}")
+            msgs.append(f"⛔ CANCELLED – {p['symbol']} BUY (cash positional, EXPERIMENTAL)\nNo trade on {after[0]:%d-%b}, so no entry.\n{WARN}")
             continue
         o = r[0]
         risk = STOP_ATR * p["atr"]
@@ -240,9 +271,13 @@ def step(st, F, msgs):
                    t1=round(o + risk, 2), t2=round(o + 2 * risk, 2), hi=round(o, 2), lo=round(o, 2), last=round(o, 2), sessions=0,
                    checked=str(pd.Timestamp(p["day"]).date()), t1_hit=False, t2_hit=False, exit_next_open=False, version=VERSION)
         st["open"].append(rec)
-        msgs.append(f"⚡ ENTRY – {p['symbol']} BUY (cash positional, EXPERIMENTAL) filled at the open {_f(o)} on {after[0]:%d-%b}\n"
-                    f"SL {_f(rec['stop'])} · T1 {_f(rec['t1'])} · T2 {_f(rec['t2'])} · then trail below the 50-day EMA · "
-                    f"risk ₹{QTY * risk:,.0f} per {QTY} shares. {WARN}")
+        msgs.append("\n".join([f"⚡ ENTRY – {p['symbol']} BUY  ·  cash positional (EXPERIMENTAL)", LINE,
+                                f"✅ Filled   {_f(o)} at the open on {after[0]:%d-%b}",
+                                f"🛑 SL       {_f(rec['stop'])}   ({_pct(rec['stop'], o)})",
+                                f"🎯 T1       {_f(rec['t1'])}   ({_pct(rec['t1'], o)})",
+                                f"🎯 T2       {_f(rec['t2'])}   ({_pct(rec['t2'], o)})",
+                                "🚪 Exit     SL, or next open after a daily close below the 50-day EMA",
+                                f"📦 Risk     {inr(QTY * risk)} per {QTY} shares", "", WARN]))
     st["pending"] = keep
     # 2. tracking
     still = []
@@ -266,23 +301,30 @@ def step(st, F, msgs):
             for tk, lab in (("t1", "T1 (1R)"), ("t2", "T2 (2R)")):
                 if not r[f"{tk}_hit"] and h >= r[tk]:
                     r[f"{tk}_hit"] = True
-                    msgs.append(f"🎯 {lab} reached – {r['symbol']} BUY (cash positional, EXPERIMENTAL): high {_f(h)} ≥ {_f(r[tk])} on "
-                                f"{d:%d-%b}. Trail continues (exit on a close below the 50-day EMA). {WARN}")
+                    msgs.append("\n".join([f"🎯 {lab} HIT – {r['symbol']} BUY  ·  cash positional (EXPERIMENTAL)",
+                                            f"High {_f(h)} on {d:%d-%b} (target {_f(r[tk])}, entry {_f(r['entry'])}, {_pct(h, r['entry'])})",
+                                            f"Open P&L at the close: {inr((c - r['entry']) * QTY)} per {QTY} shares",
+                                            "Still holding – exit is the SL or a daily close below the 50-day EMA.", WARN]))
             if r["sessions"] >= MAX_SESSIONS:
                 done = (c, d, "time exit (250 sessions)"); break
             if np.isfinite(e50) and c < e50:
                 r["exit_next_open"] = True
-                msgs.append(f"⚠️ EXIT SIGNAL – {r['symbol']} BUY (cash positional, EXPERIMENTAL): close {_f(c)} below the 50-day EMA "
-                            f"{_f(e50)} on {d:%d-%b} → sell at the next session's open. {WARN}")
+                msgs.append("\n".join([f"⚠️ SELL AT NEXT OPEN – {r['symbol']}  ·  cash positional (EXPERIMENTAL)",
+                                        f"Close {_f(c)} on {d:%d-%b} is below the 50-day EMA {_f(e50)}.",
+                                        f"Entry {_f(r['entry'])} · now {_pct(c, r['entry'])} · {inr((c - r['entry']) * QTY)} per {QTY} shares",
+                                        WARN]))
         if done:
             px, d, why = done
             pnl = (px - r["entry"]) * QTY
             R = (px - r["entry"]) / r["risk"]
             r.update(exit=round(px, 2), exit_day=str(d.date()), exit_reason=why, R=round(R, 3), pnl_100=round(pnl))
             st["closed"] = (st["closed"] + [r])[-400:]
-            msgs.append(f"{'✅' if pnl > 0 else '❌'} EXIT – {r['symbol']} BUY (cash positional, EXPERIMENTAL) at {_f(px)} on {d:%d-%b}: {why}\n"
-                        f"Entry {_f(r['entry'])} · {R:+.2f}R · ₹{pnl:+,.0f} per {QTY} shares before costs · high {_f(r['hi'])} / low {_f(r['lo'])} "
-                        f"after entry · {r['sessions']} sessions. {WARN}")
+            msgs.append("\n".join([f"{'✅' if pnl > 0 else '❌'} EXIT – {r['symbol']} BUY  ·  cash positional (EXPERIMENTAL)", LINE,
+                                    f"Exit     {_f(px)} on {d:%d-%b} ({why})",
+                                    f"Entry    {_f(r['entry'])} on {pd.Timestamp(r['entry_day']):%d-%b} · {r['sessions']} sessions",
+                                    f"Result   {_pct(px, r['entry'])} · {R:+.2f}R · {inr(pnl)} per {QTY} shares before costs",
+                                    f"Range    high {_f(r['hi'])} ({_pct(r['hi'], r['entry'])}) · low {_f(r['lo'])} ({_pct(r['lo'], r['entry'])})",
+                                    "", WARN]))
         else:
             still.append(r)
     st["open"] = still
