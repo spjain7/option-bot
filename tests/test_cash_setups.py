@@ -53,11 +53,11 @@ check("MMM" not in [c["symbol"] for c in h], "MMM is not a 52-week high (old pea
 st, m = {}, []
 B.step(st, F, m)
 syms = sorted(p["symbol"] for p in st["pending"])
-check(syms == ["HHH", "MMM"] and len(m) == 2, "two calls (one message each)")
+check(syms == ["HHH", "MMM"] and len(m) == 4, "two calls (levels + why each)")
 txt = "\n".join(m)
 check("52-week high on volume" in txt and "momentum burst" in txt and txt.count("EXPERIMENTAL") >= 2 and "4,051 trades" in txt and "2,054 trades" in txt,
       "labelled by setup, EXPERIMENTAL, with the backtest record")
-check(all("3 ATR" in x for x in m) and "close below the 50-day EMA" in txt, "same stop (3 ATR) and exit (close below EMA50) as the breakout")
+check(all("3 ATR" in x for x in m[1::2]) and "close below the 50-day EMA" in txt, "same stop (3 ATR) and exit (close below EMA50) as the breakout")
 m2 = []; B.step(st, F, m2)
 check(not m2, "run again the same evening -> nothing new")
 

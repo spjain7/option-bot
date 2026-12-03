@@ -162,13 +162,50 @@ def _publisher(title):
     return m.group(1).strip() if m else ""
 
 
+_STORY = {}
+
+
+def story(title, timeout=8):
+    """2-3 line summary of the story behind a headline: the publisher's snippet from Bing News RSS for the same headline
+    (best word overlap >= 50 %). Returns '' when nothing matches – the alert then says so instead of guessing."""
+    head = re.sub(r"\s+-\s+[^-]{2,40}$", "", title)
+    if head in _STORY:
+        return _STORY[head]
+    words = re.findall(r"[a-z0-9$]+", head.lower())
+    out = ""
+    try:
+        q = " ".join(words[:12])
+        url = "https://www.bing.com/news/search?" + urllib.parse.urlencode({"q": q, "format": "rss"})
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (option-bot alerts)"})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            root = ET.fromstring(r.read())
+        best = 0.0
+        for it in root.iter("item"):
+            t = set(re.findall(r"[a-z0-9$]+", html.unescape(it.findtext("title") or "").lower()))
+            ov = len(t & set(words)) / max(1, len(set(words)))
+            desc = re.sub(r"<[^>]+>", "", html.unescape(it.findtext("description") or "")).strip()
+            if ov > best and ov >= 0.5 and len(desc) > 40:
+                best, out = ov, desc
+    except Exception as e:
+        print(f"[news] story lookup failed {type(e).__name__}")
+    out = re.sub(r"\s+", " ", out)
+    out = re.sub(r"^[^()]{0,80}?\((?:Reuters|Bloomberg|AP|AFP|PTI|IANS|ANI)\)\s*[-–]\s*", "", out)   # drop "By X HOUSTON, Dec 2 (Reuters) - "
+    if len(out) > 300:
+        cut = out[:300].rsplit(". ", 1)[0]
+        out = (cut + ".") if len(cut) > 120 else out[:299] + "…"
+    _STORY[head] = re.sub(r"[*_`\[\]]", "", out)
+    return _STORY[head]
+
+
 def news_msg(name, h):
     """3-Dec-2026 owner: clearer news alert – commodity and time up front, headline on its own, source, tone tag explained."""
     t = tone(name, h["title"])
     head = re.sub(r"[*_`\[\]]", "", _short(h["title"], 200))           # no Markdown control characters
     when = f" · {h['time']:%d-%b %H:%M} IST" if h["time"] is not None else ""
     src = _publisher(h["title"])
+    st = story(h["title"])
     return "\n".join([f"📰 {name} – HIGH-IMPACT NEWS{when}", "━━━━━━━━━━━━━━", f"“{head}”", *([f"Source: {src}"] if src else []), "",
+                      "📝 What happened", st or "No summary found – headline only.", "",
                       f"Headline tone: {t}", "(word tag only – not a price forecast, not a trade signal)"])
 
 
