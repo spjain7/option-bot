@@ -1,5 +1,51 @@
 {
- "pending": [],
+ "pending": [
+  {
+   "key": "INE0M4D01010",
+   "setup": "W_RETEST_DP",
+   "symbol": "SETL",
+   "day": "2026-12-04",
+   "close": 413.45,
+   "atr": 34.28,
+   "turnover_cr": 25.3,
+   "segment": "cash-only",
+   "low": 365.5,
+   "lvl": 411.45,
+   "dp": 55.6,
+   "dpx": 1.0,
+   "rs": 0.998
+  },
+  {
+   "key": "INE073K01018",
+   "setup": "W_RETEST_DP",
+   "symbol": "SONACOMS",
+   "day": "2026-12-04",
+   "close": 958.5,
+   "atr": 53.17,
+   "turnover_cr": 170.3,
+   "segment": "F&O",
+   "low": 880.0,
+   "lvl": 934.9,
+   "dp": 51.1,
+   "dpx": 1.03,
+   "rs": 0.937
+  },
+  {
+   "key": "INE784R01023",
+   "setup": "W_HI52_DP",
+   "symbol": "ARFIN",
+   "day": "2026-12-04",
+   "close": 113.82,
+   "atr": 10.41,
+   "turnover_cr": 12.7,
+   "segment": "cash-only",
+   "low": 92.34,
+   "lvl": null,
+   "dp": 28.4,
+   "dpx": 1.57,
+   "rs": 0.824
+  }
+ ],
  "open": [
   {
    "key": "INE511C01022",
@@ -23,8 +69,8 @@
    "t1": 633.44,
    "half_done": false,
    "hi": 532.3,
-   "lo": 490.25,
-   "checked": "2026-12-03",
+   "lo": 490.05,
+   "checked": "2026-12-04",
    "version": "cash-swing-0.1 (weekly retest+delivery, weekly 52w+delivery, monthly ATH confirmed)"
   },
   {
@@ -48,9 +94,9 @@
    "target": 753.98,
    "t1": 602.66,
    "half_done": false,
-   "hi": 554.95,
+   "hi": 561.0,
    "lo": 507.75,
-   "checked": "2026-12-03",
+   "checked": "2026-12-04",
    "version": "cash-swing-0.1 (weekly retest+delivery, weekly 52w+delivery, monthly ATH confirmed)"
   },
   {
@@ -76,7 +122,7 @@
    "half_done": false,
    "hi": 5730.0,
    "lo": 5429.0,
-   "checked": "2026-12-03",
+   "checked": "2026-12-04",
    "version": "cash-swing-0.1 (weekly retest+delivery, weekly 52w+delivery, monthly ATH confirmed)"
   },
   {
@@ -102,7 +148,7 @@
    "half_done": false,
    "hi": 1242.0,
    "lo": 1176.6,
-   "checked": "2026-12-03",
+   "checked": "2026-12-04",
    "version": "cash-swing-0.1 (weekly retest+delivery, weekly 52w+delivery, monthly ATH confirmed)"
   },
   {
@@ -126,9 +172,9 @@
    "target": 35590.48,
    "t1": 29000.16,
    "half_done": false,
-   "hi": 27490.0,
+   "hi": 27720.0,
    "lo": 25210.0,
-   "checked": "2026-12-03",
+   "checked": "2026-12-04",
    "version": "cash-swing-0.1 (weekly retest+delivery, weekly 52w+delivery, monthly ATH confirmed)"
   },
   {
@@ -154,7 +200,7 @@
    "half_done": false,
    "hi": 1349.7,
    "lo": 1260.2,
-   "checked": "2026-12-03",
+   "checked": "2026-12-04",
    "version": "cash-swing-0.1 (weekly retest+delivery, weekly 52w+delivery, monthly ATH confirmed)"
   }
  ],
@@ -165,10 +211,21 @@
   "INE646L01027|2026-11-27|W_RETEST_DP",
   "INE930H01031|2026-11-27|W_HI52_DP",
   "INE596F01018|2026-11-27|W_HI52_DP",
-  "INE301A01014|2026-11-27|W_HI52_DP"
+  "INE301A01014|2026-11-27|W_HI52_DP",
+  "INE0M4D01010|2026-12-04|W_RETEST_DP",
+  "INE073K01018|2026-12-04|W_RETEST_DP",
+  "INE784R01023|2026-12-04|W_HI52_DP"
  ],
- "last_candidates": {},
- "lowdp_day": "2026-12-03",
- "asof": "2026-12-03",
- "processed": "2026-12-03"
+ "last_candidates": {
+  "W_RETEST_DP": [
+   "SETL",
+   "SONACOMS"
+  ],
+  "W_HI52_DP": [
+   "ARFIN"
+  ]
+ },
+ "lowdp_day": "2026-12-04",
+ "asof": "2026-12-04",
+ "processed": "2026-12-04"
 }
