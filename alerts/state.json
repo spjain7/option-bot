@@ -817,49 +817,49 @@
    "ltp": 322.75
   },
   "CRUDEOIL18DEC26FUT": {
-   "time": "2026-12-04 13:17:01.044343",
-   "oi": 605800.0,
-   "ltp": 7779.0
+   "time": "2026-12-04 13:32:01.277034",
+   "oi": 613600.0,
+   "ltp": 7782.0
   },
   "NATURALGAS28DEC26FUT": {
-   "time": "2026-12-04 13:17:01.044343",
-   "oi": 28536250.0,
-   "ltp": 340.5
+   "time": "2026-12-04 13:32:01.277034",
+   "oi": 28613750.0,
+   "ltp": 340.8
   },
   "NIFTY29DEC26FUT": {
-   "time": "2026-12-04 13:17:01.044343",
-   "oi": 12486240.0,
-   "ltp": 25861.7
+   "time": "2026-12-04 13:32:01.277034",
+   "oi": 12497745.0,
+   "ltp": 25830.0
   },
   "BANKNIFTY29DEC26FUT": {
-   "time": "2026-12-04 13:17:01.044343",
-   "oi": 1569060.0,
-   "ltp": 64531.8
+   "time": "2026-12-04 13:32:01.277034",
+   "oi": 1580130.0,
+   "ltp": 64431.2
   },
   "COPPER31DEC26FUT": {
-   "time": "2026-12-04 13:17:01.044343",
-   "oi": 16940000.0,
-   "ltp": 1151.0
+   "time": "2026-12-04 13:32:01.277034",
+   "oi": 17077500.0,
+   "ltp": 1148.85
   },
   "ZINC31DEC26FUT": {
-   "time": "2026-12-04 13:17:01.044343",
-   "oi": 11890.0,
-   "ltp": 355.1
+   "time": "2026-12-04 13:32:01.277034",
+   "oi": 11850.0,
+   "ltp": 354.7
   },
   "ALUMINIUM31DEC26FUT": {
-   "time": "2026-12-04 13:17:01.044343",
-   "oi": 22755.0,
-   "ltp": 299.55
+   "time": "2026-12-04 13:32:01.277034",
+   "oi": 22720.0,
+   "ltp": 299.5
   },
   "GOLD05FEB27FUT": {
-   "time": "2026-12-04 13:17:01.044343",
-   "oi": 12379.0,
-   "ltp": 126120.0
+   "time": "2026-12-04 13:32:01.277034",
+   "oi": 12372.0,
+   "ltp": 126100.0
   },
   "SILVER05MAR27FUT": {
-   "time": "2026-12-04 13:17:01.044343",
-   "oi": 492270.0,
-   "ltp": 153392.0
+   "time": "2026-12-04 13:32:01.277034",
+   "oi": 492690.0,
+   "ltp": 153240.0
   }
  },
  "bo_active": [
@@ -936,7 +936,7 @@
    "n": 18,
    "last_candle": "2026-12-03 09:15:00",
    "tick": 0.1,
-   "checked": "2026-12-04 13:00:00",
+   "checked": "2026-12-04 13:15:00",
    "contract": "NIFTY23NOV26FUT",
    "key": "NIFTY|1d|2026-11-06 09:15:00|CONFLICT",
    "token": "61471",
@@ -956,7 +956,7 @@
    "n": 3,
    "last_candle": "2026-11-23 09:15:00",
    "tick": 0.1,
-   "checked": "2026-12-04 13:00:00",
+   "checked": "2026-12-04 13:15:00",
    "contract": "NIFTY23NOV26FUT",
    "key": "NIFTY|1w|2026-11-02 09:15:00",
    "token": "61471"
@@ -974,7 +974,7 @@
    "n": 3,
    "last_candle": "2026-11-23 09:15:00",
    "tick": 0.2,
-   "checked": "2026-12-04 13:00:00",
+   "checked": "2026-12-04 13:15:00",
    "contract": "BANKNIFTY23NOV26FUT",
    "key": "BANKNIFTY|1w|2026-11-02 09:15:00",
    "token": "61466"
@@ -1052,7 +1052,7 @@
    "n": 14,
    "last_candle": "2026-12-04 09:15:00",
    "tick": 0.1,
-   "checked": "2026-12-04 13:00:00",
+   "checked": "2026-12-04 13:15:00",
    "contract": "NIFTY29DEC26FUT",
    "key": "NIFTY|3h|2026-11-25 09:15:00",
    "token": "58875",
@@ -1071,7 +1071,7 @@
    "n": 0,
    "last_candle": "2026-11-02 00:00:00",
    "tick": 1.0,
-   "checked": "2026-12-04 13:00:00",
+   "checked": "2026-12-04 13:15:00",
    "contract": "CRUDEOIL18DEC26FUT",
    "key": "CRUDEOIL|1M|2026-11-02 00:00:00",
    "token": "576264",
@@ -1837,7 +1837,7 @@
    "defer": {
     "171NSETEST": 3,
     "111NSETEST": 1,
-    "071NSETEST": 1
+    "071NSETEST": 2
    }
   }
  },
@@ -5383,14 +5383,14 @@
    "date": "2026-11-25",
    "uhi": 26192.8,
    "ulo": 25580.0,
-   "ulast": 25844.3,
-   "uat": "2026-12-04 13:17:01.044343",
+   "ulast": 25840.0,
+   "uat": "2026-12-04 13:32:01.277034",
    "best_px": 26192.8,
    "worst_px": 25586.6,
    "mfe_R": 0.295,
    "mae_R": -0.804,
    "excursion_measure": "15-min candle highs/lows",
-   "excursion_upd": "2026-12-04 13:00:00",
+   "excursion_upd": "2026-12-04 13:15:00",
    "t1_hit": false,
    "stop_touched": false
   },
@@ -5470,14 +5470,14 @@
    "call_entry": 25935.0,
    "uhi": 26192.8,
    "ulo": 25580.0,
-   "ulast": 25844.3,
-   "uat": "2026-12-04 13:17:01.044343",
+   "ulast": 25840.0,
+   "uat": "2026-12-04 13:32:01.277034",
    "best_px": 26192.8,
    "worst_px": 25586.6,
    "mfe_R": 0.381,
    "mae_R": -0.611,
    "excursion_measure": "15-min candle highs/lows",
-   "excursion_upd": "2026-12-04 13:00:00",
+   "excursion_upd": "2026-12-04 13:15:00",
    "t1_hit": false,
    "stop_touched": false
   },
@@ -5503,14 +5503,14 @@
    "call_entry": 63930.0,
    "uhi": 64845.0,
    "ulo": 62900.0,
-   "ulast": 64444.0,
-   "uat": "2026-12-04 13:17:01.044343",
+   "ulast": 64427.8,
+   "uat": "2026-12-04 13:32:01.277034",
    "best_px": 64845.0,
    "worst_px": 62900.0,
    "mfe_R": 0.466,
    "mae_R": -0.607,
    "excursion_measure": "15-min candle highs/lows",
-   "excursion_upd": "2026-12-04 13:00:00",
+   "excursion_upd": "2026-12-04 13:15:00",
    "t1_hit": false,
    "stop_touched": false
   },
@@ -5660,14 +5660,14 @@
    "date": "2026-11-30",
    "uhi": 346.2,
    "ulo": 312.1,
-   "ulast": 340.8,
-   "uat": "2026-12-04 13:17:01.044343",
+   "ulast": 341.4,
+   "uat": "2026-12-04 13:32:01.277034",
    "best_px": 346.2,
    "worst_px": 311.1,
    "mfe_R": 0.737,
    "mae_R": -0.35,
    "excursion_measure": "15-min candle highs/lows",
-   "excursion_upd": "2026-12-04 13:00:00",
+   "excursion_upd": "2026-12-04 13:15:00",
    "t1_hit": false,
    "stop_touched": false
   },
@@ -5705,8 +5705,8 @@
    "activated": true,
    "uhi": 54375.0,
    "ulo": 52845.0,
-   "ulast": 53810.0,
-   "uat": "2026-12-04 13:17:01.044343",
+   "ulast": 53805.0,
+   "uat": "2026-12-04 13:32:01.277034",
    "best_px": 54375.0,
    "worst_px": 53055.0,
    "mfe_R": 0.519,
@@ -5751,7 +5751,7 @@
    "uhi": 5539.5,
    "ulo": 5293.0,
    "ulast": 5503.0,
-   "uat": "2026-12-04 13:17:01.044343",
+   "uat": "2026-12-04 13:32:01.277034",
    "best_px": 5537.0,
    "worst_px": 5350.0,
    "mfe_R": 0.804,
@@ -5780,14 +5780,14 @@
    "date": "2026-12-01",
    "uhi": 346.2,
    "ulo": 317.2,
-   "ulast": 340.8,
-   "uat": "2026-12-04 13:17:01.044343",
+   "ulast": 341.4,
+   "uat": "2026-12-04 13:32:01.277034",
    "best_px": 346.2,
    "worst_px": 316.8,
    "mfe_R": 2.979,
    "mae_R": -0.116,
    "excursion_measure": "15-min candle highs/lows",
-   "excursion_upd": "2026-12-04 13:00:00",
+   "excursion_upd": "2026-12-04 13:15:00",
    "t1_hit": false,
    "stop_touched": false
   },
@@ -5811,14 +5811,14 @@
    "date": "2026-12-02",
    "uhi": 346.2,
    "ulo": 322.7,
-   "ulast": 340.8,
-   "uat": "2026-12-04 13:17:01.044343",
+   "ulast": 341.4,
+   "uat": "2026-12-04 13:32:01.277034",
    "best_px": 346.2,
    "worst_px": 322.7,
    "mfe_R": 1.172,
    "mae_R": -0.448,
    "excursion_measure": "15-min candle highs/lows",
-   "excursion_upd": "2026-12-04 13:00:00",
+   "excursion_upd": "2026-12-04 13:15:00",
    "t1_hit": false,
    "stop_touched": false
   },
@@ -5857,8 +5857,8 @@
    "date": "2026-12-03",
    "uhi": 196.9,
    "ulo": 190.12,
-   "ulast": 192.47,
-   "uat": "2026-12-04 13:17:01.044343",
+   "ulast": 192.79,
+   "uat": "2026-12-04 13:32:01.277034",
    "best_px": 193.7,
    "worst_px": 196.9,
    "mfe_R": 0.424,
@@ -5902,8 +5902,8 @@
    "activated": true,
    "uhi": 1444.0,
    "ulo": 1408.3,
-   "ulast": 1417.3,
-   "uat": "2026-12-04 13:17:01.044343"
+   "ulast": 1416.1,
+   "uat": "2026-12-04 13:32:01.277034"
   },
   {
    "key": "RB|RB_STK_1d_RSI80_BUY|DIVISLAB|2026-12-03 09:15:00",
@@ -5927,8 +5927,8 @@
    "call_entry": 12732.0,
    "uhi": 12952.0,
    "ulo": 12710.0,
-   "ulast": 12898.0,
-   "uat": "2026-12-04 13:17:01.044343"
+   "ulast": 12880.0,
+   "uat": "2026-12-04 13:32:01.277034"
   },
   {
    "key": "RB|RB_MCX_4h_BO10_GOLD_BUY|GOLD|2026-12-03 13:00:00",
@@ -5950,8 +5950,8 @@
    "date": "2026-12-03",
    "uhi": 130307.0,
    "ulo": 126050.0,
-   "ulast": 126086.0,
-   "uat": "2026-12-04 13:17:01.044343",
+   "ulast": 126143.0,
+   "uat": "2026-12-04 13:32:01.277034",
    "best_px": 130501.0,
    "worst_px": 126176.0,
    "mfe_R": 0.354,
@@ -6016,9 +6016,9 @@
    "status": "OPEN",
    "date": "2026-12-04",
    "uhi": 355.2,
-   "ulo": 354.8,
-   "ulast": 354.8,
-   "uat": "2026-12-04 13:17:01.044343"
+   "ulo": 354.7,
+   "ulast": 354.7,
+   "uat": "2026-12-04 13:32:01.277034"
   }
  ],
  "candle_setups": {
@@ -11531,23 +11531,23 @@
   "n": 4
  },
  "scan": {
-  "seq": 1353,
-  "started": "2026-12-04 13:17:01.044343",
-  "finished": "2026-12-04 13:30:55.576535",
-  "seconds": 834,
+  "seq": 1354,
+  "started": "2026-12-04 13:32:01.277034",
+  "finished": "2026-12-04 13:34:22.849295",
+  "seconds": 141,
   "status": "RATE_LIMITED",
-  "note": "api requests 73 ok 44 rate-limited 29 skipped 2 (budget 0) failed 4 \u00b7 errors 0 \u00b7 messages 0",
+  "note": "api requests 17 ok 11 rate-limited 6 skipped 12 (budget 0) failed 1 \u00b7 errors 10 \u00b7 messages 0",
   "api": {
-   "calls": 73,
-   "ok": 44,
-   "rate_limited": 29,
-   "skipped": 2,
+   "calls": 17,
+   "ok": 11,
+   "rate_limited": 6,
+   "skipped": 12,
    "deadline_skips": 0,
-   "failed": 4,
-   "mem_hits": 1,
-   "disk_hits": 193
+   "failed": 1,
+   "mem_hits": 0,
+   "disk_hits": 4
   },
-  "errors": 0,
+  "errors": 10,
   "messages": 0
  },
  "paper": {
@@ -18892,13 +18892,23 @@
     "rejected": {},
     "shadow": 0,
     "sent": 0,
-    "data": 2,
+    "data": 12,
     "early": 0,
     "setup": 0,
     "triggered": 0,
     "keys": [
      "data|ZINC|1h|2026-12-04 10",
-     "data|CRUDEOIL|1h|2026-12-04 11"
+     "data|CRUDEOIL|1h|2026-12-04 11",
+     "data|GOLD|15m|2026-12-04 13",
+     "data|GOLD|1h|2026-12-04 13",
+     "data|SILVER|15m|2026-12-04 13",
+     "data|SILVER|1h|2026-12-04 13",
+     "data|COPPER|15m|2026-12-04 13",
+     "data|COPPER|1h|2026-12-04 13",
+     "data|ZINC|15m|2026-12-04 13",
+     "data|ZINC|1h|2026-12-04 13",
+     "data|ALUMINIUM|15m|2026-12-04 13",
+     "data|ALUMINIUM|1h|2026-12-04 13"
     ]
    },
    "STOCK 3h SELL": {
@@ -19063,12 +19073,6 @@
   }
  },
  "rulebook_seen": [
-  "RB_STK_1d_RSI80_BUY|PAYTM|2026-12-03 09:15:00",
-  "RB_STK_1d_REV_TD9P_SELL|PAYTM|2026-12-03 09:15:00",
-  "RB_STK_1d_REV_TD9_SELL|PAYTM|2026-12-03 09:15:00",
-  "RB_STK_1d_REV_WPR20_SELL|PAYTM|2026-12-03 09:15:00",
-  "RB_STK_1d_REV_STOCH80_SELL|PAYTM|2026-12-03 09:15:00",
-  "RB_STK_1d_REV_FISHER_SELL|PAYTM|2026-12-03 09:15:00",
   "RB_STK_1d_RSI80_BUY|MUTHOOTFIN|2026-12-03 09:15:00",
   "RB_STK_1d_REV_TD9P_SELL|MUTHOOTFIN|2026-12-03 09:15:00",
   "RB_STK_1d_REV_TD9_SELL|MUTHOOTFIN|2026-12-03 09:15:00",
@@ -22062,7 +22066,13 @@
   "RB_STK_4h_MACD0_SELL|TRENT|2026-12-04 09:15:00",
   "RB_STK_4h_REV_TD9P_SELL|TRENT|2026-12-04 09:15:00",
   "RB_STK_4h_REV_TD9_SELL|TRENT|2026-12-04 09:15:00",
-  "RB_STK_4h_REV_CCI200_SELL|TRENT|2026-12-04 09:15:00"
+  "RB_STK_4h_REV_CCI200_SELL|TRENT|2026-12-04 09:15:00",
+  "RB_IDX_1d_EMA2050_BUY|NIFTY|2026-12-03 09:15:00",
+  "RB_IDX_1d_RSI70_BUY|NIFTY|2026-12-03 09:15:00",
+  "RB_IDX_1d_BO10_BUY|NIFTY|2026-12-03 09:15:00",
+  "RB_IDX_1d_EMA2050_BUY|BANKNIFTY|2026-12-03 09:15:00",
+  "RB_IDX_1d_RSI70_BUY|BANKNIFTY|2026-12-03 09:15:00",
+  "RB_IDX_1d_BO10_BUY|BANKNIFTY|2026-12-03 09:15:00"
  ],
  "mcxdtc": {
   "open": [],
@@ -23328,7 +23338,7 @@
    ],
    "2026-12-04": [
     "CRUDEOIL18DEC26FUT",
-    605800.0
+    613600.0
    ]
   },
   "NATURALGAS": {
@@ -23354,7 +23364,7 @@
    ],
    "2026-12-04": [
     "NATURALGAS28DEC26FUT",
-    28536250.0
+    28613750.0
    ]
   },
   "GOLD": {
@@ -23380,7 +23390,7 @@
    ],
    "2026-12-04": [
     "GOLD05FEB27FUT",
-    12379.0
+    12372.0
    ]
   },
   "SILVER": {
@@ -23406,7 +23416,7 @@
    ],
    "2026-12-04": [
     "SILVER05MAR27FUT",
-    492270.0
+    492690.0
    ]
   },
   "COPPER": {
@@ -23432,7 +23442,7 @@
    ],
    "2026-12-04": [
     "COPPER31DEC26FUT",
-    16940000.0
+    17077500.0
    ]
   },
   "ZINC": {
@@ -23458,7 +23468,7 @@
    ],
    "2026-12-04": [
     "ZINC31DEC26FUT",
-    11890.0
+    11850.0
    ]
   },
   "ALUMINIUM": {
@@ -23484,7 +23494,7 @@
    ],
    "2026-12-04": [
     "ALUMINIUM31DEC26FUT",
-    22755.0
+    22720.0
    ]
   }
  },
@@ -23837,6 +23847,12 @@
     "calls": 73,
     "refused": 33,
     "skipped": 2
+   },
+   {
+    "t": "2026-12-04 13:32:01.277034",
+    "calls": 17,
+    "refused": 7,
+    "skipped": 12
    }
   ],
   "open": {
@@ -23854,7 +23870,7 @@
    }
   },
   "blocks": {},
-  "bad_runs": 0,
+  "bad_runs": 1,
   "slow_runs": 0,
   "ws_miss": 0,
   "hist_prefetch": {
