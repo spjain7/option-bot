@@ -819,14 +819,14 @@
    "ltp": 322.75
   },
   "CRUDEOIL18DEC26FUT": {
-   "time": "2026-12-04 17:32:01.847155",
-   "oi": 682200.0,
-   "ltp": 7667.0
+   "time": "2026-12-04 17:47:02.316030",
+   "oi": 684200.0,
+   "ltp": 7666.0
   },
   "NATURALGAS28DEC26FUT": {
-   "time": "2026-12-04 17:32:01.847155",
-   "oi": 29398750.0,
-   "ltp": 341.2
+   "time": "2026-12-04 17:47:02.316030",
+   "oi": 28657500.0,
+   "ltp": 337.3
   },
   "NIFTY29DEC26FUT": {
    "time": "2026-12-04 15:32:01.592366",
@@ -839,29 +839,29 @@
    "ltp": 64571.0
   },
   "COPPER31DEC26FUT": {
-   "time": "2026-12-04 17:32:01.847155",
-   "oi": 16267500.0,
-   "ltp": 1164.55
+   "time": "2026-12-04 17:47:02.316030",
+   "oi": 16260000.0,
+   "ltp": 1164.65
   },
   "ZINC31DEC26FUT": {
-   "time": "2026-12-04 17:32:01.847155",
-   "oi": 11535.0,
-   "ltp": 358.5
+   "time": "2026-12-04 17:47:02.316030",
+   "oi": 11625.0,
+   "ltp": 358.0
   },
   "ALUMINIUM31DEC26FUT": {
-   "time": "2026-12-04 17:32:01.847155",
-   "oi": 22550.0,
-   "ltp": 302.45
+   "time": "2026-12-04 17:47:02.316030",
+   "oi": 22555.0,
+   "ltp": 302.75
   },
   "GOLD05FEB27FUT": {
-   "time": "2026-12-04 17:32:01.847155",
-   "oi": 12384.0,
-   "ltp": 127025.0
+   "time": "2026-12-04 17:47:02.316030",
+   "oi": 12389.0,
+   "ltp": 126640.0
   },
   "SILVER05MAR27FUT": {
-   "time": "2026-12-04 17:32:01.847155",
-   "oi": 501690.0,
-   "ltp": 154770.0
+   "time": "2026-12-04 17:47:02.316030",
+   "oi": 501720.0,
+   "ltp": 155150.0
   }
  },
  "bo_active": [
@@ -878,7 +878,7 @@
    "n": 0,
    "last_candle": "2026-10-01 00:00:00",
    "tick": 1.0,
-   "checked": "2026-12-04 17:15:00",
+   "checked": "2026-12-04 17:30:00",
    "contract": "GOLD04DEC26FUT",
    "key": "GOLD|1M|2026-10-01 00:00:00",
    "token": "495213",
@@ -898,7 +898,7 @@
    "n": 4,
    "last_candle": "2026-11-23 09:00:00",
    "tick": 1.0,
-   "checked": "2026-12-04 17:15:00",
+   "checked": "2026-12-04 17:30:00",
    "contract": "SILVER04DEC26FUT",
    "key": "SILVER|1w|2026-10-26 09:00:00",
    "token": "495214",
@@ -918,7 +918,7 @@
    "n": 0,
    "last_candle": "2026-10-01 00:00:00",
    "tick": 1.0,
-   "checked": "2026-12-04 17:15:00",
+   "checked": "2026-12-04 17:30:00",
    "contract": "SILVER04DEC26FUT",
    "key": "SILVER|1M|2026-10-01 00:00:00",
    "token": "495214",
@@ -994,7 +994,7 @@
    "n": 2,
    "last_candle": "2026-11-23 09:00:00",
    "tick": 1.0,
-   "checked": "2026-12-04 17:15:00",
+   "checked": "2026-12-04 17:30:00",
    "contract": "GOLD04DEC26FUT",
    "key": "GOLD|1w|2026-11-09 09:00:00",
    "token": "495213",
@@ -1014,7 +1014,7 @@
    "n": 1,
    "last_candle": "2026-11-23 09:00:00",
    "tick": 0.05,
-   "checked": "2026-12-04 17:15:00",
+   "checked": "2026-12-04 17:30:00",
    "contract": "COPPER30NOV26FUT",
    "key": "COPPER|1w|2026-11-16 09:00:00",
    "token": "578634",
@@ -1034,7 +1034,7 @@
    "n": 7,
    "last_candle": "2026-12-03 09:00:00",
    "tick": 0.05,
-   "checked": "2026-12-04 17:15:00",
+   "checked": "2026-12-04 17:30:00",
    "contract": "ALUMINIUM31DEC26FUT",
    "key": "ALUMINIUM|1m|2026-11-24 17:00:00",
    "token": "581712",
@@ -1073,7 +1073,7 @@
    "n": 0,
    "last_candle": "2026-11-02 00:00:00",
    "tick": 1.0,
-   "checked": "2026-12-04 17:15:00",
+   "checked": "2026-12-04 17:30:00",
    "contract": "CRUDEOIL18DEC26FUT",
    "key": "CRUDEOIL|1M|2026-11-02 00:00:00",
    "token": "576264",
@@ -1093,7 +1093,7 @@
    "n": 0,
    "last_candle": "2026-11-02 00:00:00",
    "tick": 0.05,
-   "checked": "2026-12-04 17:15:00",
+   "checked": "2026-12-04 17:30:00",
    "contract": "COPPER31DEC26FUT",
    "key": "COPPER|1M|2026-11-02 00:00:00",
    "token": "581714",
@@ -1113,7 +1113,7 @@
    "n": 0,
    "last_candle": "2026-11-02 00:00:00",
    "tick": 0.05,
-   "checked": "2026-12-04 17:15:00",
+   "checked": "2026-12-04 17:30:00",
    "contract": "ZINC31DEC26FUT",
    "key": "ZINC|1M|2026-11-02 00:00:00",
    "token": "581719",
@@ -1133,7 +1133,7 @@
    "n": 0,
    "last_candle": "2026-11-02 00:00:00",
    "tick": 0.05,
-   "checked": "2026-12-04 17:15:00",
+   "checked": "2026-12-04 17:30:00",
    "contract": "ALUMINIUM31DEC26FUT",
    "key": "ALUMINIUM|1M|2026-11-02 00:00:00",
    "token": "581712",
@@ -5457,14 +5457,14 @@
    "date": "2026-11-30",
    "uhi": 346.2,
    "ulo": 312.1,
-   "ulast": 338.7,
-   "uat": "2026-12-04 17:32:01.847155",
+   "ulast": 337.2,
+   "uat": "2026-12-04 17:47:02.316030",
    "best_px": 346.2,
    "worst_px": 311.1,
    "mfe_R": 0.737,
    "mae_R": -0.35,
    "excursion_measure": "15-min candle highs/lows",
-   "excursion_upd": "2026-12-04 17:15:00",
+   "excursion_upd": "2026-12-04 17:30:00",
    "t1_hit": false,
    "stop_touched": false
   },
@@ -5577,14 +5577,14 @@
    "date": "2026-12-01",
    "uhi": 346.2,
    "ulo": 317.2,
-   "ulast": 338.7,
-   "uat": "2026-12-04 17:32:01.847155",
+   "ulast": 337.2,
+   "uat": "2026-12-04 17:47:02.316030",
    "best_px": 346.2,
    "worst_px": 316.8,
    "mfe_R": 2.979,
    "mae_R": -0.116,
    "excursion_measure": "15-min candle highs/lows",
-   "excursion_upd": "2026-12-04 17:15:00",
+   "excursion_upd": "2026-12-04 17:30:00",
    "t1_hit": false,
    "stop_touched": false
   },
@@ -5608,14 +5608,14 @@
    "date": "2026-12-02",
    "uhi": 346.2,
    "ulo": 322.7,
-   "ulast": 338.7,
-   "uat": "2026-12-04 17:32:01.847155",
+   "ulast": 337.2,
+   "uat": "2026-12-04 17:47:02.316030",
    "best_px": 346.2,
    "worst_px": 322.7,
    "mfe_R": 1.172,
    "mae_R": -0.448,
    "excursion_measure": "15-min candle highs/lows",
-   "excursion_upd": "2026-12-04 17:15:00",
+   "excursion_upd": "2026-12-04 17:30:00",
    "t1_hit": false,
    "stop_touched": false
   },
@@ -5762,14 +5762,14 @@
    "date": "2026-12-03",
    "uhi": 130307.0,
    "ulo": 126050.0,
-   "ulast": 127025.0,
-   "uat": "2026-12-04 17:32:01.847155",
+   "ulast": 126640.0,
+   "uat": "2026-12-04 17:47:02.316030",
    "best_px": 130501.0,
    "worst_px": 126050.0,
    "mfe_R": 0.354,
    "mae_R": -0.956,
    "excursion_measure": "15-min candle highs/lows",
-   "excursion_upd": "2026-12-04 17:15:00",
+   "excursion_upd": "2026-12-04 17:30:00",
    "t1_hit": false,
    "stop_touched": false
   },
@@ -5829,14 +5829,14 @@
    "date": "2026-12-04",
    "uhi": 359.55,
    "ulo": 354.7,
-   "ulast": 358.5,
-   "uat": "2026-12-04 17:32:01.847155",
+   "ulast": 357.55,
+   "uat": "2026-12-04 17:47:02.316030",
    "best_px": 354.65,
    "worst_px": 360.0,
    "mfe_R": 0.047,
    "mae_R": -0.667,
    "excursion_measure": "15-min candle highs/lows",
-   "excursion_upd": "2026-12-04 17:15:00",
+   "excursion_upd": "2026-12-04 17:30:00",
    "t1_hit": false,
    "stop_touched": false
   },
@@ -5879,14 +5879,14 @@
    "date": "2026-12-04",
    "uhi": 7703.0,
    "ulo": 7666.0,
-   "ulast": 7666.0,
-   "uat": "2026-12-04 17:32:01.847155",
-   "best_px": 7669.0,
+   "ulast": 7668.0,
+   "uat": "2026-12-04 17:47:02.316030",
+   "best_px": 7658.0,
    "worst_px": 7686.0,
-   "mfe_R": 0.114,
+   "mfe_R": 0.157,
    "mae_R": 0.047,
    "excursion_measure": "15-min candle highs/lows",
-   "excursion_upd": "2026-12-04 17:15:00",
+   "excursion_upd": "2026-12-04 17:30:00",
    "t1_hit": false,
    "stop_touched": false
   }
@@ -11189,225 +11189,8 @@
    "CHOLAFIN|NFO3H": "2026-12-04 09:15:00",
    "DLF|NFO3H": "2026-12-04 09:15:00"
   },
-  "stk_block": "2026-12-03 15:30",
-  "await_v": 1,
-  "stk_progress": {
-   "blk": "2026-12-04 15:30",
-   "done": [
-    "BOSCHLTD",
-    "HAVELLS",
-    "ICICILIFE",
-    "LICHSGFIN",
-    "LODHA",
-    "NATIONALUM",
-    "PNBHOUSING",
-    "SBICARD",
-    "SIEMENS",
-    "SWIGGY",
-    "TECHM",
-    "ZYDUSLIFE",
-    "LT",
-    "KPITTECH",
-    "KEI",
-    "JINDALSTEL",
-    "INDUSTOWER",
-    "ICICIBANK",
-    "HAL",
-    "DMART",
-    "DABUR",
-    "BEL",
-    "AXISBANK",
-    "ANANDRATHI",
-    "ADANIPORTS",
-    "ABB",
-    "ACUTAAS",
-    "SONACOMS",
-    "GVT&D",
-    "POLYCAB",
-    "EICHERMOT",
-    "COFORGE",
-    "HINDZINC",
-    "KALYANKJIL",
-    "LICI",
-    "MOTILALOFS",
-    "PGEL",
-    "SBIN",
-    "SHRIRAMFIN",
-    "ULTRACEMCO",
-    "UNITDSPR",
-    "KFINTECH",
-    "INDIGO",
-    "GODREJPROP",
-    "DIXON",
-    "DELHIVERY",
-    "CUMMINSIND",
-    "COLPAL",
-    "BHEL",
-    "APLAPOLLO",
-    "ANGELONE",
-    "NAUKRI",
-    "MAXHEALTH",
-    "M&M",
-    "LUPIN",
-    "LTM",
-    "ABCAPITAL",
-    "BANKBARODA",
-    "BHARTIARTL",
-    "CROMPTON",
-    "HEROMOTOCO",
-    "POLICYBZR",
-    "ONGC",
-    "HDFCLIFE",
-    "ICICIGI",
-    "INDUSINDBK",
-    "JSWENERGY",
-    "KAYNES",
-    "LTF",
-    "MANKIND",
-    "MAZDOCK",
-    "UNOMINDA",
-    "TVSMOTOR",
-    "TATAELXSI",
-    "SBILIFE",
-    "RECLTD",
-    "POWERINDIA",
-    "PAGEIND",
-    "NAM-INDIA",
-    "MARUTI",
-    "JIOFIN",
-    "INFY",
-    "HDFCAMC",
-    "ETERNAL",
-    "CDSL",
-    "BRITANNIA",
-    "BAJAJ-AUTO",
-    "AUBANK",
-    "ALKEM",
-    "ADANIENSOL",
-    "FEDERALBNK",
-    "PFC",
-    "DRREDDY",
-    "COALINDIA",
-    "OIL",
-    "MARICO",
-    "VOLTAS",
-    "TATASTEEL",
-    "SRF",
-    "RVNL",
-    "PAYTM",
-    "MUTHOOTFIN",
-    "ITC",
-    "HYUNDAI",
-    "HINDALCO",
-    "HCLTECH",
-    "GRASIM",
-    "CIPLA",
-    "BSE",
-    "BIOCON",
-    "ASTRAL",
-    "ASIANPAINT",
-    "APOLLOHOSP",
-    "AMBUJACEM",
-    "AMBER",
-    "360ONE",
-    "ADANIENT",
-    "ATHERENERG",
-    "BDL",
-    "BPCL",
-    "CAMS",
-    "COCHINSHIP",
-    "FORTIS",
-    "INDHOTEL",
-    "BHARATFORG",
-    "PIIND",
-    "PIDILITIND",
-    "PETRONET",
-    "PERSISTENT",
-    "MPHASIS",
-    "JSWSTEEL",
-    "HINDPETRO",
-    "GLENMARK",
-    "FORCEMOT",
-    "DIVISLAB",
-    "CONCOR",
-    "CHOLAFIN",
-    "BLUESTARCO",
-    "BAJAJFINSV",
-    "AUROPHARMA",
-    "KOTAKBANK",
-    "JUBLFOOD",
-    "INDIANB",
-    "HINDUNILVR",
-    "HDFCBANK",
-    "GODREJCP",
-    "CUB",
-    "SYRMA",
-    "DLF",
-    "GODFRYPHLP",
-    "ENRIN",
-    "NAVINFLUOR",
-    "DATAPATTNS",
-    "COROMANDEL",
-    "SHREECEM",
-    "MCX",
-    "CGPOWER",
-    "NESTLEIND",
-    "BAJFINANCE",
-    "ADANIGREEN",
-    "LAURUSLABS",
-    "NTPC",
-    "PATANJALI",
-    "MFSL",
-    "PREMIERENE",
-    "PRESTIGE",
-    "SUNPHARMA",
-    "TATACONSUM",
-    "TIINDIA",
-    "TITAN",
-    "UPL",
-    "VEDL",
-    "OFSS",
-    "POWERGRID",
-    "KARURVYSYA",
-    "TCS",
-    "PHOENIXLTD",
-    "SUPREMEIND",
-    "RADICO",
-    "TATAPOWER",
-    "OBEROIRLTY",
-    "SOLARINDS",
-    "RELIANCE",
-    "TMPV",
-    "TORNTPHARM",
-    "WAAREEENER",
-    "APARINDS",
-    "VBL",
-    "TRENT",
-    "NYKAA",
-    "RBLBANK",
-    "171NSETEST",
-    "111NSETEST",
-    "061NSETEST",
-    "081NSETEST",
-    "071NSETEST",
-    "141NSETEST",
-    "091NSETEST",
-    "101NSETEST",
-    "121NSETEST",
-    "151NSETEST",
-    "011NSETEST",
-    "031NSETEST",
-    "041NSETEST",
-    "161NSETEST"
-   ],
-   "sent": 0,
-   "defer": {
-    "PETRONET": 1,
-    "111NSETEST": 1,
-    "061NSETEST": 4,
-    "051NSETEST": 1
-   }
-  }
+  "stk_block": "2026-12-04 15:30",
+  "await_v": 1
  },
  "news": {
   "sent_ev": [
@@ -11519,21 +11302,21 @@
   "n": 4
  },
  "scan": {
-  "seq": 1369,
-  "started": "2026-12-04 17:32:01.847155",
-  "finished": "2026-12-04 17:35:14.981025",
-  "seconds": 193,
+  "seq": 1370,
+  "started": "2026-12-04 17:47:02.316030",
+  "finished": "2026-12-04 17:47:21.068004",
+  "seconds": 18,
   "status": "SUCCESS",
-  "note": "api requests 94 ok 65 rate-limited 2 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 0",
+  "note": "api requests 15 ok 15 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 0",
   "api": {
-   "calls": 94,
-   "ok": 65,
-   "rate_limited": 2,
+   "calls": 15,
+   "ok": 15,
+   "rate_limited": 0,
    "skipped": 0,
    "deadline_skips": 0,
    "failed": 0,
-   "mem_hits": 14,
-   "disk_hits": 19
+   "mem_hits": 0,
+   "disk_hits": 17
   },
   "errors": 0,
   "messages": 0
@@ -23537,7 +23320,7 @@
    ],
    "2026-12-04": [
     "CRUDEOIL18DEC26FUT",
-    682200.0
+    684200.0
    ]
   },
   "NATURALGAS": {
@@ -23563,7 +23346,7 @@
    ],
    "2026-12-04": [
     "NATURALGAS28DEC26FUT",
-    29398750.0
+    28657500.0
    ]
   },
   "GOLD": {
@@ -23589,7 +23372,7 @@
    ],
    "2026-12-04": [
     "GOLD05FEB27FUT",
-    12384.0
+    12389.0
    ]
   },
   "SILVER": {
@@ -23615,7 +23398,7 @@
    ],
    "2026-12-04": [
     "SILVER05MAR27FUT",
-    501690.0
+    501720.0
    ]
   },
   "COPPER": {
@@ -23641,7 +23424,7 @@
    ],
    "2026-12-04": [
     "COPPER31DEC26FUT",
-    16267500.0
+    16260000.0
    ]
   },
   "ZINC": {
@@ -23667,7 +23450,7 @@
    ],
    "2026-12-04": [
     "ZINC31DEC26FUT",
-    11535.0
+    11625.0
    ]
   },
   "ALUMINIUM": {
@@ -23693,7 +23476,7 @@
    ],
    "2026-12-04": [
     "ALUMINIUM31DEC26FUT",
-    22550.0
+    22555.0
    ]
   }
  },
@@ -24024,12 +23807,6 @@
  "health": {
   "api": [
    {
-    "t": "2026-12-04 16:47:01.329870",
-    "calls": 14,
-    "refused": 2,
-    "skipped": 0
-   },
-   {
     "t": "2026-12-04 17:02:02.022497",
     "calls": 63,
     "refused": 2,
@@ -24045,6 +23822,12 @@
     "t": "2026-12-04 17:32:01.847155",
     "calls": 94,
     "refused": 2,
+    "skipped": 0
+   },
+   {
+    "t": "2026-12-04 17:47:02.316030",
+    "calls": 15,
+    "refused": 0,
     "skipped": 0
    }
   ],
