@@ -225,19 +225,26 @@ def combine(hist, pre, ws, boundary):
 
 
 def verify_ok(rest, ws, tol_px=0.003, tol_vol=0.35):
-    """Compare REST and WebSocket bars of the same completed buckets -> (ok, note)."""
+    """Compare REST and WebSocket bars of the same completed buckets -> (ok, note).
+    6-Dec-2026: ONE odd bar (a bad tick in either feed) no longer switches the WebSocket bars off: with >= 4 common bars,
+    up to 1 bar in 4 may differ in price; on 4-Dec a single 3.9 % high/low glitch on MCX kept REST in use all day and Angel
+    refused about half of those REST requests."""
     if rest is None or ws is None or rest.empty or ws.empty:
         return None, "nothing to compare"
     j = rest.merge(ws, on="time", suffixes=("_r", "_w"))
     if j.empty:
         return None, "no common bars"
-    px = ((j["close_w"] - j["close_r"]).abs() / j["close_r"]).max()
-    hl = max(((j["high_w"] - j["high_r"]).abs() / j["high_r"]).max(), ((j["low_w"] - j["low_r"]).abs() / j["low_r"]).max())
+    dc = (j["close_w"] - j["close_r"]).abs() / j["close_r"]
+    dh = ((j["high_w"] - j["high_r"]).abs() / j["high_r"]).combine((j["low_w"] - j["low_r"]).abs() / j["low_r"], max)
+    bad = int(((dc > tol_px) | (dh > tol_px)).sum())
+    allow = len(j) // 4 if len(j) >= 4 else 0
+    px, hl = dc.max(), dh.max()
     vr = (j["volume_w"].sum() / j["volume_r"].sum()) if j["volume_r"].sum() > 0 else None
     z = int(((j["volume_r"] > 0) & (j["volume_w"] <= 0)).sum())   # 9-Nov: a day total can pass (0.67) while bars are 0
-    ok = px <= tol_px and hl <= tol_px and (vr is None or abs(vr - 1) <= tol_vol) and z == 0
+    ok = bad <= allow and (vr is None or abs(vr - 1) <= tol_vol) and z == 0
     zt = f" · zero-volume bars {z}" if z else ""
-    return ok, (f"{len(j)} bars{zt} · close diff {px * 100:.2f}% · high/low diff {hl * 100:.2f}% · "
+    bt = f" · odd bars {bad}/{len(j)}" if bad else ""
+    return ok, (f"{len(j)} bars{zt}{bt} · close diff {px * 100:.2f}% · high/low diff {hl * 100:.2f}% · "
                 f"volume ratio {vr if vr is None else round(vr, 2)}")
 
 
@@ -274,3 +281,21 @@ def export(out, step="FIVE_MINUTE", d=None):
 
 def now_epoch():
     return time.time()
+
+
+def clip_spikes(df, pct=0.015):
+    """6-Dec-2026: WebSocket bars used without the REST check: a bad tick can leave one bar with a high/low far outside
+    its own open/close and both neighbours' closes. Clip such a wick to max/min(open, close) (never touches open/close)."""
+    if df is None or len(df) < 3:
+        return df
+    d = df.copy()
+    pc, nc = d["close"].shift(1).fillna(d["close"]), d["close"].shift(-1).fillna(d["close"])
+    top = pd.concat([d["open"], d["close"], pc, nc], axis=1).max(axis=1)
+    bot = pd.concat([d["open"], d["close"], pc, nc], axis=1).min(axis=1)
+    hi_bad = d["high"] > top * (1 + pct); lo_bad = d["low"] < bot * (1 - pct)
+    d.loc[hi_bad, "high"] = d.loc[hi_bad, ["open", "close"]].max(axis=1)
+    d.loc[lo_bad, "low"] = d.loc[lo_bad, ["open", "close"]].min(axis=1)
+    n = int(hi_bad.sum() + lo_bad.sum())
+    if n:
+        print(f"[ws] clipped {n} spike wick(s) in WebSocket bars")
+    return d
