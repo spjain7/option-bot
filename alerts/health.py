@@ -44,7 +44,8 @@ def _issue(h, msgs, key, active, now, text, ok_text):
             e["last"], e["sent_today"] = str(now), e["sent_today"] + 1
         return
     if e is not None:
-        if e.get("last"):                                    # only report a resolution of something we reported
+        lasted = (now - pd.Timestamp(e["since"])).total_seconds() / 60
+        if e.get("last") and lasted >= 30:                   # 6-Dec owner: no 'resolved' noise for short blips
             msgs.append(f"{OK_TAG} – {ok_text} ({now:%H:%M} IST)")
         op.pop(key, None)
 
@@ -62,8 +63,7 @@ def _angel(h, msgs, now, stats):
     if "angel" in h.get("open", {}) and not bad and not good2:
         bad = True                                            # hysteresis: stay open until 2 clean scans
     _issue(h, msgs, "angel", bad, now,
-           f"Angel (broker data) is refusing requests: {refused} of {calls} refused ({share:.0%}) and {skipped} skipped in the "
-           "last hour. Scans may miss instruments; calls already sent are unaffected.",
+           f"broker data (Angel) refused {share:.0%} of requests in the last hour – some scans may miss calls.",
            "Angel requests are going through normally again")
 
 
@@ -78,14 +78,13 @@ def _stocks(h, msgs, now, state):
         if done and not seen.get(blk):
             seen[blk] = True
             n = sum(1 for k in keys if k.endswith(f"|{blk}"))
-            if n >= STOCK_FAIL_MIN:
-                msgs.append(f"{TAG} – the {blk_t} stock scan finished with {n} stocks NOT scanned (no price data from Angel). "
-                            "Setups on those stocks could not be checked in this block.")
+            tot = max(1, len({k.split("|")[0] for k in keys}) or 1)
+            if n >= STOCK_FAIL_MIN and n >= 0.25 * max(tot, 80):             # 6-Dec owner: only when a big part is missing
+                msgs.append(f"{TAG} – {blk_t} stock scan: {n} stocks not checked (no data from Angel).")
         late = (not done and now >= pd.Timestamp(blk) + pd.Timedelta(minutes=BLOCK_LATE_MIN)
                 and now < pd.Timestamp(blk) + pd.Timedelta(hours=3))
         _issue(h, msgs, f"block{blk_t}", late, now,
-               f"the {blk_t} stock scan is still not finished {BLOCK_LATE_MIN}+ min later (rate limits / slow data). It keeps "
-               "retrying every 15 min.", f"the {blk_t} stock scan has finished")
+               f"{blk_t} stock scan delayed {BLOCK_LATE_MIN}+ min (retrying every 15 min).", f"{blk_t} stock scan finished")
     h["blocks"] = {k: v for k, v in h.get("blocks", {}).items() if k[:10] == str(now.date())}
 
 

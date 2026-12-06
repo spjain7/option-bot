@@ -93,15 +93,12 @@ def text(state, max_rows=8):
     """Compact scorecard lines for Telegram (empty string when nothing has closed yet)."""
     sc = build(state)
     lines = []
-    for grp, title in (("LIVE", "Live calls (sent)"), ("SHADOW", "Shadow calls (logged, not sent)"), ("PAPER", "Paper trades (not sent)")):
+    for grp, title in (("LIVE", "Live calls"),):                     # 6-Dec owner: only what was sent
         if not sc[grp]:
             continue
         lines.append(f"{title}:")
         for k, s in sorted(sc[grp].items(), key=lambda kv: -kv[1]["n"])[:max_rows]:
-            pf = f" · PF {s['pf']:.2f}" if s["pf"] is not None else ""
-            t1 = f" · T1 {s['t1_hit']:.0%}" if s["t1_hit"] is not None else ""
-            ex = f" · MFE {s['mfe']:+.2f}R / MAE {s['mae']:+.2f}R" if s["mfe"] is not None and s["mae"] is not None else ""
-            lines.append(f"• {k}: {s['n']} closed · {s['profitable']:.0%} profitable · avg {s['exp_R']:+.2f}R{pf}{t1}{ex}")
+            lines.append(f"• {k}: {s['n']} trades · {s['profitable']:.0%} won · avg {s['exp_R']:+.2f}R")
     if not lines:
         return ""
-    return "📊 SCORECARD (measured, since tracking began)\n" + "\n".join(lines) + "\nSmall samples – not yet evidence."
+    return "📊 WEEKLY SCORECARD (since tracking began)\n" + "\n".join(lines[1:]) + "\nSmall samples – not yet evidence."

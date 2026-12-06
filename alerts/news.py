@@ -273,10 +273,13 @@ def alerts(state, now):
         big = k in ("US_CPI", "FOMC") or any(v[0] >= 1.3 * v[1] for v in IMPACT.get(k, {}).values())
         if big and EVENT_LEAD_MIN[0] <= mins <= EVENT_LEAD_MIN[1] and key not in ns["sent_ev"]:
             ns["sent_ev"] = (ns["sent_ev"] + [key])[-40:]
-            lines = [f"🗓 EVENT AHEAD – {LABEL[k]} at {t:%H:%M} IST (in {int(mins)} min)"]
+            mv = []
             for name in AFFECTS[k]:
-                lines.append(f"• {name}: {impact_line(k, name)}")
-            lines.append("Open MCX positions: SL may slip in that hour. New entries: wait for the candle after the release.")
+                v = IMPACT.get(k, {}).get(name)
+                mv.append(f"{name} {v[0]:.2f}%" if v else name)
+            lines = [f"🗓 {LABEL[k]} at {t:%H:%M} IST (in {int(mins)} min)",
+                     "Usual move in that hour: " + " · ".join(mv),
+                     "SL may slip · new entries: wait for the candle after the release."]
             msgs.append("\n".join(lines))
     for name in QUERY:
         if ns["n"] >= NEWS_MAX_DAY:

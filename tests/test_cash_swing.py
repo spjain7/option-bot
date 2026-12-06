@@ -112,7 +112,7 @@ check(len(st["pending"]) == 1 and st["pending"][0]["setup"] == "W_RETEST_DP" and
 S.new_calls(st, F, {"W_RETEST_DP": [c1]}, m)
 check(len(m) == 2, "the same signal is never sent twice")
 txt = "\n".join(m)
-check("EXPERIMENTAL" in txt and "Alert only" in txt and "BACKTEST ONLY" in txt and "412 calls" in txt and "cash-only" in txt,
+check("EXPERIMENTAL" in txt and "Alert only" in txt and "Backtest 2005-26: 412 trades" in txt and "cash-only" in txt,
       "message: EXPERIMENTAL, alert only, backtest record, segment")
 
 # ---------------- low-delivery warning
@@ -121,7 +121,7 @@ F["volume"].iloc[-1, 0] = 5e6
 dp = pd.DataFrame({"X": np.full(len(days), 40.0)}, index=days); dp.iloc[-1, 0] = 12
 st = {}; m = []
 S.low_dp_warning(F, dp, m, st)
-check(len(m) == 1 and "XSTK" in m[0] and "NOT a trade" in m[0], "low-delivery volume spike -> info warning only")
+check(len(m) == 1 and "XSTK" in m[0] and "Not a trade" in m[0], "low-delivery volume spike -> info warning only")
 S.low_dp_warning(F, dp, m, st)
 check(len(m) == 1, "warning once per day")
 
