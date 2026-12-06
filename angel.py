@@ -281,7 +281,7 @@ class Angel:
         st = WB.status(self._ws_dir)
         if st:
             print(f"[ws] collector since {str(st.get('start'))[:16]} · ticks {st.get('ticks', 0):,} · last tick {st.get('last_tick')} · "
-                  f"served from WebSocket bars {s['ws_hits']} · REST fallback {s['ws_fallback']}"
+                  f"served from WebSocket bars {s['ws_hits']} · REST fallback {s['ws_fallback']} · WS used after a REST refusal {s.get('ws_rescue', 0)}"
                   + (f" · {self._ws_note}" if self._ws_note else ""))
 
     def _call(self, fn, *a, retries=3):
@@ -424,6 +424,7 @@ class Angel:
         ws_start = pd.Timestamp(st["start"])
         b0 = WB.bucket_start(ws_start, "FIFTEEN_MINUTE", exch) + pd.Timedelta(minutes=15)
         b1 = WB.bucket_start(now, "FIFTEEN_MINUTE", exch)
+        b0 = max(b0, b1 - pd.Timedelta(hours=2))          # 6-Dec: judge the recent 2 hours, not one glitch from the morning
         if b1 - b0 < pd.Timedelta(minutes=30):
             return True                                   # not enough WebSocket history yet to compare
         if exch == "NFO" and WB.lot(token, self._ws_dir) is None:   # 7-Nov: WebSocket volume units unknown -> REST
@@ -451,7 +452,7 @@ class Angel:
         print(f"[ws] verify {exch} {token}: {v[exch]['note']}")
         return bool(ok)
 
-    def _ws_series(self, exch, token, interval, frm, to, kind):
+    def _ws_series(self, exch, token, interval, frm, to, kind, verify=True):
         if not self._ws_on or interval not in WB.MINUTES or exch not in WB.OPEN:
             return None
         now = self._now()
@@ -461,7 +462,7 @@ class Angel:
         st = WB.status(self._ws_dir)
         if not WB.usable(st, exch, token, now):
             return None
-        if not self._ws_verify(exch, token, st, now):
+        if verify and not self._ws_verify(exch, token, st, now):
             self.stats["ws_fallback"] += 1
             return None
         hist = None
@@ -523,6 +524,14 @@ class Angel:
             df = self._checked(df, exch, token, interval)
             self._cc[key] = (frm, to, df)
             self._disk_put(key, frm, to, df)
+        elif self._ws_on:
+            # 6-Dec-2026: Angel refused the REST request -> use the WebSocket bars even when this hour's REST-vs-WS check
+            # was not passed (better than no data; on 4-Dec ~50 % of REST candle requests were refused 09:05-17:15 IST)
+            ws = self._ws_series(exch, token, interval, frm, to, "candles", verify=False)
+            if ws is not None:
+                self.stats["ws_rescue"] = self.stats.get("ws_rescue", 0) + 1
+                df = self._checked(WB.clip_spikes(ws), exch, token, interval)
+                self._cc[key] = (frm, to, df)
         return df
 
     def _checked(self, df, exch, token, interval):
