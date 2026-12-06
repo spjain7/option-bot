@@ -149,7 +149,7 @@ def run():
             b = bars15(sym, rec)
         except Exception as e:
             print("skip", sym, e); continue
-        if len(b) < 600:
+        if len(b) < (200 if rec else 600):
             continue
         F = features(b)
         per = np.full(len(b), "HOLD") if rec else period(sym, b.time)

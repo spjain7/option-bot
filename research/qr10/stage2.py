@@ -34,7 +34,7 @@ def sig(F, s, e):
 
 def simulate(F, s, m, ex, p, cst):
     o, h, l, c, n, dl, atr = F["o"], F["h"], F["l"], F["c"], F["n"], F["dlast"], F["atr"]
-    idx = np.flatnonzero(m[:-1]); idx = idx[dl[idx + 1] == dl[idx]]
+    idx = np.flatnonzero(m[:-1]); idx = idx[dl[idx + 1] == dl[idx]] if F.get("intraday", True) else idx
     if not len(idx):
         return np.zeros(0), np.zeros(0, int)
     K = len(idx); ent = (idx + 1).astype(np.int64); fill = o[ent]; nan = np.full(K, np.nan)
@@ -60,7 +60,7 @@ def run():
     rows = []; rng = np.random.default_rng(3)
     for grp, sym, r_ in syms:
         b = M.bars15(sym, r_)
-        if len(b) < 600:
+        if len(b) < (200 if r_ else 600):
             continue
         F = M.features(b); per = np.full(len(b), "HOLD") if r_ else M.period(sym, b.time); cst = M.STK_COST if grp != "MCX" else M.cost(sym)
         for s in (1, -1):
