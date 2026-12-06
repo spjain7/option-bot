@@ -55,6 +55,27 @@ jobs:
           mkdir -p /tmp/q9/qr9 && cp state/qr9/state.json /tmp/q9/qr9/state.json
           cd /tmp/q9 && git add -f qr9/state.json && (git diff --cached --quiet || git commit -qm "qr9 shadow $(date -u +%F)") && git push -q origin HEAD:qr9-shadow
           cd - > /dev/null && git worktree remove --force /tmp/q9
+      # 6-Dec-2026 Intraday Research V2 (owner: "ok do" to paper-tracking the lead): NIFTY/BANKNIFTY futures SELL family,
+      # replayed on the 1-minute futures bars the live collector recorded (ws-bars). Paper only, state on branch v2idx-shadow.
+      # Never sends anything, no Angel call; own step + continue-on-error so it can never stop the data job.
+      - name: V2 index SELL shadow (log only)
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          mkdir -p state/v2idx state/wsbars_all
+          git fetch -q --depth 1 origin ws-bars && git archive FETCH_HEAD wsbars | tar -x -C state/wsbars_all
+          if git ls-remote --exit-code --heads origin v2idx-shadow > /dev/null 2>&1; then
+            git fetch -q --depth 1 origin v2idx-shadow && git show FETCH_HEAD:v2idx/state.json > state/v2idx/state.json || rm -f state/v2idx/state.json
+            have=1
+          else
+            have=0
+          fi
+          python -m alerts.v2idx_shadow --bars state/wsbars_all
+          git config user.name "option-bot research"; git config user.email "bot@users.noreply.github.com"
+          if [ "$have" = "1" ]; then git worktree add -q --detach /tmp/v2i FETCH_HEAD; else git worktree add -q --orphan -b v2idx-shadow-new /tmp/v2i; fi
+          mkdir -p /tmp/v2i/v2idx && cp state/v2idx/state.json /tmp/v2i/v2idx/state.json
+          cd /tmp/v2i && git add -f v2idx/state.json && (git diff --cached --quiet || git commit -qm "v2idx shadow $(date -u +%F)") && git push -q origin HEAD:v2idx-shadow
+          cd - > /dev/null && git worktree remove --force /tmp/v2i
       - name: Save to research-nse-fut (also after a partial backfill)
         if: ${{ always() }}
         run: |
