@@ -22,7 +22,12 @@ stop / exit / tracking, one call per stock (priority BO50 > HI52VOL > MOMBURST),
             backtest 2005-26 4,051 trades, 36 % won, +0.24R; 2005-14 +0.26 · 2015-19 +0.04 · 2020-26 +0.29; 2025 +0.04, 2026 +0.06
   MOMBURST  day >= +4 %, volume > yesterday and >= 1.5x, close in the top 30 % of the range, < 8 % up in the 5 days before,
             above EMA50, 6-month RS top 15 %   backtest 2,054 trades, 32 % won, +0.25R; +0.21 / +0.08 / +0.32; 2026 +0.21
-  (research/cashq/swing_movers_pos.py on exp/cash-equity-engine). CASHSTOCK_SETUPS (default "BO50,HI52VOL,MOMBURST") switches them.
+  (research/cashq/swing_movers_pos.py on exp/cash-equity-engine). CASHSTOCK_SETUPS (default "BO50,MOMBURST") switches them.
+6-Dec-2026 (owner: "too many cash calls – strict, and close the setup that is losing"): 30 calls in 3 weeks (27 still open).
+  HI52VOL switched OFF for new calls: 15 live calls, 1 closed at -1.09R, the 14 open ones -1.54R in total at the 4-Dec close
+  (MOMBURST +2.45R, BO50 +0.37R over the same weeks). Open HI52VOL calls keep being tracked to their normal exit.
+  At most MAX_NEW_PER_DAY new breakout calls per evening (BO50 by score first, then MOMBURST by 6-month strength) and none while
+  MAX_OPEN breakout calls are open or pending.
 """
 import os
 import numpy as np
@@ -30,6 +35,8 @@ import pandas as pd
 
 MIN_TURNOVER, MIN_PRICE, MIN_HIST = 25e7, 50.0, 250
 MIN_SCORE, STOP_ATR, MAX_SESSIONS, QTY = 70, 3.0, 250, 100
+MAX_NEW_PER_DAY, MAX_OPEN = 1, 12
+DEFAULT_SETUPS = "BO50,MOMBURST"                           # 6-Dec-2026: HI52VOL off (losing live)
 VERSION = "cash-bo-0.2 (CASHQ-BUY + HI52VOL + MOMBURST, experimental)"
 WARN = "Alert only – no auto trade. Not investment advice."
 LINE = "━━━━━━━━━━━━━━"
@@ -334,17 +341,25 @@ def step(st, F, msgs):
     held = {r["key"] for r in st["open"]} | {p["key"] for p in st["pending"]}
     cands = candidates(F)
     st["last_candidates"] = [dict(symbol=c["symbol"], score=c["score"], close=c["close"], day=c["day"]) for c in cands]
-    on = [x.strip() for x in os.getenv("CASHSTOCK_SETUPS", ",".join(SETUPS)).split(",") if x.strip() in SETUPS]
+    on = [x.strip() for x in os.getenv("CASHSTOCK_SETUPS", DEFAULT_SETUPS).split(",") if x.strip() in SETUPS]
+    n_open = len(st["open"]) + len(st["pending"]); n_new = 0
     for setup in [x for x in SETUPS if x in on]:              # 18-Nov: BO50 first, then 52-week high, then momentum burst
         cs = cands if setup == "BO50" else candidates(F, setup=setup)
         if setup != "BO50":
             st.setdefault("last_candidates_by_setup", {})[setup] = [dict(symbol=c["symbol"], close=c["close"], day=c["day"]) for c in cs]
+            cs = sorted(cs, key=lambda z: -float(z.get("rs126") or 0))
+        else:
+            cs = sorted(cs, key=lambda z: -float(z.get("score") or 0))
         for c in cs:
+            if n_new >= MAX_NEW_PER_DAY or n_open >= MAX_OPEN:
+                st.setdefault("skipped_limit", []).append(dict(symbol=c["symbol"], setup=setup, day=c["day"]))
+                st["skipped_limit"] = st["skipped_limit"][-200:]
+                break
             sid = f"{c['key']}|{c['day']}" if setup == "BO50" else f"{c['key']}|{c['day']}|{setup}"
             if (setup == "BO50" and c["score"] < MIN_SCORE) or sid in st["seen"] or c["key"] in held:
                 continue
             st["seen"] = (st["seen"] + [sid])[-2000:]
-            st["pending"].append(c); held.add(c["key"])
+            st["pending"].append(c); held.add(c["key"]); n_new += 1; n_open += 1
             msgs.extend(call_msgs(c))
     st["asof"] = str(last.date())
     return st
