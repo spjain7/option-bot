@@ -42,7 +42,7 @@ jobs:
         timeout-minutes: 10
         run: |
           mkdir -p state/qr9
-          if git ls-remote --exit-code --heads origin qr9-shadow > /dev/null 2>&1; then
+          if git ls-remote --exit-code origin refs/heads/qr9-shadow > /dev/null 2>&1; then
             git fetch -q --depth 1 origin qr9-shadow && git show FETCH_HEAD:qr9/state.json > state/qr9/state.json || rm -f state/qr9/state.json
             have=1
           else
@@ -64,7 +64,7 @@ jobs:
         run: |
           mkdir -p state/v2idx state/wsbars_all
           git fetch -q --depth 1 origin ws-bars && git archive FETCH_HEAD wsbars | tar -x -C state/wsbars_all
-          if git ls-remote --exit-code --heads origin v2idx-shadow > /dev/null 2>&1; then
+          if git ls-remote --exit-code origin refs/heads/v2idx-shadow > /dev/null 2>&1; then
             git fetch -q --depth 1 origin v2idx-shadow && git show FETCH_HEAD:v2idx/state.json > state/v2idx/state.json || rm -f state/v2idx/state.json
             have=1
           else
