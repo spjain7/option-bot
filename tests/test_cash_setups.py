@@ -50,6 +50,15 @@ check([c["symbol"] for c in h] == ["HHH"] and h[0]["volx"] >= 1.5, "HI52VOL: new
 check([c["symbol"] for c in mb] == ["MMM"] and mb[0]["day_ret"] >= 0.04 and mb[0]["rs126"] >= 0.85, "MOMBURST: +4 % on volume, top-15 % RS, below the 52-week high")
 check("MMM" not in [c["symbol"] for c in h], "MMM is not a 52-week high (old peak 150)")
 
+# 6-Dec-2026 defaults: HI52VOL off (losing live), at most 1 new breakout call per evening
+st0, m0 = {}, []
+B.step(st0, F, m0)
+check([p["setup"] for p in st0["pending"]] == ["MOMBURST"] and len(m0) == 2, "default: HI52VOL off, MOMBURST still called")
+keep_open = B.MAX_OPEN; B.MAX_OPEN = 0; st0b, m0b = {}, []
+B.step(st0b, F, m0b); B.MAX_OPEN = keep_open
+check(not st0b["pending"] and not m0b and st0b.get("skipped_limit"), "no new cash call once the open-call limit is reached (skips are logged)")
+# the original two-setup behaviour, with both setups switched on and the daily cap lifted
+os.environ["CASHSTOCK_SETUPS"] = "BO50,HI52VOL,MOMBURST"; keep_new = B.MAX_NEW_PER_DAY; B.MAX_NEW_PER_DAY = 9
 st, m = {}, []
 B.step(st, F, m)
 syms = sorted(p["symbol"] for p in st["pending"])
@@ -76,11 +85,14 @@ for p in st2["pending"]:
 check(all(len(v) == 1 for v in per.values()), f"one call per stock per day ({per})")
 
 # switch: only the 50-day breakout
-os.environ["CASHSTOCK_SETUPS"] = "BO50"
-st3, m5 = {}, []; B.step(st3, F, m5)
+os.environ["CASHSTOCK_SETUPS"] = "BO50"; keep_n = B.MAX_NEW_PER_DAY; B.MAX_NEW_PER_DAY = 9
+st3, m5 = {}, []; B.step(st3, F, m5); B.MAX_NEW_PER_DAY = keep_n
 check(not [p for p in st3["pending"] if p["setup"] != "BO50"], "CASHSTOCK_SETUPS=BO50 turns the two new setups off")
 del os.environ["CASHSTOCK_SETUPS"]
 
+os.environ.pop("CASHSTOCK_SETUPS", None); B.MAX_NEW_PER_DAY = keep_new
+os.environ["CASHSTOCK_SETUPS"] = "BO50,HI52VOL,MOMBURST"; st4, m6 = {}, []; B.step(st4, F, m6); del os.environ["CASHSTOCK_SETUPS"]
+check(len(st4["pending"]) == 1, "daily cap: one new breakout call per evening even when more stocks qualify")
 # research parity: a second HI52VOL signal while the first trade would still run is busy
 check(bool(B.busy_mask(F2, "sig_HI52VOL")["HHH"].iloc[321]) and not bool(B.busy_mask(F2, "sig_HI52VOL")["HHH"].iloc[320]),
       "one position per stock per setup (busy mask) as in the research")
