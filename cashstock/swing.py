@@ -215,34 +215,49 @@ def _f(x):
     return f"{x:,.2f}"
 
 
+SHORT = {"W_RETEST_DP": "weekly breakout-retest", "W_HI52_DP": "weekly 52-week high", "M_ATH_CONF": "monthly all-time high"}
+REC = {"W_RETEST_DP": ("412", "54%", "+9.6%"), "W_HI52_DP": ("746", "61%", "+3.7%"), "M_ATH_CONF": ("369", "57%", "+12.8%")}
+
+
+def _inr(x):
+    n = f"{abs(round(x)):d}"
+    if len(n) > 3:
+        h, t = n[:-3], n[-3:]; ps = []
+        while len(h) > 2:
+            ps.insert(0, h[-2:]); h = h[:-2]
+        n = ",".join(([h] if h else []) + ps + [t])
+    return ("−₹" if x < 0 else "₹") + n
+
+
 def call_msgs(c):
+    """6-Dec-2026 owner: short, relevant only. 1) levels  2) type + why + one-line record."""
     sp = SPEC[c["setup"]]; risk = sp["k"] * c["atr"]; ref = c["close"]; unit = "week" if sp["tf"] == "W" else "month"
-    seg = c.get("segment") or "segment unknown"
-    tgt = (f"T1 ~{_f(ref + risk)} (1R) → book HALF, move SL to cost · T2 ~{_f(ref + sp['r'] * risk)} ({sp['r']:g}R)" if sp["half"]
-           else f"~{_f(ref + sp['r'] * risk)} ({sp['r']:g}R)")
-    card = "\n".join([
-        f"🟢 BUY  {c['symbol']} (NSE cash · {seg})  ·  {'Swing (weekly)' if sp['tf'] == 'W' else 'Positional (monthly)'} · 🧪 EXPERIMENTAL",
-        LINE,
-        f"Setup   : {TITLE[c['setup']]}",
-        f"Entry   : next session's open (reference {unit} close {_f(ref)})",
-        f"SL      : ~{_f(ref - risk)}  ({sp['k']:g} {unit}ly ATR = {_f(risk)} below the actual entry – exact level sent after the open)",
-        f"Target  : {tgt}",
-        f"Time    : exit at the close of {unit} {sp['maxc']} if neither SL nor target is hit",
-        f"Qty     : {QTY} shares ≈ ₹{QTY * ref:,.0f} · risk ≈ ₹{QTY * risk:,.0f} ({100 * risk / ref:.1f} %) · delivery (CNC)"])
-    why = [f"📌 WHY – {c['symbol']} ({TITLE[c['setup']]})", LINE]
-    if c["setup"] == "W_RETEST_DP":
-        why += [f"• Chart   : week to {pd.Timestamp(c['day']):%d-%b} dipped to {_f(c['low'])} near the 20-week breakout level {_f(c['lvl'])} and closed above it, green",
-                f"• Delivery: {c['dp']:.0f} % of the week's volume taken for delivery (needs ≥ 50 %)",
-                f"• Strength: 6-month return better than {100 * c['rs']:.0f} % of stocks · market above its 200-day average"]
-    elif c["setup"] == "W_HI52_DP":
-        why += [f"• Chart   : week to {pd.Timestamp(c['day']):%d-%b} closed at a 52-week high {_f(ref)}",
-                f"• Delivery: {c['dp']:.0f} % this week = {c['dpx']:.1f}× its 10-week average (needs ≥ 1.2×)"]
+    pct = lambda x: f"{100 * (x / ref - 1):+.1f}%"
+    lv = [f"🟢 BUY {c['symbol']}  ·  NSE cash", LINE,
+          f"▶️ Entry   next open  (ref. {_f(ref)})",
+          f"🛑 SL      ~{_f(ref - risk)}  ({pct(ref - risk)})"]
+    if sp["half"]:
+        lv += [f"🎯 T1      ~{_f(ref + risk)}  ({pct(ref + risk)}) – book half, SL to cost",
+               f"🎯 T2      ~{_f(ref + sp['r'] * risk)}  ({pct(ref + sp['r'] * risk)})"]
     else:
-        why += [f"• Chart   : {pd.Timestamp(c['day']):%b-%Y} closed at an ALL-TIME high {_f(ref)} · market above its 200-day average",
-                f"• Confirm : {c['conf']}"]
-    why += [f"• Liquidity: ₹{c['turnover_cr']:.0f} cr a day (60-day median)",
-            f"• Record  : BACKTEST ONLY (NSE 2005-26, after costs) – {RECORD[c['setup']]}. No live record yet.", WARN]
-    return [card, "\n".join(why)]
+        lv += [f"🎯 Target  ~{_f(ref + sp['r'] * risk)}  ({pct(ref + sp['r'] * risk)})"]
+    lv += [f"⏱ Max     {sp['maxc']} {unit}s",
+           f"📦 Qty     {QTY} shares ≈ {_inr(QTY * ref)} · risk {_inr(QTY * risk)}"]
+    d = pd.Timestamp(c["day"])
+    if c["setup"] == "W_RETEST_DP":
+        why = [f"• Retested the 20-week breakout {_f(c['lvl'])} (low {_f(c['low'])}) and closed above it",
+               f"• Delivery {c['dp']:.0f}% of volume · stronger than {100 * c['rs']:.0f}% of stocks"]
+    elif c["setup"] == "W_HI52_DP":
+        why = [f"• Weekly close at a 52-week high {_f(ref)}",
+               f"• Delivery {c['dp']:.0f}% = {c['dpx']:.1f}× its 10-week average"]
+    else:
+        why = [f"• {d:%b} closed at an all-time high {_f(ref)}", f"• {c['conf']}"]
+    n, w, avg = REC[c["setup"]]
+    ws = [f"📌 {c['symbol']} – {'swing (weekly)' if sp['tf'] == 'W' else 'positional (monthly)'} · 🧪 EXPERIMENTAL",
+          f"🧾 {SHORT[c['setup']]} · {c.get('segment') or ''}".rstrip(" ·"), LINE, *why,
+          f"• Liquidity ₹{c['turnover_cr']:.0f} cr/day",
+          f"📊 Backtest 2005-26: {n} trades · {w} won · avg {avg}", WARN]
+    return ["\n".join(lv), "\n".join(ws)]
 
 
 # ---------------------------------------------------------------- one evening run
@@ -264,14 +279,14 @@ def track(st, F, msgs, today=None):
             keep.append(p); continue
         r = _row(F, p["key"], after[0])
         if r is None:
-            msgs.append(f"⛔ CANCELLED – {p['symbol']} BUY ({TITLE[p['setup']]}): no trade on {after[0]:%d-%b}. {WARN}"); continue
+            msgs.append(f"⛔ CANCELLED – {p['symbol']} BUY ({SHORT[p['setup']]}): no trade on {after[0]:%d-%b}. {WARN}"); continue
         sp = SPEC[p["setup"]]; o = r[0]; risk = sp["k"] * p["atr"]
         rec = dict(p, entry=round(o, 2), entry_day=str(after[0].date()), stop=round(o - risk, 2), risk=round(risk, 2),
                    target=round(o + sp["r"] * risk, 2), t1=round(o + risk, 2), half_done=False, hi=round(o, 2), lo=round(o, 2),
                    checked=str(pd.Timestamp(p["day"]).date()), version=VERSION)
         st["open"].append(rec)
         tg = f"T1 {_f(rec['t1'])} (book half, SL to cost) · T2 {_f(rec['target'])}" if sp["half"] else f"target {_f(rec['target'])}"
-        msgs.append(f"⚡ ENTRY – {p['symbol']} BUY ({TITLE[p['setup']]}) filled at the open {_f(o)} on {after[0]:%d-%b}\n"
+        msgs.append(f"⚡ ENTRY – {p['symbol']} BUY ({SHORT[p['setup']]}) filled at the open {_f(o)} on {after[0]:%d-%b}\n"
                     f"SL {_f(rec['stop'])} · {tg} · max {sp['maxc']} {'weeks' if sp['tf'] == 'W' else 'months'} · "
                     f"risk ₹{QTY * risk:,.0f} per {QTY} shares. {WARN}")
     st["pending"] = keep
@@ -293,7 +308,7 @@ def track(st, F, msgs, today=None):
                 done = (r["stop"], d, "stop-loss" if not r["half_done"] else "rest stopped at cost"); break
             if sp["half"] and not r["half_done"] and h >= r["t1"]:
                 r["half_done"] = True; r["stop"] = max(r["stop"], r["entry"])
-                msgs.append(f"🎯 T1 (1R) reached – {r['symbol']} BUY ({TITLE[r['setup']]}): high {_f(h)} ≥ {_f(r['t1'])} on {d:%d-%b}. "
+                msgs.append(f"🎯 T1 (1R) reached – {r['symbol']} BUY ({SHORT[r['setup']]}): high {_f(h)} ≥ {_f(r['t1'])} on {d:%d-%b}. "
                             f"Book HALF, stop for the rest moved to cost {_f(r['entry'])}; T2 {_f(r['target'])}. {WARN}")
             if h >= r["target"]:
                 done = (max(o, r["target"]) if not first_day else r["target"], d, f"target {sp['r']:g}R"); break
@@ -309,7 +324,7 @@ def track(st, F, msgs, today=None):
             pnl = R * r["risk"] * QTY
             r.update(exit=round(px, 2), exit_day=str(d.date()), exit_reason=why, R=round(R, 3), pnl_100=round(pnl))
             st["closed"] = (st["closed"] + [r])[-400:]
-            msgs.append(f"{'✅' if pnl > 0 else '❌'} EXIT – {r['symbol']} BUY ({TITLE[r['setup']]}) at {_f(px)} on {d:%d-%b}: {why}\n"
+            msgs.append(f"{'✅' if pnl > 0 else '❌'} EXIT – {r['symbol']} BUY ({SHORT[r['setup']]}) at {_f(px)} on {d:%d-%b}: {why}\n"
                         f"Entry {_f(r['entry'])} · {R:+.2f}R{' (half booked at 1R)' if r['half_done'] else ''} · ₹{pnl:+,.0f} per {QTY} "
                         f"shares before costs · high {_f(r['hi'])} / low {_f(r['lo'])} after entry. {WARN}")
         else:
@@ -390,11 +405,10 @@ def low_dp_warning(F, dp, msgs, st):
     st["lowdp_day"] = str(last.date())
     if not ks:
         return
-    ks = sorted(ks, key=lambda k: -float(vx[k]))[:12]
-    names = ", ".join(f"{F['symbol'][k]} ({float(dp.iloc[-1][k]):.0f} % deliv, {float(vx[k]):.0f}× vol)" for k in ks)
-    msgs.append(f"⚠️ LOW-DELIVERY VOLUME SPIKES {last:%d-%b} (info only – NOT a trade): {names}.\nHeavy volume but ≤ 20 % taken for "
-                "delivery = mostly intraday / speculative. Backtest 2005-26: such stocks lagged the market by ~1.1 % over the next "
-                f"20 sessions in every period – avoid chasing. {WARN}")
+    ks = sorted(ks, key=lambda k: -float(vx[k]))
+    top = ", ".join(F["symbol"][k] for k in ks[:6]) + (f" +{len(ks) - 6} more" if len(ks) > 6 else "")
+    msgs.append(f"⚠️ Avoid chasing ({last:%d-%b}): {top}\nHuge volume but ≤ 20% delivery (speculative) – such stocks lagged "
+                "the market ~1.1% over 20 sessions in the 2005-26 backtest. Not a trade.")
 
 
 def step(st, F, today, dp, msgs, fo=None, full=False):

@@ -23,7 +23,7 @@ FRESH = lambda: {"stk": {"last_block": "2026-11-26 15:30:00"}}   # noqa: E731  s
 # ANGEL: 45 % refused over the hour -> one notice, no repeat within 2 h, resolved after 2 clean scans
 st = FRESH()
 m1 = HL.check(st, T, rec, dict(calls=40, rate_limited=18, skipped=0))
-check("Angel refusals >= 35 % -> notice", len(m1) == 1 and "refusing" in m1[0] and m1[0].startswith(HL.TAG))
+check("Angel refusals >= 35 % -> notice", len(m1) == 1 and "refused" in m1[0] and m1[0].startswith(HL.TAG))
 m2 = HL.check(st, T + pd.Timedelta(minutes=15), rec, dict(calls=40, rate_limited=18, skipped=0))
 check("no repeat within 2 h", m2 == [])
 m3 = HL.check(st, T + pd.Timedelta(minutes=135), rec, dict(calls=40, rate_limited=18, skipped=0))
@@ -38,10 +38,10 @@ check("quiet day -> no notices", HL.check(FRESH(), T, rec, dict(calls=40, rate_l
 st = {"stk": {"last_block": "2026-11-26 12:15:00"},
       "funnel": {"2026-11-26": {"STOCK data": {"keys": [f"data|S{i}|2026-11-26 12:15:00" for i in range(172)]}}}}
 m = HL.check(st, T, rec, {})
-check("12:15 block with 172 unscanned stocks -> notice", any("172 stocks NOT scanned" in x for x in m))
-check("block notice only once", not any("NOT scanned" in x for x in HL.check(st, T + pd.Timedelta(minutes=15), rec, {})))
+check("12:15 block with 172 unscanned stocks -> notice", any("172 stocks not checked" in x for x in m))
+check("block notice only once", not any("not checked" in x for x in HL.check(st, T + pd.Timedelta(minutes=15), rec, {})))
 st = {"stk": {"last_block": "2026-11-25 15:30:00"}}
-check("12:15 block unfinished at 13:05 -> notice", any("still not finished" in x for x in HL.check(st, pd.Timestamp("2026-11-26 13:05"), rec, {})))
+check("12:15 block unfinished at 13:05 -> notice", any("stock scan delayed" in x for x in HL.check(st, pd.Timestamp("2026-11-26 13:05"), rec, {})))
 # SCAN: errors 3 in a row
 st = FRESH()
 bad = dict(status="PARTIAL_SUCCESS", errors=2, seconds=100, note="x")

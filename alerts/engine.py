@@ -996,12 +996,16 @@ def startup_msg(now, rep):
 
 
 def eod_msg(day, state):
+    """6-Dec-2026 owner: short daily summary; the full scorecard only on Fridays."""
     o = day.get("outcomes", [])
-    return (f"📋 ALERTS – END OF DAY {pd.Timestamp(day['date']):%d-%b-%Y}\n"
-            f"BUY/SELL alerts: {day['alerts']} · watch messages: {day['watches']} · suppressed by quality filter: {day.get('suppressed', 0)}\n"
-            f"Closed today: " + (", ".join(f"{x['name']} {x['side']} {x['tf']}: {x['result'].split(' –')[0]}" for x in o) or "none") + "\n"
-            f"Still open: " + (", ".join(f"{a['name']} {a['side']} {a['tf']}" for a in state["active"]) or "none")
-            + (("\n\n" + _scorecard(state)) if _scorecard(state) else "") + f"\n{WARN}")
+    d = pd.Timestamp(day["date"])
+    lines = [f"📋 DAY SUMMARY {d:%d-%b}", f"Calls sent: {day['alerts']}"]
+    if o:
+        lines.append("Closed: " + ", ".join(f"{x['name']} {x['side']} {x['result'].split(' –')[0]}" for x in o))
+    if state.get("active"):
+        lines.append("Open: " + ", ".join(f"{a['name']} {a['side']}" for a in state["active"]))
+    sc = _scorecard(state) if d.weekday() == 4 else ""
+    return "\n".join(lines) + (("\n\n" + sc) if sc else "")
 
 
 def _scorecard(state):
