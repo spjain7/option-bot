@@ -44,9 +44,19 @@ check(L2["wk_so_far"] == (float(df[(df.expiry == L2['expiry']) & (df.date >= '20
 up, dn = LV.nearest(L)
 check(all(v > L["close"] for v, _ in up) and all(v < L["close"] for v, _ in dn) and len(up) <= 2, "nearest resistance above / support below")
 msgs = LV.messages(df, ["X", "MISSING"], "TEST")
-check(len(msgs) == 1 and "for Mon 07-Dec" in msgs[0] and "not a buy/sell call" in msgs[0] and "Prev Day High" in msgs[0], "one card per instrument; missing symbol skipped")
+check(len(msgs) == 1 and "for Mon 07-Dec" in msgs[0] and "Prev Day High" in msgs[0] and "ivot" not in msgs[0] and "buy" not in msgs[0].lower(), "one card per instrument; missing symbol skipped")
 check(LV.messages(df, ["MISSING"], "TEST") == [], "no data -> no message")
 src = (Path(__file__).resolve().parents[1] / "alerts/levels.py").read_text()
 check(len(LV.messages(pd.concat([df, df.assign(symbol="Y")]), ["X", "Y"])) == 2, "separate message for every instrument")
+import numpy as np  # noqa: E402
+c = pd.DataFrame({"high": [10, 11, 12, 11, 10, 9, 10, 11, 10, 9, 8, 9, 10, 11, 10, 9, 10, 11, 12, 13, 14, 13, 12.5, 13, 12.8],
+                  "low":  [9, 10, 11, 10, 9, 8, 9, 10, 9, 8, 7, 8, 9, 10, 9, 8, 9, 10, 11, 12, 13, 12, 11.5, 12, 11.8]}, dtype=float)
+c["close"] = (c.high + c.low) / 2
+c.loc[24, "high"] = 14.5; c.loc[24, "close"] = 12.5                      # breaks the 20-session high 14, closes back below
+S = LV.structure(c)
+check(S.get("trap_up") == 14.5, "bull trap = failed break of the prior 20-session high")
+R = c.high[-20:].max() - c.low[-20:].min()
+check(np.isclose(S["golden_dn"][1], c.high[-20:].max() - 0.618 * R) and np.isclose(S["golden_up"][0], c.low[-20:].min() + 0.618 * R), "golden 61.8 % both ways")
+check(all(v < c.close.iloc[-1] for v in S["liq_dn"]) and all(v > c.close.iloc[-1] for v in S["liq_up"]), "liquidity: untaken swings on the right side")
 check("place_order" not in src and "import angel" not in src, "info only – no broker / order code")
 print(f"{ok} levels checks passed")
