@@ -27,7 +27,6 @@ MCX_DIR = ROOT / "research" / "data" / "mcx_bhav" / "days"
 NSE_DIR = ROOT / "research" / "data" / "nse_bhav_raw"
 MCX_NAMES = os.getenv("LEVELS_MCX", "CRUDEOIL,NATURALGAS,GOLD,SILVER,COPPER,ZINC,ALUMINIUM,LEAD,NICKEL").split(",")
 NSE_NAMES = os.getenv("LEVELS_NSE", "NIFTY,BANKNIFTY,FINNIFTY,MIDCPNIFTY").split(",")
-PER_MSG = 5
 
 
 # ───────────────────────── data ─────────────────────────
@@ -113,38 +112,59 @@ def fmt(x, ref):
     return f"{x:,.0f}" if ref >= 1000 else f"{x:,.1f}" if ref >= 100 else f"{x:,.2f}"
 
 
-def block(L):
+ICON = {"CRUDEOIL": "🛢", "NATURALGAS": "🔥", "GOLD": "🥇", "SILVER": "🥈", "COPPER": "🟤", "ZINC": "⚙️", "ALUMINIUM": "⚙️",
+        "LEAD": "⚙️", "NICKEL": "⚙️"}
+NAMES = {"day": {"P": "Day Pivot", "R1": "Day R1", "R2": "Day R2", "S1": "Day S1", "S2": "Day S2", "H": "Prev Day High", "L": "Prev Day Low"},
+         "week": {"P": "Week Pivot", "R1": "Week R1", "S1": "Week S1", "H": "Last Week High", "L": "Last Week Low"},
+         "month": {"P": "Month Pivot", "H": "Last Month High", "L": "Last Month Low"}}
+MERGE = 0.0006                                                         # levels within 0.06 % are one zone (shown with ⭐)
+
+
+def ladder(L, k=5):
+    """all levels sorted; near-equal ones merged into one zone. Returns (above, below), nearest first, k each."""
+    px = L["close"]; lv = sorted((float(L[b][n]), lab) for b, m in NAMES.items() if b in L for n, lab in m.items())
+    zones = []
+    for v, lab in lv:
+        if zones and abs(v / zones[-1][0] - 1) < MERGE:
+            zones[-1][1].append(lab)
+        else:
+            zones.append([v, [lab]])
+    up = [z for z in zones if z[0] > px][:k]
+    dn = [z for z in zones if z[0] < px][::-1][:k]
+    return up, dn
+
+
+def nearest(L, k=2):
+    up, dn = ladder(L, k)
+    return [(v, " + ".join(n)) for v, n in up], [(v, " + ".join(n)) for v, n in dn]
+
+
+def card(L):
     r = L["close"]; f = lambda x: fmt(x, r)  # noqa: E731
     D = L["day"]; cw = (D["TC"] - D["BC"]) / r * 100
-    lines = [f"▪️ {L['sym']} {L['expiry']:%b}-fut · close {f(r)}",
-             f"  Day   P {f(D['P'])} · R1 {f(D['R1'])} · R2 {f(D['R2'])} · S1 {f(D['S1'])} · S2 {f(D['S2'])}",
-             f"        PDH {f(D['H'])} · PDL {f(D['L'])} · CPR {f(D['BC'])}–{f(D['TC'])} ({'narrow' if cw < 0.2 else 'wide' if cw > 0.6 else 'normal'})"]
+    icon = ICON.get(L["sym"], "📈")
+    up, dn = ladder(L)
+    row = lambda z: f"{'⭐ ' if len(z[1]) > 1 else '• '}{f(z[0])}  {' + '.join(z[1])}"  # noqa: E731
+    out = [f"{icon} {L['sym']} · {L['expiry']:%b} Fut",
+           f"Levels for {L['for']:%a %d-%b} · last close {f(r)}",
+           "",
+           "🔴 RESISTANCE (above)"] + ([row(z) for z in up[::-1]] or ["• none nearby"]) + [
+           f"━━━━  {f(r)}  last close  ━━━━", "🟢 SUPPORT (below)"] + ([row(z) for z in dn] or ["• none nearby"]) + [
+           "",
+           f"📊 CPR {f(D['BC'])} – {f(D['TC'])} ({'narrow' if cw < 0.2 else 'wide' if cw > 0.6 else 'normal'})"]
     if "week" in L:
-        W = L["week"]
-        lines.append(f"  Week  P {f(W['P'])} · R1 {f(W['R1'])} · S1 {f(W['S1'])} · PWH {f(W['H'])} · PWL {f(W['L'])}")
+        out.append(f"📆 Last week  H {f(L['week']['H'])} · L {f(L['week']['L'])}")
     if "wk_so_far" in L:
-        lines.append(f"        this week H {f(L['wk_so_far'][0])} · L {f(L['wk_so_far'][1])}")
+        out.append(f"📆 This week  H {f(L['wk_so_far'][0])} · L {f(L['wk_so_far'][1])}")
     if "month" in L:
-        M = L["month"]
-        lines.append(f"  Month P {f(M['P'])} · PMH {f(M['H'])} · PML {f(M['L'])}" + ("" if M["full"] else " (contract started mid-month)"))
-    up, dn = nearest(L)
-    lines.append("  ▲ " + (" · ".join(f"{f(v)} {n}" for v, n in up) or "–") + "   ▼ " + (" · ".join(f"{f(v)} {n}" for v, n in dn) or "–"))
-    return "\n".join(lines)
+        out.append(f"🗓 Last month H {f(L['month']['H'])} · L {f(L['month']['L'])}" + ("" if L["month"]["full"] else " (contract part-month)"))
+    out += ["", "⭐ = two or more levels together (stronger zone)", "ℹ️ Levels only – not a buy/sell call."]
+    return "\n".join(out)
 
 
-def messages(df, names, seg):
-    Ls = [x for x in (levels(df, n) for n in names) if x]
-    if not Ls:
-        return []
-    a = max(L["asof"] for L in Ls); nx = max(L["for"] for L in Ls)
-    head = f"📐 {seg} KEY LEVELS · for {nx:%a %d-%b} (data {a:%d-%b})"
-    tail = "ℹ️ Levels only – not a buy/sell call. Pivots: classic floor (H+L+C)/3; W/M = last completed week / month."
-    out = []
-    for i in range(0, len(Ls), PER_MSG):
-        part = Ls[i:i + PER_MSG]
-        out.append("\n".join([head + (f" ({i // PER_MSG + 1})" if len(Ls) > PER_MSG else ""), "━━━━━━━━━━━━━━━━"]
-                             + ["\n".join(block(L) for L in part)] + ([tail] if i + PER_MSG >= len(Ls) else [])))
-    return out
+def messages(df, names, seg=None):
+    """one message per instrument."""
+    return [card(L) for L in (levels(df, n) for n in names) if L]
 
 
 def main(seg, dry=False):
@@ -154,7 +174,7 @@ def main(seg, dry=False):
     nxt = next_session(df.date.max().date())
     if nxt < today:                                                    # the new day's file did not arrive: never post stale levels
         print(f"::warning::levels skipped: last data {df.date.max().date()} is stale"); return []
-    msgs = messages(df, MCX_NAMES if seg == "mcx" else NSE_NAMES, "MCX" if seg == "mcx" else "NSE INDEX FUT")
+    msgs = messages(df, MCX_NAMES if seg == "mcx" else NSE_NAMES)
     for m in msgs:
         print(m, "\n")
         if not dry and os.getenv("LEVELS_TELEGRAM") == "1":
