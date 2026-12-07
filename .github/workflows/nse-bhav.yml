@@ -27,6 +27,18 @@ jobs:
             for f in $(git ls-tree -r --name-only FETCH_HEAD | grep nse_bhav_raw/ | tail -n 10); do touch "$f"; done
           fi
       - run: python -m research.adapters.nse_daily
+      - name: Key levels card (NSE index futures, Telegram; info only, no calls)
+        continue-on-error: true
+        env:
+          LEVELS_TELEGRAM: "1"
+          LEVELS_DIR: /tmp/lv
+          TELEGRAM_TOKEN:   ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          mkdir -p /tmp/lv
+          git fetch -q origin research-nse-bhav 2>/dev/null && git archive FETCH_HEAD research/data/nse_bhav_raw | tar -x -C /tmp/lv --strip-components=3 || true
+          find research/data/nse_bhav_raw -name '*.zip' -size +1k -exec cp {} /tmp/lv/ \;
+          python -m alerts.levels nse
       - name: Save to research-nse-bhav
         run: |
           git config user.name "option-bot research"; git config user.email "bot@users.noreply.github.com"
