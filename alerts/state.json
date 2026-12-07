@@ -11605,18 +11605,19 @@
    "goldandsilverpriceforecastreboundfacesafedhikeandcpitestfxempire",
    "goldpricessuddenlyreverseafteraweekofstrongincreasefedisabouttosendanewsignallao",
    "opeccrudeproductiondrops610000bpdinnovemberamidsaudisetbackcryptobriefing",
-   "goldpricesurrenders3800asfeddecisionuscpilurkfxstreet"
+   "goldpricesurrenders3800asfeddecisionuscpilurkfxstreet",
+   "goldpricesurrenders3800asfeddecisionuscpilurkfxstreet\u0634\u0628\u0643\u0629\u062a\u0648\u0627\u0635\u0644\u0627\u0644\u0625\u062e\u0628\u0627\u0631\u064a\u0629"
   ],
   "day": "2026-12-08",
-  "n": 2
+  "n": 3
  },
  "scan": {
-  "seq": 1460,
-  "started": "2026-12-08 00:02:01.633998",
-  "finished": "2026-12-08 00:02:12.445958",
-  "seconds": 10,
+  "seq": 1461,
+  "started": "2026-12-08 00:17:02.064274",
+  "finished": "2026-12-08 00:17:07.747976",
+  "seconds": 5,
   "status": "SUCCESS",
-  "note": "api requests 0 ok 0 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 3",
+  "note": "api requests 0 ok 0 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 1",
   "api": {
    "calls": 0,
    "ok": 0,
@@ -11628,7 +11629,7 @@
    "disk_hits": 0
   },
   "errors": 0,
-  "messages": 3
+  "messages": 1
  },
  "paper": {
   "E_BUY_v1": {
@@ -24547,18 +24548,6 @@
  "health": {
   "api": [
    {
-    "t": "2026-12-07 23:02:01.757677",
-    "calls": 5,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-07 23:17:01.244529",
-    "calls": 4,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
     "t": "2026-12-07 23:32:01.150867",
     "calls": 4,
     "refused": 0,
@@ -24572,6 +24561,12 @@
    },
    {
     "t": "2026-12-08 00:02:01.633998",
+    "calls": 0,
+    "refused": 0,
+    "skipped": 0
+   },
+   {
+    "t": "2026-12-08 00:17:02.064274",
     "calls": 0,
     "refused": 0,
     "skipped": 0
