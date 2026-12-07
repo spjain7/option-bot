@@ -738,7 +738,7 @@
   ]
  },
  "day": {
-  "date": "2026-12-05",
+  "date": "2026-12-07",
   "alerts": 0,
   "watches": 0,
   "startup_sent": false,
@@ -11297,22 +11297,24 @@
    "oilpricetodaydecember4brentcrudedipsto93despiterisingiranattackswhatareexpertssa",
    "shuangdunenvironmentaltechnologylooksforwardtomeetingyouatsmmlze202722ndleadzinc",
    "weeklyoilforecastbrentnears90aswtislidestoward80fxempire",
-   "bitcoinsanktoward50000goldjumped352is5000nextforgoldfxempire"
+   "bitcoinsanktoward50000goldjumped352is5000nextforgoldfxempire",
+   "wtiandbrentcrudeoilpricesjumpassaudiyementensionsescalatebeforefedratedecisionfx",
+   "goldretreatsfromovertwoweekhighfeddecisioninfocustheeconomictimes"
   ],
-  "day": "2026-12-05",
+  "day": "2026-12-07",
   "n": 2
  },
  "scan": {
-  "seq": 1398,
-  "started": "2026-12-05 00:19:42.118810",
-  "finished": "2026-12-05 00:19:51.638330",
-  "seconds": 9,
+  "seq": 1399,
+  "started": "2026-12-07 08:42:27.049720",
+  "finished": "2026-12-07 08:49:07.102337",
+  "seconds": 400,
   "status": "SUCCESS",
-  "note": "api requests 0 ok 0 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 0",
+  "note": "api requests 354 ok 341 rate-limited 3 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 3",
   "api": {
-   "calls": 0,
-   "ok": 0,
-   "rate_limited": 0,
+   "calls": 354,
+   "ok": 341,
+   "rate_limited": 3,
    "skipped": 0,
    "deadline_skips": 0,
    "failed": 0,
@@ -11320,7 +11322,7 @@
    "disk_hits": 0
   },
   "errors": 0,
-  "messages": 0
+  "messages": 3
  },
  "paper": {
   "E_BUY_v1": {
@@ -23846,33 +23848,9 @@
  "health": {
   "api": [
    {
-    "t": "2026-12-04 23:32:02.757690",
-    "calls": 3,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-04 23:47:01.659481",
-    "calls": 3,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-05 00:02:01.511409",
-    "calls": 0,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-05 00:17:02.045994",
-    "calls": 0,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-05 00:19:42.118810",
-    "calls": 0,
-    "refused": 0,
+    "t": "2026-12-07 08:42:27.049720",
+    "calls": 354,
+    "refused": 3,
     "skipped": 0
    }
   ],
@@ -23882,8 +23860,8 @@
   "slow_runs": 0,
   "ws_miss": 0,
   "hist_prefetch": {
-   "day": "2026-12-04",
-   "cached": 191,
+   "day": "2026-12-07",
+   "cached": 150,
    "total": 209
   },
   "prefetch_checked": "2026-12-04"
