@@ -1,8 +1,9 @@
 name: Research - MCX bhavcopy with OI (daily + backfill, no alerts)
 
 # MCX-OI-001 (29-Oct-2026): official MCX daily bhavcopy (futures + options, OHLC, volume, OPEN INTEREST) saved to the branch
-# "research-mcx-bhav" so commodity OI rules can be backtested (Angel serves no MCX OI history). Research only: no Telegram,
-# no secrets, main is never touched. Daily run after the MCX close; manual run with a start date = backfill (best effort).
+# "research-mcx-bhav" so commodity OI rules can be backtested (Angel serves no MCX OI history). main is never touched.
+# Daily run after the MCX close; manual run with a start date = backfill (best effort).
+# 7-Dec-2026: also sends the daily MCX key-levels card (alerts/levels.py; info only, no buy/sell call).
 on:
   schedule:
     - cron: "37 19 * * 1-5"          # 01:07 IST, after the MCX session (23:30 / 23:55) – the page then shows that day
@@ -24,7 +25,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
-      - run: pip install pandas curl_cffi
+      - run: pip install pandas curl_cffi requests
       - name: Restore saved days
         run: git fetch -q origin research-mcx-bhav && git archive FETCH_HEAD research/data/mcx_bhav | tar -x || true
       - name: Today's bhavcopy
@@ -32,6 +33,14 @@ jobs:
       - name: Backfill
         if: ${{ github.event.inputs.start != '' && github.event.inputs.start != null }}
         run: python -m research.adapters.mcx_bhav backfill "${{ github.event.inputs.start }}" || echo "::warning::backfill stopped"
+      - name: Key levels card (MCX futures, Telegram; info only, no calls)
+        if: ${{ github.event.inputs.start == '' || github.event.inputs.start == null }}
+        continue-on-error: true
+        env:
+          LEVELS_TELEGRAM: "1"
+          TELEGRAM_TOKEN:   ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m alerts.levels mcx
       - name: Save to research-mcx-bhav
         if: always()
         run: |
