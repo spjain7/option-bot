@@ -11895,10 +11895,10 @@
   "n": 0
  },
  "scan": {
-  "seq": 1525,
-  "started": "2026-12-09 00:17:02.113491",
-  "finished": "2026-12-09 00:17:07.606869",
-  "seconds": 5,
+  "seq": 1526,
+  "started": "2026-12-09 00:19:52.586060",
+  "finished": "2026-12-09 00:20:02.230418",
+  "seconds": 9,
   "status": "SUCCESS",
   "note": "api requests 0 ok 0 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 0",
   "api": {
@@ -24820,6 +24820,12 @@
    },
    {
     "t": "2026-12-09 00:17:02.113491",
+    "calls": 0,
+    "refused": 0,
+    "skipped": 0
+   },
+   {
+    "t": "2026-12-09 00:19:52.586060",
     "calls": 0,
     "refused": 0,
     "skipped": 0
