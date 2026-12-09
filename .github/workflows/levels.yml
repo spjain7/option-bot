@@ -1,0 +1,55 @@
+name: Key levels cards (Telegram; info only, no calls)
+
+# 9-Dec-2026 (owner): index futures levels in the evening (~21:00 IST, for the next session) and commodity levels in the
+# morning (~07:47 IST, before the 09:00 MCX open). Reads the exchange bhavcopies saved by nse-bhav.yml / mcx-bhav.yml (plus a
+# fresh fetch as a fallback); never writes any branch. alerts/levels.py skips if the needed day's file is missing.
+on:
+  schedule:
+    - cron: "27 15 * * 1-5"          # 20:57 IST Mon-Fri  -> NIFTY / BANKNIFTY / FINNIFTY for the next session
+    - cron: "17 2 * * 1-5"           # 07:47 IST Mon-Fri  -> MCX commodities for today
+  workflow_dispatch:
+    inputs:
+      seg:
+        description: "nse or mcx"
+        required: true
+        default: "nse"
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install pandas requests curl_cffi
+      - name: Which segment
+        id: seg
+        run: |
+          s="${{ github.event.inputs.seg }}"
+          [ -z "$s" ] && { [ "${{ github.event.schedule }}" = "27 15 * * 1-5" ] && s=nse || s=mcx; }
+          echo "seg=$s" >> "$GITHUB_OUTPUT"; echo "segment: $s"
+      - name: NSE files
+        if: steps.seg.outputs.seg == 'nse'
+        run: |
+          mkdir -p /tmp/lv research/data/nse_bhav_raw
+          git fetch -q origin research-nse-bhav 2>/dev/null && git archive FETCH_HEAD research/data/nse_bhav_raw | tar -x -C /tmp/lv --strip-components=3 || true
+          for f in $(ls /tmp/lv | tail -n 10); do touch research/data/nse_bhav_raw/$f; done
+          python -m research.adapters.nse_daily || echo "::warning::NSE fetch failed"
+          find research/data/nse_bhav_raw -name '*.zip' -size +1k -exec cp {} /tmp/lv/ \;
+      - name: MCX files
+        if: steps.seg.outputs.seg == 'mcx'
+        run: |
+          git fetch -q origin research-mcx-bhav && git archive FETCH_HEAD research/data/mcx_bhav | tar -x || true
+          python -m research.adapters.mcx_bhav today || echo "::warning::MCX fetch failed"
+          mkdir -p /tmp/lv && cp research/data/mcx_bhav/days/*.csv /tmp/lv/
+      - name: Send levels
+        env:
+          LEVELS_TELEGRAM: "1"
+          LEVELS_DIR: /tmp/lv
+          TELEGRAM_TOKEN:   ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m alerts.levels ${{ steps.seg.outputs.seg }}
