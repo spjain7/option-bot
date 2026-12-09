@@ -27,8 +27,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 MCX_DIR = ROOT / "research" / "data" / "mcx_bhav" / "days"
 NSE_DIR = ROOT / "research" / "data" / "nse_bhav_raw"
-MCX_NAMES = os.getenv("LEVELS_MCX", "CRUDEOIL,NATURALGAS,GOLD,SILVER,COPPER,ZINC,ALUMINIUM,LEAD,NICKEL").split(",")
-NSE_NAMES = os.getenv("LEVELS_NSE", "NIFTY,BANKNIFTY,FINNIFTY,MIDCPNIFTY").split(",")
+MCX_NAMES = os.getenv("LEVELS_MCX", "CRUDEOIL,NATURALGAS,GOLD,SILVER,COPPER,ZINC,ALUMINIUM").split(",")
+NSE_NAMES = os.getenv("LEVELS_NSE", "NIFTY,BANKNIFTY,FINNIFTY").split(",")
 
 
 # ───────────────────────── data ─────────────────────────
@@ -233,20 +233,19 @@ def events(L):
     """scheduled events for the session the card is for (recurring US data + expiry + Fed days)."""
     d = L["for"]; sym = L["sym"]; ev = []
     if sym in ("CRUDEOIL",) and d.weekday() == 2:
-        ev.append(f"US crude inventory (EIA) at {_ist(d, 10, 30)[1]} IST – sharp spike either way")
+        ev.append(f"US crude stock data {_ist(d, 10, 30)[1]} IST – sharp spike likely")
     if sym == "NATURALGAS" and d.weekday() == 3:
-        ev.append(f"US gas storage report at {_ist(d, 10, 30)[1]} IST – sharp spike either way")
+        ev.append(f"US gas storage data {_ist(d, 10, 30)[1]} IST – sharp spike likely")
     if d.weekday() == 4 and d.day <= 7 and sym not in IDX_SYMS:
         ev.append(f"US jobs data (NFP) at {_ist(d, 8, 30)[1]} IST – big move likely")
     if str(d) in FOMC:
         t, s = _ist(d, 14, 0)
-        when = f"{s} IST tonight" if t.date() == d else f"{s} IST (after today's close – reaction next session)"
-        ev.append(f"US Fed decision at {when}" + ("; markets cautious into it" if sym in IDX_SYMS else ""))
+        ev.append(f"US Fed decision {s} IST tonight – " + ("cautious trade, reaction tomorrow" if sym in IDX_SYMS or t.date() != d else "big move likely"))
     prev = d - dt.timedelta(days=1)
     if str(prev) in FOMC or str(d - dt.timedelta(days=2)) in FOMC and d.weekday() == 0:
-        ev.append("Reaction to last night's US Fed decision at the open")
+        ev.append("Reacting to last night's US Fed decision – volatile open")
     if L["expiry"].date() == d:
-        ev.append("Expiry day of this contract – volatile, roll to next month")
+        ev.append("Contract expiry today – volatile")
     return ev
 
 
@@ -303,27 +302,57 @@ def outlook(L):
     return out
 
 
+def day_levels(L, k=2):
+    """only the levels that matter today: zones inside ~1.3x a normal day's move; per side the nearest + the strongest."""
+    P = profile(L["sym"]) or {}; a = L.get("atr") or L["close"] * 0.01; r = L["close"]
+    reach_up = 1.3 * (P.get("up_q") or [0.6])[0] * a + 0.15 * a; reach_dn = 1.3 * (P.get("dn_q") or [0.6])[0] * a + 0.15 * a
+    Z = zones(L); res = []
+    for side, reach in ((1, reach_up), (-1, reach_dn)):
+        c = sorted([z for z in Z if (z["top"] - r) * side > 0.15 * a], key=lambda z: abs(z["top"] - r))   # skip levels at the close
+        inr = [z for z in c if abs(z["top"] - r) <= reach] or c[:1]
+        if len(inr) < k:
+            inr += [z for z in c if reach < abs(z["top"] - r) <= 2 * reach][:k - len(inr)]
+        pick_ = inr[:1]
+        for z in sorted(inr[1:], key=lambda z: -z["score"]):
+            if len(pick_) < k and all(abs(z["top"] - y["top"]) >= 0.25 * a for y in pick_):
+                pick_.append(z)
+        res.append(sorted(pick_, key=lambda z: abs(z["top"] - r)))
+    return res
+
+
+def _name(z):
+    t = next((t for t in TAGS if t in z["labels"]), None)
+    if t:
+        return t
+    for lab, txt in (("Last Month High", "Month high"), ("Last Month Low", "Month low"), ("Last Week High", "Week high"),
+                     ("Last Week Low", "Week low"), ("Prev Day High", "Yday high"), ("Prev Day Low", "Yday low")):
+        if lab in z["labels"]:
+            return txt
+    return "Strong" if z["score"] >= 5 else ""
+
+
 def card(L):
     r = L["close"]; f = lambda x: fmt(x, r)  # noqa: E731
-    up, dn = pick(L)
-
-    def row(tag, i, z):
-        v = f(z["top"])                                             # the most-watched level in the zone, one clear number
-        t = next((t for t in TAGS if t in z["labels"]), "")
-        return f"{tag}{i}  {v}" + ("  ⭐" if z["score"] >= 5 else "") + (f"  {t}" if t else "")
-    out = [f"{ICON.get(L['sym'], '📈')} {L['sym']} · {L['for']:%a %d-%b}",
-           f"FUTURES levels ({L['expiry']:%b} contract, not spot) · close {f(r)}", ""]
-    out += [f"🔴 {row('R', i + 1, z)}" for i, z in reversed(list(enumerate(up)))] or ["🔴 R  –"]
-    out += [f"━━━━  {f(r)}  ━━━━"]
-    out += [f"🟢 {row('S', i + 1, z)}" for i, z in enumerate(dn)] or ["🟢 S  –"]
-    out.append("")
-    if "wk_so_far" in L:
-        out.append(f"📆 This week  {f(L['wk_so_far'][1])} – {f(L['wk_so_far'][0])}")
-    elif "week" in L:
-        out.append(f"📆 Last week  {f(L['week']['L'])} – {f(L['week']['H'])}")
-    if "month" in L:
-        out.append(f"🗓 Last month {f(L['month']['L'])} – {f(L['month']['H'])}")
-    out += outlook(L)
+    up, dn = day_levels(L); D = L["day"]
+    out = [f"{ICON.get(L['sym'], '📈')} {L['sym']} Fut ({L['expiry']:%b}) · {L['for']:%a %d-%b}",
+           f"Close {f(r)} · futures levels, not spot", ""]
+    out += [f"🔴 {f(z['top'])}  {_name(z)}".rstrip() for z in up[::-1]] or ["🔴 –"]
+    out += [f"━━ {f(r)} ━━"]
+    out += [f"🟢 {f(z['top'])}  {_name(z)}".rstrip() for z in dn] or ["🟢 –"]
+    out += [""]
+    k = L.get("bias_key"); B = (profile("_bias") or {}).get("NSE" if L["sym"] in IDX_SYMS else "MCX", {})
+    hi, lo = (B.get(k) or [0, 0.5, 0.5, 0.5])[2:4] if k else (0.5, 0.5)
+    u0, d0 = (up[0]["top"] if up else None), (dn[0]["top"] if dn else None)
+    first = "first hour" if L["sym"] in IDX_SYMS else "evening (after 17:00)"
+    if hi - lo >= 0.3:
+        out.append(f"📍 Upside bias: likely to cross {f(D['H'])} (yesterday high); dips to {f(d0)} likely bought" if d0 else f"📍 Upside bias")
+    elif lo - hi >= 0.3:
+        out.append(f"📍 Downside bias: likely to break {f(D['L'])} (yesterday low); rises to {f(u0)} likely sold" if u0 else f"📍 Downside bias")
+    elif u0 and d0:
+        out.append(f"📍 Range day likely {f(d0)} – {f(u0)}; break of the {first} decides")
+    out.append(f"🎯 Above {f(D['P'])} bullish · below bearish")
+    ev = events(L)
+    out += [f"📰 {e}" for e in ev]
     return "\n".join(out)
 
 
