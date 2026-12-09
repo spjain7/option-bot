@@ -95,6 +95,9 @@ def levels(df, sym):
         out["month"] = piv(lm.high.max(), lm.low.min(), lm.close.iloc[-1]); out["month"]["n"] = len(lm)
         out["month"]["full"] = lm.index[0].day <= 7                         # contract traded from the start of that month
     out.update(structure(c))
+    pc = c.close.shift()
+    tr = pd.concat([c.high - c.low, (c.high - pc).abs(), (c.low - pc).abs()], axis=1).max(axis=1)
+    out["atr"] = float(tr.tail(14).mean())
     return out
 
 
@@ -124,85 +127,81 @@ def structure(c, swing_k=2, look=60, rng=20, trap_look=20):
     return out
 
 
-def nearest(L, k=2):
-    px = L["close"]; cand = []
-    for blk, names in (("day", ("P", "R1", "R2", "S1", "S2", "H", "L")), ("week", ("P", "R1", "S1", "H", "L")), ("month", ("P", "H", "L"))):
-        if blk in L:
-            tag = {"day": "", "week": "W", "month": "M"}[blk]
-            for n in names:
-                lab = {"H": "PDH", "L": "PDL"}.get(n, n) if blk == "day" else f"{tag}{n}" if n not in "HL" else f"P{tag}{n}"
-                cand.append((float(L[blk][n]), lab))
-    up = sorted({v: n for v, n in cand if v > px}.items())[:k]
-    dn = sorted({v: n for v, n in cand if v < px}.items(), reverse=True)[:k]
-    return up, dn
-
-
 def fmt(x, ref):
     return f"{x:,.0f}" if ref >= 1000 else f"{x:,.1f}" if ref >= 100 else f"{x:,.2f}"
 
 
 ICON = {"CRUDEOIL": "🛢", "NATURALGAS": "🔥", "GOLD": "🥇", "SILVER": "🥈", "COPPER": "🟤", "ZINC": "⚙️", "ALUMINIUM": "⚙️",
         "LEAD": "⚙️", "NICKEL": "⚙️"}
-NAMES = {"day": {"P": "Day Mid", "R1": "Day R1", "R2": "Day R2", "S1": "Day S1", "S2": "Day S2", "H": "Prev Day High", "L": "Prev Day Low"},
-         "week": {"P": "Week Mid", "R1": "Week R1", "S1": "Week S1", "H": "Last Week High", "L": "Last Week Low"},
-         "month": {"P": "Month Mid", "H": "Last Month High", "L": "Last Month Low"}}
+# (label, weight): heavier = more widely watched level
+NAMES = {"day": {"P": ("Day Mid", 1), "R1": ("Day R1", 1), "R2": ("Day R2", 1), "S1": ("Day S1", 1), "S2": ("Day S2", 1),
+                 "H": ("Prev Day High", 2), "L": ("Prev Day Low", 2)},
+         "week": {"P": ("Week Mid", 2), "R1": ("Week R1", 2), "S1": ("Week S1", 2), "H": ("Last Week High", 3), "L": ("Last Week Low", 3)},
+         "month": {"P": ("Month Mid", 2), "H": ("Last Month High", 3), "L": ("Last Month Low", 3)}}
+TAGS = ("Trap", "Liquidity", "Golden")                                  # tag shown on a level, in this priority
 
 
 def points(L):
-    lv = [(float(L[b][n]), lab) for b, m in NAMES.items() if b in L for n, lab in m.items()]
-    for k, lab in (("golden_up", "Golden Reversal"), ("golden_dn", "Golden Reversal")):
-        if k in L:
-            lv.append((sum(L[k]) / 2, lab))
-    lv += [(v, "Liquidity Sweep") for v in L.get("liq_up", []) + L.get("liq_dn", [])]
-    lv += [(L[k], lab) for k, lab in (("trap_up", "Bull Trap High"), ("trap_dn", "Bear Trap Low")) if k in L]
+    lv = [(float(L[b][n]), lab, w) for b, m in NAMES.items() if b in L for n, (lab, w) in m.items()]
+    lv += [(sum(L[k]) / 2, "Golden", 2) for k in ("golden_up", "golden_dn") if k in L]
+    lv += [(v, "Liquidity", 3) for v in L.get("liq_up", []) + L.get("liq_dn", [])]
+    lv += [(L[k], "Trap", 3) for k in ("trap_up", "trap_dn") if k in L]
     return sorted(lv)
-MERGE = 0.0006                                                         # levels within 0.06 % are one zone (shown with ⭐)
 
 
-def ladder(L, k=6):
-    """all levels sorted; near-equal ones merged into one zone. Returns (above, below), nearest first, k each."""
-    px = L["close"]; lv = points(L)
-    zones = []
-    for v, lab in lv:
-        if zones and abs(v / zones[-1][0] - 1) < MERGE:
-            zones[-1][1].append(lab)
+def zones(L):
+    """levels clustered into zones (gap < 0.15 ATR, width <= 0.3 ATR): dict(lo, hi, mid, score, labels, top)."""
+    a = L.get("atr") or L["close"] * 0.01
+    Z = []
+    for v, lab, w in points(L):
+        z = Z[-1] if Z else None
+        if z and v - z["hi"] < 0.15 * a and v - z["lo"] <= 0.3 * a:
+            z["hi"] = v; z["score"] += w; z["labels"].append(lab); z["sw"] += v * w; z["w"] += w
+            if w > z["topw"]:
+                z["top"], z["topw"] = v, w
         else:
-            zones.append([v, [lab]])
-    up = [z for z in zones if z[0] > px][:k]
-    dn = [z for z in zones if z[0] < px][::-1][:k]
-    return up, dn
+            Z.append({"lo": v, "hi": v, "score": w, "labels": [lab], "sw": v * w, "w": w, "top": v, "topw": w})
+    for z in Z:
+        z["mid"] = z["sw"] / z["w"]
+    return Z
+
+
+def pick(L, k=3):
+    """k resistances / k supports: the nearest zone + the strongest within 3 ATR, ordered outwards from the close."""
+    px = L["close"]; a = L.get("atr") or px * 0.01; Z = zones(L); res = []
+    for c in ([z for z in Z if z["lo"] > px], [z for z in Z if z["hi"] < px]):
+        c = sorted(c, key=lambda z: abs(z["mid"] - px))
+        if not c:
+            res.append([]); continue
+        rest = [z for z in c[1:] if abs(z["mid"] - px) <= 3 * a] or c[1:]
+        res.append(sorted([c[0]] + sorted(rest, key=lambda z: -z["score"])[:k - 1], key=lambda z: abs(z["mid"] - px)))
+    return res[0], res[1]
 
 
 def nearest(L, k=2):
-    up, dn = ladder(L, k)
-    return [(v, " + ".join(n)) for v, n in up], [(v, " + ".join(n)) for v, n in dn]
+    up, dn = pick(L, k)
+    return [(z["mid"], "+".join(z["labels"])) for z in up], [(z["mid"], "+".join(z["labels"])) for z in dn]
 
 
 def card(L):
     r = L["close"]; f = lambda x: fmt(x, r)  # noqa: E731
-    D = L["day"]
-    up, dn = ladder(L)
-    row = lambda z: f"{'⭐ ' if len(z[1]) > 1 else '• '}{f(z[0])}  {' + '.join(dict.fromkeys(z[1]))}"  # noqa: E731
-    out = [f"{ICON.get(L['sym'], '📈')} {L['sym']} · {L['expiry']:%b} Fut",
-           f"Levels for {L['for']:%a %d-%b} · last close {f(r)}",
-           "",
-           "🔴 RESISTANCE"] + ([row(z) for z in up[::-1]] or ["• –"]) + [
-           f"━━━━  {f(r)}  ━━━━", "🟢 SUPPORT"] + ([row(z) for z in dn] or ["• –"]) + [""]
-    g = [f"{f(a)}–{f(b)}" for a, b in sorted(x for x in (L.get("golden_up"), L.get("golden_dn")) if x)]
-    if g:
-        out.append("🟡 Golden Reversal  " + " · ".join(g))
-    if L.get("liq_up") or L.get("liq_dn"):
-        out.append("💧 Liquidity Sweep  ▲ " + (" · ".join(f(v) for v in L.get("liq_up", [])) or "–") + ("  (equal highs)" if L.get("eq_up") else "")
-                   + "  ▼ " + (" · ".join(f(v) for v in L.get("liq_dn", [])) or "–") + ("  (equal lows)" if L.get("eq_dn") else ""))
-    if "trap_up" in L or "trap_dn" in L:
-        out.append("🪤 Trap  ▲ " + (f(L["trap_up"]) if "trap_up" in L else "–") + "  ▼ " + (f(L["trap_dn"]) if "trap_dn" in L else "–"))
-    out.append(f"📊 Day Mid Zone {f(D['BC'])} – {f(D['TC'])}")
-    if "week" in L:
-        out.append(f"📆 Last week  H {f(L['week']['H'])} · L {f(L['week']['L'])}")
+    up, dn = pick(L)
+
+    def row(tag, i, z):
+        v = f(z["top"])                                             # the most-watched level in the zone, one clear number
+        t = next((t for t in TAGS if t in z["labels"]), "")
+        return f"{tag}{i}  {v}" + ("  ⭐" if z["score"] >= 5 else "") + (f"  {t}" if t else "")
+    out = [f"{ICON.get(L['sym'], '📈')} {L['sym']} {L['expiry']:%b} Fut · {L['for']:%a %d-%b}", f"Close {f(r)}", ""]
+    out += [f"🔴 {row('R', i + 1, z)}" for i, z in reversed(list(enumerate(up)))] or ["🔴 R  –"]
+    out += [f"━━━━  {f(r)}  ━━━━"]
+    out += [f"🟢 {row('S', i + 1, z)}" for i, z in enumerate(dn)] or ["🟢 S  –"]
+    out.append("")
     if "wk_so_far" in L:
-        out.append(f"📆 This week  H {f(L['wk_so_far'][0])} · L {f(L['wk_so_far'][1])}")
+        out.append(f"📆 This week  {f(L['wk_so_far'][1])} – {f(L['wk_so_far'][0])}")
+    elif "week" in L:
+        out.append(f"📆 Last week  {f(L['week']['L'])} – {f(L['week']['H'])}")
     if "month" in L:
-        out.append(f"🗓 Last month H {f(L['month']['H'])} · L {f(L['month']['L'])}")
+        out.append(f"🗓 Last month {f(L['month']['L'])} – {f(L['month']['H'])}")
     return "\n".join(out)
 
 
