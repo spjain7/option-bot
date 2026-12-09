@@ -66,6 +66,9 @@ check(LV.touch(P, Lt, 105) == 50 and LV.touch(P, Lt, 95) == 60 and LV.touch(P, L
 LV._PROF = {"X": {"touch_up": [1.0] + [0.5] * 40, "touch_dn": [1.0] + [0.4] * 40, "grid_step": 0.05, "up_q": [0.4, 0.8], "dn_q": [0.4, 0.8],
                   "zones": ["09:15–10:15", "10:15–12:00"], "hi_zone": [0.6, 0.4], "lo_zone": [0.3, 0.7]}}
 oc = LV.card(L)
-check("Usual range" in oc and "Day high usually  09:15–10:15 (60%)" in oc and "Day low usually  10:15–12:00 (70%)" in oc, "today outlook: range, chances, time windows")
+check("Usual range" in oc and "Day high most often 09:15–10:15 · low 10:15–12:00" in oc, "today: usual range, time windows")
+LV._PROF["_bias"] = {"MCX": {L["bias_key"]: [500, 0.55, 0.8, 0.2]}, "NSE": {L["bias_key"]: [500, 0.55, 0.8, 0.2]}}
+ob = LV.card(L)
+check("🟢 Upside bias" in ob and "(yesterday high): 80%" in ob and "Closes higher than" in ob, "today's expectation from similar past days")
 check("place_order" not in src and "import angel" not in src, "info only – no broker / order code")
 print(f"{ok} levels checks passed")
