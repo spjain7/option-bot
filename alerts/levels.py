@@ -398,9 +398,12 @@ def main(seg, dry=False):
     d = os.getenv("LEVELS_DIR")
     df = (load_mcx(d) if d else load_mcx()) if seg == "mcx" else (load_nse(d) if d else load_nse())
     today = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=5, minutes=30)).date()
-    nxt = next_session(df.date.max().date())
-    if nxt < today:                                                    # the new day's file did not arrive: never post stale levels
-        print(f"::warning::levels skipped: last data {df.date.max().date()} is stale"); return []
+    last = df.date.max().date(); nxt = next_session(last)
+    # never post stale levels: evening NSE card needs today's file (none on a holiday); morning MCX card needs the last session
+    # to be the one right before today. Late manual runs (after midnight) use the next-session rule.
+    ok = (last == today) if (seg == "nse" and os.getenv("LEVELS_STRICT", "1") == "1") else (nxt >= today)
+    if not ok:
+        print(f"::warning::levels skipped: last data {last} is not current for {today}"); return []
     msgs = messages(df, MCX_NAMES if seg == "mcx" else NSE_NAMES)
     for m in msgs:
         print(m, "\n")
