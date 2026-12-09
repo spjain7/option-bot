@@ -165,9 +165,9 @@ def zones(L):
         if z and v - z["hi"] < 0.15 * a and v - z["lo"] <= 0.3 * a:
             z["hi"] = v; z["score"] += w; z["labels"].append(lab); z["sw"] += v * w; z["w"] += w
             if w > z["topw"]:
-                z["top"], z["topw"] = v, w
+                z["top"], z["topw"], z["toplab"] = v, w, lab
         else:
-            Z.append({"lo": v, "hi": v, "score": w, "labels": [lab], "sw": v * w, "w": w, "top": v, "topw": w})
+            Z.append({"lo": v, "hi": v, "score": w, "labels": [lab], "sw": v * w, "w": w, "top": v, "topw": w, "toplab": lab})
     for z in Z:
         z["mid"] = z["sw"] / z["w"]
     return Z
@@ -320,40 +320,68 @@ def day_levels(L, k=2):
     return res
 
 
-def _name(z):
-    t = next((t for t in TAGS if t in z["labels"]), None)
-    if t:
-        return t
-    for lab, txt in (("Last Month High", "Month high"), ("Last Month Low", "Month low"), ("Last Week High", "Week high"),
-                     ("Last Week Low", "Week low"), ("Prev Day High", "Yday high"), ("Prev Day Low", "Yday low")):
-        if lab in z["labels"]:
-            return txt
+def _name(z, L):
+    lb = z["labels"]; top = z.get("toplab"); mon = (L["for"].replace(day=1) - dt.timedelta(days=1)).strftime("%B")
+    above = z["top"] > L["close"]
+    if "Trap" in lb:
+        yd = "Prev Day High" in lb if above else "Prev Day Low" in lb
+        what = "failed breakout" if above else "failed breakdown"
+        return f"Trap (yesterday's {'high' if above else 'low'}, {what})" if yd else f"Trap ({what})"
+    if "Liquidity" in lb:
+        return "Liquidity (old swing level)"
+    if "Golden" in lb:
+        return "Golden"
+    txt = {"Prev Day High": "Yesterday's high", "Prev Day Low": "Yesterday's low", "Last Week High": "Last week high",
+           "Last Week Low": "Last week low", "Last Month High": f"{mon} high", "Last Month Low": f"{mon} low"}
+    if top in txt:
+        return txt[top]
+    for lab in txt:
+        if lab in lb:
+            return txt[lab]
     return "Strong" if z["score"] >= 5 else ""
 
 
 def card(L):
     r = L["close"]; f = lambda x: fmt(x, r)  # noqa: E731
-    up, dn = day_levels(L); D = L["day"]
+    up, dn = day_levels(L); D = L["day"]; P = profile(L["sym"]) or {}; a = L.get("atr")
+    lo_, hi_ = (r - P["dn_q"][0] * a, r + P["up_q"][0] * a) if P and a else (None, None)
     out = [f"{ICON.get(L['sym'], '📈')} {L['sym']} Fut ({L['expiry']:%b}) · {L['for']:%a %d-%b}",
            f"Close {f(r)} · futures levels, not spot", ""]
-    out += [f"🔴 {f(z['top'])}  {_name(z)}".rstrip() for z in up[::-1]] or ["🔴 –"]
+    out += [f"🔴 {f(z['top'])}  {_name(z, L)}".rstrip() for z in up[::-1]] or ["🔴 –"]
     out += [f"━━ {f(r)} ━━"]
-    out += [f"🟢 {f(z['top'])}  {_name(z)}".rstrip() for z in dn] or ["🟢 –"]
-    out += [""]
+    out += [f"🟢 {f(z['top'])}  {_name(z, L)}".rstrip() for z in dn] or ["🟢 –"]
     k = L.get("bias_key"); B = (profile("_bias") or {}).get("NSE" if L["sym"] in IDX_SYMS else "MCX", {})
     hi, lo = (B.get(k) or [0, 0.5, 0.5, 0.5])[2:4] if k else (0.5, 0.5)
     u0, d0 = (up[0]["top"] if up else None), (dn[0]["top"] if dn else None)
-    first = "first hour" if L["sym"] in IDX_SYMS else "evening (after 17:00)"
+    first = "first hour" if L["sym"] in IDX_SYMS else "evening move (after 17:00)"
+    out.append("")
     if hi - lo >= 0.3:
-        out.append(f"📍 Upside bias: likely to cross {f(D['H'])} (yesterday high); dips to {f(d0)} likely bought" if d0 else f"📍 Upside bias")
+        out.append(f"📍 Upside bias: likely to cross {f(D['H'])} (yesterday's high)" + (f"; dips to {f(d0)} likely bought" if d0 else ""))
     elif lo - hi >= 0.3:
-        out.append(f"📍 Downside bias: likely to break {f(D['L'])} (yesterday low); rises to {f(u0)} likely sold" if u0 else f"📍 Downside bias")
+        out.append(f"📍 Downside bias: likely to break {f(D['L'])} (yesterday's low)" + (f"; rises to {f(u0)} likely sold" if u0 else ""))
     elif u0 and d0:
         out.append(f"📍 Range day likely {f(d0)} – {f(u0)}; break of the {first} decides")
-    out.append(f"🎯 Above {f(D['P'])} bullish · below bearish")
+    out += ["", f"🎯 Deciding level {f(D['P'])}", "Above → buyers in charge · Below → sellers in charge"]
+
+    def nxt(zs, edge, word, side):
+        v = zs[1]["top"] if len(zs) > 1 else None
+        if edge is not None and (v is None or (v - edge) * side > 0):
+            return f", next {f(edge)} (normal day {word})" + (f", then {f(v)}{_short(zs[1])}" if v else "")
+        return f", next {f(v)}{_short(zs[1])}" if v else ""
+    if up and dn:
+        out += ["", "📍 Open",
+                f"Above {f(u0)} → strength" + nxt(up, hi_, "high", 1),
+                f"Below {f(d0)} → weakness" + nxt(dn, lo_, "low", -1),
+                f"In between → range {f(d0)} – {f(u0)}"]
     ev = events(L)
-    out += [f"📰 {e}" for e in ev]
+    if ev:
+        out += [""] + [f"📰 {e}" for e in ev]
     return "\n".join(out)
+
+
+def _short(z):
+    t = next((t for t in TAGS if t in z["labels"]), None)
+    return f" ({t})" if t else ""
 
 
 def messages(df, names, seg=None):
