@@ -240,7 +240,7 @@ def events(L):
         ev.append(f"US jobs data (NFP) at {_ist(d, 8, 30)[1]} IST – big move likely")
     if str(d) in FOMC:
         t, s = _ist(d, 14, 0)
-        ev.append(f"US Fed decision {s} IST tonight – " + ("cautious trade, reaction tomorrow" if sym in IDX_SYMS or t.date() != d else "big move likely"))
+        ev.append(f"Fed decision tonight {s} IST" + (" – cautious trade" if sym in IDX_SYMS else ""))
     prev = d - dt.timedelta(days=1)
     if str(prev) in FOMC or str(d - dt.timedelta(days=2)) in FOMC and d.weekday() == 0:
         ev.append("Reacting to last night's US Fed decision – volatile open")
@@ -341,41 +341,46 @@ def _name(z, L):
     return "Strong" if z["score"] >= 5 else ""
 
 
+def _role(z, L):
+    major = any(t in z["labels"] for t in TAGS) or z["score"] >= 5
+    return ("Major " if major else "") + ("resistance" if z["top"] > L["close"] else "support")
+
+
 def card(L):
     r = L["close"]; f = lambda x: fmt(x, r)  # noqa: E731
-    up, dn = day_levels(L); D = L["day"]; P = profile(L["sym"]) or {}; a = L.get("atr")
-    lo_, hi_ = (r - P["dn_q"][0] * a, r + P["up_q"][0] * a) if P and a else (None, None)
-    out = [f"{ICON.get(L['sym'], '📈')} {L['sym']} Fut ({L['expiry']:%b}) · {L['for']:%a %d-%b}",
-           f"Close {f(r)} · futures levels, not spot", ""]
-    out += [f"🔴 {f(z['top'])}  {_name(z, L)}".rstrip() for z in up[::-1]] or ["🔴 –"]
+    up, dn = day_levels(L); D = L["day"]; P = profile(L["sym"]) or {}; a = L.get("atr") or r * 0.01
+    lo_, hi_ = (r - P["dn_q"][0] * a, r + P["up_q"][0] * a) if P else (None, None)
+    cap = lambda s_: s_[0].upper() + s_[1:]  # noqa: E731
+    out = [f"{ICON.get(L['sym'], '📈')} {L['sym']} Fut · {L['for']:%a %d-%b}", f"Fut close {f(r)} (not spot)", ""]
+    out += [f"🔴 {f(z['top'])}  {cap(_role(z, L))}" for z in up[::-1]] or ["🔴 –"]
     out += [f"━━ {f(r)} ━━"]
-    out += [f"🟢 {f(z['top'])}  {_name(z, L)}".rstrip() for z in dn] or ["🟢 –"]
+    out += [f"🟢 {f(z['top'])}  {cap(_role(z, L))}" for z in dn] or ["🟢 –"]
     k = L.get("bias_key"); B = (profile("_bias") or {}).get("NSE" if L["sym"] in IDX_SYMS else "MCX", {})
     hi, lo = (B.get(k) or [0, 0.5, 0.5, 0.5])[2:4] if k else (0.5, 0.5)
     u0, d0 = (up[0]["top"] if up else None), (dn[0]["top"] if dn else None)
-    first = "first hour" if L["sym"] in IDX_SYMS else "evening move (after 17:00)"
+    late = "" if L["sym"] in IDX_SYMS else ", big move after 17:00"
     out.append("")
     if hi - lo >= 0.3:
-        out.append(f"📍 Upside bias: likely to cross {f(D['H'])} (yesterday's high)" + (f"; dips to {f(d0)} likely bought" if d0 else ""))
+        out.append(f"📍 Upside day likely" + (f" – dips to {f(d0)} can be bought" if d0 else "") + late)
     elif lo - hi >= 0.3:
-        out.append(f"📍 Downside bias: likely to break {f(D['L'])} (yesterday's low)" + (f"; rises to {f(u0)} likely sold" if u0 else ""))
+        out.append(f"📍 Downside day likely" + (f" – rises to {f(u0)} can be sold" if u0 else "") + late)
     elif u0 and d0:
-        out.append(f"📍 Range day likely {f(d0)} – {f(u0)}; break of the {first} decides")
-    out += ["", f"🎯 Deciding level {f(D['P'])}", "Above → buyers in charge · Below → sellers in charge"]
+        out.append(f"📍 Sideways day likely: {f(d0)} – {f(u0)}{late}")
+    out.append(f"🎯 Trend changer {f(D['P'])} – above bullish, below bearish")
 
-    def nxt(zs, edge, word, side):
-        v = zs[1]["top"] if len(zs) > 1 else None
-        if edge is not None and (v is None or (v - edge) * side > 0):
-            return f", next {f(edge)} (normal day {word})" + (f", then {f(v)}{_short(zs[1])}" if v else "")
-        return f", next {f(v)}{_short(zs[1])}" if v else ""
-    if up and dn:
-        out += ["", "📍 Open",
-                f"Above {f(u0)} → strength" + nxt(up, hi_, "high", 1),
-                f"Below {f(d0)} → weakness" + nxt(dn, lo_, "low", -1),
-                f"In between → range {f(d0)} – {f(u0)}"]
-    ev = events(L)
-    if ev:
-        out += [""] + [f"📰 {e}" for e in ev]
+    def path(z0, zs, edge, side):
+        steps = []
+        if edge is not None and (edge - z0) * side > 0.1 * a:
+            steps.append(edge)
+        if len(zs) > 1 and (not steps or (zs[1]["top"] - steps[-1]) * side > 0.1 * a):
+            steps.append(zs[1]["top"])
+        steps = sorted(steps, key=lambda v: v * side)[:2]
+        return " → " + ", then ".join(f(v) for v in steps) if steps else ""
+    if u0:
+        out.append(f"⬆️ Breaks {f(u0)}" + path(u0, up, hi_, 1))
+    if d0:
+        out.append(f"⬇️ Breaks {f(d0)}" + path(d0, dn, lo_, -1))
+    out += [f"📰 {e}" for e in events(L)]
     return "\n".join(out)
 
 
