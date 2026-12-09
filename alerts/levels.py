@@ -183,6 +183,51 @@ def nearest(L, k=2):
     return [(z["mid"], "+".join(z["labels"])) for z in up], [(z["mid"], "+".join(z["labels"])) for z in dn]
 
 
+_PROF = None
+
+
+def profile(sym):
+    """day-behaviour statistics per instrument (alerts/levels_profile.json, built from 2023-26 5m / daily history):
+    chance that the day's high / low reaches k x ATR from the previous close, usual move, and the time window in which the
+    day's high / low formed."""
+    global _PROF
+    if _PROF is None:
+        import json
+        try:
+            _PROF = json.loads((Path(__file__).with_name("levels_profile.json")).read_text())
+        except Exception:
+            _PROF = {}
+    return _PROF.get(sym)
+
+
+def touch(P, L, v):
+    """historical chance (%) that the day reaches level v (measured from the last close in ATR units)."""
+    a = L.get("atr")
+    if not a:
+        return None
+    d = (v - L["close"]) / a; curve = P["touch_up"] if d > 0 else P["touch_dn"]
+    i = min(int(round(abs(d) / P["grid_step"])), len(curve) - 1)
+    return round(100 * curve[i])
+
+
+def outlook(L):
+    P = profile(L["sym"]); a = L.get("atr")
+    if not P or not a:
+        return []
+    r = L["close"]; f = lambda x: fmt(x, r)  # noqa: E731
+    up, dn = pick(L)
+    out = ["", "🔮 Today (from past days)",
+           f"Usual range  {f(r - P['dn_q'][0] * a)} – {f(r + P['up_q'][0] * a)}"]
+    ch = [f"R{i + 1} {touch(P, L, z['top'])}%" for i, z in enumerate(up)] + [f"S{i + 1} {touch(P, L, z['top'])}%" for i, z in enumerate(dn)]
+    if ch:
+        out.append("Chance to reach  " + " · ".join(ch))
+    if P.get("zones"):
+        for lab, k in (("High", "hi_zone"), ("Low", "lo_zone")):
+            top = sorted(zip(P[k], P["zones"]), reverse=True)[:2]
+            out.append(f"⏰ Day {lab.lower()} usually  " + " · ".join(f"{z} ({round(100 * w)}%)" for w, z in top))
+    return out
+
+
 def card(L):
     r = L["close"]; f = lambda x: fmt(x, r)  # noqa: E731
     up, dn = pick(L)
@@ -202,6 +247,7 @@ def card(L):
         out.append(f"📆 Last week  {f(L['week']['L'])} – {f(L['week']['H'])}")
     if "month" in L:
         out.append(f"🗓 Last month {f(L['month']['L'])} – {f(L['month']['H'])}")
+    out += outlook(L)
     return "\n".join(out)
 
 

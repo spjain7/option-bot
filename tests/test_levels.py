@@ -60,5 +60,12 @@ check(S.get("trap_up") == 14.5, "bull trap = failed break of the prior 20-sessio
 R = c.high[-20:].max() - c.low[-20:].min()
 check(np.isclose(S["golden_dn"][1], c.high[-20:].max() - 0.618 * R) and np.isclose(S["golden_up"][0], c.low[-20:].min() + 0.618 * R), "golden 61.8 % both ways")
 check(all(v < c.close.iloc[-1] for v in S["liq_dn"]) and all(v > c.close.iloc[-1] for v in S["liq_up"]), "liquidity: untaken swings on the right side")
+P = {"touch_up": [1.0, 0.5, 0.1], "touch_dn": [1.0, 0.6, 0.2], "grid_step": 0.5}
+Lt = {"close": 100.0, "atr": 10.0}
+check(LV.touch(P, Lt, 105) == 50 and LV.touch(P, Lt, 95) == 60 and LV.touch(P, Lt, 130) == 10, "chance to reach a level from the history curve")
+LV._PROF = {"X": {"touch_up": [1.0] + [0.5] * 40, "touch_dn": [1.0] + [0.4] * 40, "grid_step": 0.05, "up_q": [0.4, 0.8], "dn_q": [0.4, 0.8],
+                  "zones": ["09:15–10:15", "10:15–12:00"], "hi_zone": [0.6, 0.4], "lo_zone": [0.3, 0.7]}}
+oc = LV.card(L)
+check("Usual range" in oc and "Day high usually  09:15–10:15 (60%)" in oc and "Day low usually  10:15–12:00 (70%)" in oc, "today outlook: range, chances, time windows")
 check("place_order" not in src and "import angel" not in src, "info only – no broker / order code")
 print(f"{ok} levels checks passed")
