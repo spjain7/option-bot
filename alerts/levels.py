@@ -98,6 +98,13 @@ def levels(df, sym):
     pc = c.close.shift()
     tr = pd.concat([c.high - c.low, (c.high - pc).abs(), (c.low - pc).abs()], axis=1).max(axis=1)
     out["atr"] = float(tr.tail(14).mean())
+    rng = d.high - d.low                                               # day-bias key: trend | yesterday's close location | week colour
+    clv = (d.close - d.low) / rng if rng > 0 else 0.5
+    wk_open = c[c.index.to_period("W-SUN") == c.index[-1].to_period("W-SUN")].open.iloc[0]
+    if len(c) >= 10:
+        out["bias_key"] = "|".join(["up" if d.close > c.close.tail(20).mean() else "down",
+                                    "strong" if clv >= 0.7 else "weak" if clv <= 0.3 else "mid",
+                                    "green" if d.close >= wk_open else "red"])
     return out
 
 
@@ -210,21 +217,34 @@ def touch(P, L, v):
     return round(100 * curve[i])
 
 
+KEYTXT = {"strong": "closed near its high", "weak": "closed near its low", "mid": "closed mid-range",
+          "up": "trend up", "down": "trend down", "green": "week green so far", "red": "week red so far"}
+
+
 def outlook(L):
-    P = profile(L["sym"]); a = L.get("atr")
-    if not P or not a:
-        return []
+    """today's expectation from similar past days (same trend, yesterday's close location, week colour; 2012-26 daily,
+    pooled per segment): chance to trade above yesterday's high / below yesterday's low, chance of a higher close."""
+    P = profile(L["sym"]); B = (profile("_bias") or {}).get((P or {}).get("seg") or ("NSE" if "NIFTY" in L["sym"] else "MCX"), {})
     r = L["close"]; f = lambda x: fmt(x, r)  # noqa: E731
-    up, dn = pick(L)
-    out = ["", "🔮 Today (from past days)",
-           f"Usual range  {f(r - P['dn_q'][0] * a)} – {f(r + P['up_q'][0] * a)}"]
-    ch = [f"R{i + 1} {touch(P, L, z['top'])}%" for i, z in enumerate(up)] + [f"S{i + 1} {touch(P, L, z['top'])}%" for i, z in enumerate(dn)]
-    if ch:
-        out.append("Chance to reach  " + " · ".join(ch))
-    if P.get("zones"):
-        for lab, k in (("High", "hi_zone"), ("Low", "lo_zone")):
-            top = sorted(zip(P[k], P["zones"]), reverse=True)[:2]
-            out.append(f"⏰ Day {lab.lower()} usually  " + " · ".join(f"{z} ({round(100 * w)}%)" for w, z in top))
+    out = []
+    k = L.get("bias_key")
+    if k and k in B:
+        n, up, hi, lo = B[k]; D = L["day"]
+        side = "🟢 Upside bias" if hi - lo >= 0.3 else "🔴 Downside bias" if lo - hi >= 0.3 else "⚪ No clear side – range day"
+        t, cl, wk = k.split("|")
+        out += ["", "🔮 Today's expectation", side, f"Yesterday {KEYTXT[cl]} · {KEYTXT[t]} · {KEYTXT[wk]}",
+                f"Above {f(D['H'])} (yesterday high): {round(100 * hi)}%", f"Below {f(D['L'])} (yesterday low): {round(100 * lo)}%",
+                f"Closes higher than {f(r)}: {round(100 * up)}%"]
+    a = L.get("atr")
+    if P and a:
+        out.append(f"Usual range  {f(r - P['dn_q'][0] * a)} – {f(r + P['up_q'][0] * a)}")
+        if P.get("zones"):
+            hz = max(zip(P["hi_zone"], P["zones"]))[1]; lz = max(zip(P["lo_zone"], P["zones"]))[1]
+            out.append(f"⏰ Day high/low most often in {hz}" if hz == lz else f"⏰ Day high most often {hz} · low {lz}")
+    if out and out[0] != "":
+        out.insert(0, "")
+    if out and len(out) > 1 and B and k in B:
+        out.append(f"(from {B[k][0]:,} similar days)")
     return out
 
 
