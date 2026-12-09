@@ -44,9 +44,9 @@ check(L2["wk_so_far"] == (float(df[(df.expiry == L2['expiry']) & (df.date >= '20
 up, dn = LV.nearest(L)
 check(all(v > L["close"] for v, _ in up) and all(v < L["close"] for v, _ in dn) and len(up) <= 2, "nearest resistance above / support below")
 m0 = LV.card(L)
-check(sum(l.startswith("🔴 R") for l in m0.splitlines()) <= 3 and sum(l.startswith("🟢 S") for l in m0.splitlines()) <= 3, "max 3 resistances + 3 supports")
+check(sum(l.startswith("🔴 ") for l in m0.splitlines()) <= 2 and sum(l.startswith("🟢 ") for l in m0.splitlines()) <= 2, "max 2 resistances + 2 supports")
 msgs = LV.messages(df, ["X", "MISSING"], "TEST")
-check(len(msgs) == 1 and "Mon 07-Dec" in msgs[0] and "FUTURES levels" in msgs[0] and "S1" in msgs[0] and "ivot" not in msgs[0] and "buy/sell call" not in msgs[0].lower(), "one card per instrument; missing symbol skipped")
+check(len(msgs) == 1 and "Mon 07-Dec" in msgs[0] and "(not spot)" in msgs[0] and "Trend changer" in msgs[0] and "ivot" not in msgs[0] and "buy/sell call" not in msgs[0].lower(), "one card per instrument; missing symbol skipped")
 check(LV.messages(df, ["MISSING"], "TEST") == [], "no data -> no message")
 src = (Path(__file__).resolve().parents[1] / "alerts/levels.py").read_text()
 check(len(LV.messages(pd.concat([df, df.assign(symbol="Y")]), ["X", "Y"])) == 2, "separate message for every instrument")
@@ -66,12 +66,12 @@ check(LV.touch(P, Lt, 105) == 50 and LV.touch(P, Lt, 95) == 60 and LV.touch(P, L
 LV._PROF = {"X": {"touch_up": [1.0] + [0.5] * 40, "touch_dn": [1.0] + [0.4] * 40, "grid_step": 0.05, "up_q": [0.4, 0.8], "dn_q": [0.4, 0.8],
                   "zones": ["09:15–10:15", "10:15–12:00"], "hi_zone": [0.6, 0.4], "lo_zone": [0.3, 0.7]}}
 oc = LV.card(L)
-check("Normal day" in oc and "Day plan" in oc and "Deciding level" in oc and "%" not in oc, "today's view: plain words, no percentages")
+check("Breaks" in oc and "Trend changer" in oc and "%" not in oc, "today's view: plain words, no percentages")
 LV._PROF["_bias"] = {"MCX": {L["bias_key"]: [500, 0.55, 0.8, 0.2]}, "NSE": {L["bias_key"]: [500, 0.55, 0.8, 0.2]}}
 ob = LV.card(L)
-check("expect a move above" in ob and "FUTURES levels" in ob and "not spot" in ob, "bias sentence; futures (not spot) label")
+check("Upside day likely" in ob and "(not spot)" in ob, "bias sentence; futures (not spot) label")
 import datetime as _dt  # noqa: E402
 ev = LV.events({"for": _dt.date(2026, 12, 9), "sym": "CRUDEOIL", "expiry": pd.Timestamp("2026-12-18")})
-check(any("EIA" in e and "21:00" in e for e in ev) and any("Fed decision at 00:30" in e for e in ev), "events: EIA Wednesday 21:00 IST (winter), Fed day")
+check(any("crude stock" in e and "21:00" in e for e in ev) and any("Fed decision tonight 00:30" in e for e in ev), "events: EIA Wednesday 21:00 IST (winter), Fed day")
 check("place_order" not in src and "import angel" not in src, "info only – no broker / order code")
 print(f"{ok} levels checks passed")
