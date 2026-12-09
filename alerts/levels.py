@@ -218,33 +218,88 @@ def touch(P, L, v):
 
 
 KEYTXT = {"strong": "closed near its high", "weak": "closed near its low", "mid": "closed mid-range",
-          "up": "trend up", "down": "trend down", "green": "week green so far", "red": "week red so far"}
+          "up": "Uptrend", "down": "Downtrend", "green": "week green so far", "red": "week red so far"}
+FOMC = {"2026-12-09"}                                    # US Fed decision days (statement 14:00 New York); add new dates here
+
+
+def _ist(d, hh, mm):
+    """New-York clock time on date d -> IST 'HH:MM' (handles US daylight saving)."""
+    from zoneinfo import ZoneInfo
+    t = dt.datetime(d.year, d.month, d.day, hh, mm, tzinfo=ZoneInfo("America/New_York")).astimezone(ZoneInfo("Asia/Kolkata"))
+    return t, f"{t:%H:%M}"
+
+
+def events(L):
+    """scheduled events for the session the card is for (recurring US data + expiry + Fed days)."""
+    d = L["for"]; sym = L["sym"]; ev = []
+    if sym in ("CRUDEOIL",) and d.weekday() == 2:
+        ev.append(f"US crude inventory (EIA) at {_ist(d, 10, 30)[1]} IST – sharp spike either way")
+    if sym == "NATURALGAS" and d.weekday() == 3:
+        ev.append(f"US gas storage report at {_ist(d, 10, 30)[1]} IST – sharp spike either way")
+    if d.weekday() == 4 and d.day <= 7 and sym not in IDX_SYMS:
+        ev.append(f"US jobs data (NFP) at {_ist(d, 8, 30)[1]} IST – big move likely")
+    if str(d) in FOMC:
+        t, s = _ist(d, 14, 0)
+        when = f"{s} IST tonight" if t.date() == d else f"{s} IST (after today's close – reaction next session)"
+        ev.append(f"US Fed decision at {when}" + ("; markets cautious into it" if sym in IDX_SYMS else ""))
+    prev = d - dt.timedelta(days=1)
+    if str(prev) in FOMC or str(d - dt.timedelta(days=2)) in FOMC and d.weekday() == 0:
+        ev.append("Reaction to last night's US Fed decision at the open")
+    if L["expiry"].date() == d:
+        ev.append("Expiry day of this contract – volatile, roll to next month")
+    return ev
+
+
+IDX_SYMS = {"NIFTY", "BANKNIFTY", "FINNIFTY", "MIDCPNIFTY"}
+PLAN = {"NSE": ["09:15–10:15  sets the day's high or low most days – trade the break",
+                "10:15–14:00  usually slow / sideways",
+                "14:00–15:30  second move, often trends into the close"],
+        "MCX": ["09:00–17:00  slow, usually inside the range",
+                "17:00–20:00  Europe / US open – first real move",
+                "20:00–23:30  biggest moves of the day"]}
 
 
 def outlook(L):
-    """today's expectation from similar past days (same trend, yesterday's close location, week colour; 2012-26 daily,
-    pooled per segment): chance to trade above yesterday's high / below yesterday's low, chance of a higher close."""
-    P = profile(L["sym"]); B = (profile("_bias") or {}).get((P or {}).get("seg") or ("NSE" if "NIFTY" in L["sym"] else "MCX"), {})
+    """today's view in plain words (no percentages). Bias from similar past days (trend | yesterday's close location | week
+    colour, 2012-26 daily, pooled per segment: side of yesterday's range that gets tested, 83-85 % right out of sample)."""
+    P = profile(L["sym"]) or {}; seg = P.get("seg") or ("NSE" if L["sym"] in IDX_SYMS else "MCX")
+    B = (profile("_bias") or {}).get(seg, {})
     r = L["close"]; f = lambda x: fmt(x, r)  # noqa: E731
-    out = []
-    k = L.get("bias_key")
-    if k and k in B:
-        n, up, hi, lo = B[k]; D = L["day"]
-        side = "🟢 Upside bias" if hi - lo >= 0.3 else "🔴 Downside bias" if lo - hi >= 0.3 else "⚪ No clear side – range day"
+    D = L["day"]; up, dn = pick(L); a = L.get("atr")
+    k = L.get("bias_key"); out = ["", "🔮 Today's view"]
+    if k:
         t, cl, wk = k.split("|")
-        out += ["", "🔮 Today's expectation", side, f"Yesterday {KEYTXT[cl]} · {KEYTXT[t]} · {KEYTXT[wk]}",
-                f"Above {f(D['H'])} (yesterday high): {round(100 * hi)}%", f"Below {f(D['L'])} (yesterday low): {round(100 * lo)}%",
-                f"Closes higher than {f(r)}: {round(100 * up)}%"]
-    a = L.get("atr")
-    if P and a:
-        out.append(f"Usual range  {f(r - P['dn_q'][0] * a)} – {f(r + P['up_q'][0] * a)}")
-        if P.get("zones"):
-            hz = max(zip(P["hi_zone"], P["zones"]))[1]; lz = max(zip(P["lo_zone"], P["zones"]))[1]
-            out.append(f"⏰ Day high/low most often in {hz}" if hz == lz else f"⏰ Day high most often {hz} · low {lz}")
-    if out and out[0] != "":
-        out.insert(0, "")
-    if out and len(out) > 1 and B and k in B:
-        out.append(f"(from {B[k][0]:,} similar days)")
+        head = f"{KEYTXT[t]}, {KEYTXT[wk]}. Yesterday {KEYTXT[cl]}"
+        hi, lo = (B.get(k) or [0, 0.5, 0.5, 0.5])[2:4]
+        if hi - lo >= 0.3:
+            out.append(f"{head} – expect a move above {f(D['H'])} (yesterday's high) early;" + (f" dips toward {f(dn[0]['top'])} likely bought." if dn else ""))
+        elif lo - hi >= 0.3:
+            out.append(f"{head} – expect a move below {f(D['L'])} (yesterday's low) early;" + (f" rises toward {f(up[0]['top'])} likely sold." if up else ""))
+        else:
+            out.append(f"{head} – no clear side at the open, range start likely.")
+    out += ["", f"🎯 Deciding level {f(D['P'])}", f"Above → buyers in charge · Below → sellers in charge"]
+    tag = lambda z: next((f" ({t})" for t in TAGS if t in z["labels"]), "")  # noqa: E731
+    lo_, hi_ = (r - P["dn_q"][0] * a, r + P["up_q"][0] * a) if P and a else (None, None)
+
+    def nxt(zs, edge, word):
+        """next level after the first; if it is beyond a normal day's reach, show the normal-day edge first."""
+        if len(zs) < 2:
+            return f", next {f(edge)} ({word})" if edge else ""
+        v = zs[1]["top"]
+        if edge and (v - edge) * (1 if word.endswith("high") else -1) > 0:
+            return f", next {f(edge)} ({word}), then {f(v)}{tag(zs[1])}"
+        return f", next {f(v)}{tag(zs[1])}"
+    if up and dn:
+        out += ["", "📍 Open",
+                f"Above {f(up[0]['top'])} → strength" + nxt(up, hi_, "normal day high"),
+                f"Below {f(dn[0]['top'])} → weakness" + nxt(dn, lo_, "normal day low"),
+                f"In between → range {f(dn[0]['top'])} – {f(up[0]['top'])}"]
+    out += ["", "⏰ Day plan"] + PLAN[seg]
+    ev = events(L)
+    if ev:
+        out += [""] + [f"📰 {e}" for e in ev]
+    if lo_ is not None:
+        out += ["", f"📏 Normal day ≈ {f(hi_ - lo_)} points ({f(lo_)} – {f(hi_)})"]
     return out
 
 
@@ -256,7 +311,8 @@ def card(L):
         v = f(z["top"])                                             # the most-watched level in the zone, one clear number
         t = next((t for t in TAGS if t in z["labels"]), "")
         return f"{tag}{i}  {v}" + ("  ⭐" if z["score"] >= 5 else "") + (f"  {t}" if t else "")
-    out = [f"{ICON.get(L['sym'], '📈')} {L['sym']} {L['expiry']:%b} Fut · {L['for']:%a %d-%b}", f"Close {f(r)}", ""]
+    out = [f"{ICON.get(L['sym'], '📈')} {L['sym']} · {L['for']:%a %d-%b}",
+           f"FUTURES levels ({L['expiry']:%b} contract, not spot) · close {f(r)}", ""]
     out += [f"🔴 {row('R', i + 1, z)}" for i, z in reversed(list(enumerate(up)))] or ["🔴 R  –"]
     out += [f"━━━━  {f(r)}  ━━━━"]
     out += [f"🟢 {row('S', i + 1, z)}" for i, z in enumerate(dn)] or ["🟢 S  –"]
