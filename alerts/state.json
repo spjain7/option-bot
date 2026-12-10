@@ -12106,21 +12106,22 @@
    "oilfuturescrudesteadiesatlowerlevelstankerattacksdownplayedquantumcommodityintel",
    "sanctionsanddroneattacksmaydeepenexportriskchannelforbrentcrudeoiltradersunion",
    "goldpricenears3800asfeddecisionputs2027ratesinfocusfxstreet\u0634\u0628\u0643\u0629\u062a\u0648\u0627\u0635\u0644\u0627\u0644\u0625\u062e\u0628\u0627\u0631\u064a\u0629",
-   "goldpricenears3800asfeddecisionputs2027ratesinfocusfxstreet"
+   "goldpricenears3800asfeddecisionputs2027ratesinfocusfxstreet",
+   "goldfallsfrom3weekhighasmarketsassessfeddecisionreuters"
   ],
   "day": "2026-12-10",
-  "n": 3
+  "n": 4
  },
  "scan": {
-  "seq": 1590,
-  "started": "2026-12-10 00:20:00.987525",
-  "finished": "2026-12-10 00:20:11.644445",
-  "seconds": 10,
+  "seq": 1591,
+  "started": "2026-12-10 08:42:19.768026",
+  "finished": "2026-12-10 08:48:59.607132",
+  "seconds": 399,
   "status": "SUCCESS",
-  "note": "api requests 0 ok 0 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 1",
+  "note": "api requests 335 ok 334 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 1",
   "api": {
-   "calls": 0,
-   "ok": 0,
+   "calls": 335,
+   "ok": 334,
    "rate_limited": 0,
    "skipped": 0,
    "deadline_skips": 0,
@@ -24845,32 +24846,8 @@
  "health": {
   "api": [
    {
-    "t": "2026-12-09 23:32:01.822121",
-    "calls": 4,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-09 23:47:01.777916",
-    "calls": 4,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-10 00:02:01.515145",
-    "calls": 0,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-10 00:17:01.878409",
-    "calls": 0,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-10 00:20:00.987525",
-    "calls": 0,
+    "t": "2026-12-10 08:42:19.768026",
+    "calls": 335,
     "refused": 0,
     "skipped": 0
    }
@@ -24881,8 +24858,8 @@
   "slow_runs": 0,
   "ws_miss": 0,
   "hist_prefetch": {
-   "day": "2026-12-09",
-   "cached": 191,
+   "day": "2026-12-10",
+   "cached": 143,
    "total": 209
   },
   "prefetch_checked": "2026-12-09"
