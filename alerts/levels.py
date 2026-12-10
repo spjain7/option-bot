@@ -98,6 +98,10 @@ def levels(df, sym):
     pc = c.close.shift()
     tr = pd.concat([c.high - c.low, (c.high - pc).abs(), (c.low - pc).abs()], axis=1).max(axis=1)
     out["atr"] = float(tr.tail(14).mean())
+    if len(c) >= 2:                                                    # last session vs the one before (inside / outside day)
+        p2 = c.iloc[-2]
+        out["yday"] = {"date": last.date(), "H": float(d.high), "L": float(d.low),
+                       "kind": "inside" if d.high < p2.high and d.low > p2.low else "outside" if d.high > p2.high and d.low < p2.low else ""}
     rng = d.high - d.low                                               # day-bias key: trend | yesterday's close location | week colour
     clv = (d.close - d.low) / rng if rng > 0 else 0.5
     wk_open = c[c.index.to_period("W-SUN") == c.index[-1].to_period("W-SUN")].open.iloc[0]
@@ -351,7 +355,15 @@ def card(L):
     up, dn = day_levels(L); D = L["day"]; P = profile(L["sym"]) or {}; a = L.get("atr") or r * 0.01
     lo_, hi_ = (r - P["dn_q"][0] * a, r + P["up_q"][0] * a) if P else (None, None)
     cap = lambda s_: s_[0].upper() + s_[1:]  # noqa: E731
-    out = [f"{ICON.get(L['sym'], '📈')} {L['sym']} Fut · {L['for']:%a %d-%b}", f"Fut close {f(r)} (not spot)", ""]
+    out = [f"{ICON.get(L['sym'], '📈')} {L['sym']} Fut · {L['for']:%a %d-%b}", f"Fut close {f(r)} (not spot)"]
+    y = L.get("yday")
+    if y:
+        # 2012-26 daily, 10 instruments: after an inside day the next day breaks its high or low 93 % of the time (85 % other
+        # days); after an outside day only 76 % – it tends to stay inside.
+        note = {"inside": f" – inside day, break of {f(y['H'])} or {f(y['L'])} likely",
+                "outside": " – outside day, range day likely"}.get(y["kind"], "")
+        out.append(f"{y['date']:%a %d-%b}: H {f(y['H'])} · L {f(y['L'])}{note}")
+    out.append("")
     out += [f"🔴 {f(z['top'])}  {cap(_role(z, L))}" for z in up[::-1]] or ["🔴 –"]
     out += [f"━━ {f(r)} ━━"]
     out += [f"🟢 {f(z['top'])}  {cap(_role(z, L))}" for z in dn] or ["🟢 –"]
