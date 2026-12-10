@@ -4,9 +4,17 @@ name: Key levels cards (Telegram; info only, no calls)
 # morning (~07:47 IST, before the 09:00 MCX open). Reads the exchange bhavcopies saved by nse-bhav.yml / mcx-bhav.yml (plus a
 # fresh fetch as a fallback); never writes any branch. alerts/levels.py skips if the needed day's file is missing.
 on:
+  # GitHub often drops or delays scheduled runs, so each card has several tries; a marker on the branch "levels-sent"
+  # makes sure only the first successful try sends.
   schedule:
     - cron: "27 15 * * 1-5"          # 20:57 IST Mon-Fri  -> NIFTY / BANKNIFTY / FINNIFTY for the next session
+    - cron: "43 15 * * 1-5"          # 21:13 IST retry
+    - cron: "11 16 * * 1-5"          # 21:41 IST retry
+    - cron: "53 16 * * 1-5"          # 22:23 IST retry
     - cron: "17 2 * * 1-5"           # 07:47 IST Mon-Fri  -> MCX commodities for today
+    - cron: "33 2 * * 1-5"           # 08:03 IST retry
+    - cron: "49 2 * * 1-5"           # 08:19 IST retry
+    - cron: "7 3 * * 1-5"            # 08:37 IST retry
   workflow_dispatch:
     inputs:
       seg:
@@ -15,7 +23,7 @@ on:
         default: "nse"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   run:
@@ -30,7 +38,7 @@ jobs:
         id: seg
         run: |
           s="${{ github.event.inputs.seg }}"
-          [ -z "$s" ] && { [ "${{ github.event.schedule }}" = "27 15 * * 1-5" ] && s=nse || s=mcx; }
+          if [ -z "$s" ]; then case "${{ github.event.schedule }}" in *" 15 "*|*" 16 "*) s=nse ;; *) s=mcx ;; esac; fi
           echo "seg=$s" >> "$GITHUB_OUTPUT"; echo "segment: $s"
       - name: NSE files
         if: steps.seg.outputs.seg == 'nse'
@@ -46,10 +54,28 @@ jobs:
           git fetch -q origin research-mcx-bhav && git archive FETCH_HEAD research/data/mcx_bhav | tar -x || true
           python -m research.adapters.mcx_bhav today || echo "::warning::MCX fetch failed"
           mkdir -p /tmp/lv && cp research/data/mcx_bhav/days/*.csv /tmp/lv/
+      - name: Already sent?
+        run: |
+          mkdir -p /tmp/sent
+          git fetch -q origin levels-sent 2>/dev/null && git archive FETCH_HEAD sent | tar -x -C /tmp/sent --strip-components=1 || true
+          ls /tmp/sent | tail -3
       - name: Send levels
         env:
           LEVELS_TELEGRAM: "1"
           LEVELS_DIR: /tmp/lv
+          LEVELS_SENT_DIR: /tmp/sent
+          LEVELS_STRICT: ${{ github.event_name == 'schedule' && '1' || '0' }}
           TELEGRAM_TOKEN:   ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python -m alerts.levels ${{ steps.seg.outputs.seg }}
+      - name: Save sent marker
+        run: |
+          git config user.name "option-bot"; git config user.email "bot@users.noreply.github.com"
+          mkdir -p /tmp/keep && cp -r /tmp/sent /tmp/keep/sent
+          if git ls-remote --exit-code --heads origin levels-sent > /dev/null 2>&1; then
+            git fetch -q --depth 1 origin levels-sent && git switch -q -f -C levels-sent FETCH_HEAD
+          else
+            git switch -q -f --orphan levels-sent && git rm -rqf --cached . > /dev/null 2>&1 || true
+          fi
+          rm -rf sent && cp -r /tmp/keep/sent sent && ls sent | sort | tail -n 60 > /tmp/k && (cd sent && ls | grep -vxF -f /tmp/k | xargs -r rm)
+          git add -f sent && (git diff --cached --quiet || git commit -qm "levels sent $(date -u +%F)") && git push -q origin HEAD:levels-sent || echo "::warning::marker not saved"
