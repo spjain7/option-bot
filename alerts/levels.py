@@ -404,12 +404,18 @@ def main(seg, dry=False):
     ok = (last == today) if (seg == "nse" and os.getenv("LEVELS_STRICT", "1") == "1") else (nxt >= today)
     if not ok:
         print(f"::warning::levels skipped: last data {last} is not current for {today}"); return []
+    sent = os.getenv("LEVELS_SENT_DIR")                                  # one card set per segment per data day (retry crons)
+    mark = Path(sent) / f"{seg}_{last}" if sent else None
+    if mark and mark.exists():
+        print(f"levels for {seg} {last} already sent"); return []
     msgs = messages(df, MCX_NAMES if seg == "mcx" else NSE_NAMES)
     for m in msgs:
         print(m, "\n")
         if not dry and os.getenv("LEVELS_TELEGRAM") == "1":
             from crude.run import telegram
             print("telegram:", telegram(m))
+    if mark and msgs and not dry and os.getenv("LEVELS_TELEGRAM") == "1":
+        mark.parent.mkdir(parents=True, exist_ok=True); mark.write_text(str(today))
     return msgs
 
 
