@@ -23,8 +23,8 @@
    "t1": 633.44,
    "half_done": false,
    "hi": 532.3,
-   "lo": 490.05,
-   "checked": "2026-12-09",
+   "lo": 488.35,
+   "checked": "2026-12-10",
    "version": "cash-swing-0.1 (weekly retest+delivery, weekly 52w+delivery, monthly ATH confirmed)"
   },
   {
@@ -50,7 +50,7 @@
    "half_done": false,
    "hi": 561.0,
    "lo": 507.75,
-   "checked": "2026-12-09",
+   "checked": "2026-12-10",
    "version": "cash-swing-0.1 (weekly retest+delivery, weekly 52w+delivery, monthly ATH confirmed)"
   },
   {
@@ -76,7 +76,7 @@
    "half_done": false,
    "hi": 5730.0,
    "lo": 5429.0,
-   "checked": "2026-12-09",
+   "checked": "2026-12-10",
    "version": "cash-swing-0.1 (weekly retest+delivery, weekly 52w+delivery, monthly ATH confirmed)"
   },
   {
@@ -102,33 +102,7 @@
    "half_done": false,
    "hi": 1277.0,
    "lo": 1176.6,
-   "checked": "2026-12-09",
-   "version": "cash-swing-0.1 (weekly retest+delivery, weekly 52w+delivery, monthly ATH confirmed)"
-  },
-  {
-   "key": "INE596F01018",
-   "setup": "W_HI52_DP",
-   "symbol": "PTCIL",
-   "day": "2026-11-27",
-   "close": 25460.0,
-   "atr": 1647.58,
-   "turnover_cr": 50.6,
-   "segment": "cash-only",
-   "low": 23825.0,
-   "lvl": null,
-   "dp": 46.6,
-   "dpx": 1.22,
-   "rs": 0.936,
-   "entry": 25705.0,
-   "entry_day": "2026-11-30",
-   "stop": 22409.84,
-   "risk": 3295.16,
-   "target": 35590.48,
-   "t1": 29000.16,
-   "half_done": false,
-   "hi": 27890.0,
-   "lo": 23625.0,
-   "checked": "2026-12-09",
+   "checked": "2026-12-10",
    "version": "cash-swing-0.1 (weekly retest+delivery, weekly 52w+delivery, monthly ATH confirmed)"
   },
   {
@@ -153,8 +127,8 @@
    "t1": 1506.36,
    "half_done": false,
    "hi": 1423.8,
-   "lo": 1260.2,
-   "checked": "2026-12-09",
+   "lo": 1222.0,
+   "checked": "2026-12-10",
    "version": "cash-swing-0.1 (weekly retest+delivery, weekly 52w+delivery, monthly ATH confirmed)"
   },
   {
@@ -180,7 +154,7 @@
    "half_done": false,
    "hi": 427.1,
    "lo": 391.0,
-   "checked": "2026-12-09",
+   "checked": "2026-12-10",
    "version": "cash-swing-0.1 (weekly retest+delivery, weekly 52w+delivery, monthly ATH confirmed)"
   },
   {
@@ -206,7 +180,7 @@
    "half_done": false,
    "hi": 994.0,
    "lo": 950.6,
-   "checked": "2026-12-09",
+   "checked": "2026-12-10",
    "version": "cash-swing-0.1 (weekly retest+delivery, weekly 52w+delivery, monthly ATH confirmed)"
   },
   {
@@ -232,11 +206,43 @@
    "half_done": false,
    "hi": 119.44,
    "lo": 112.52,
-   "checked": "2026-12-09",
+   "checked": "2026-12-10",
    "version": "cash-swing-0.1 (weekly retest+delivery, weekly 52w+delivery, monthly ATH confirmed)"
   }
  ],
- "closed": [],
+ "closed": [
+  {
+   "key": "INE596F01018",
+   "setup": "W_HI52_DP",
+   "symbol": "PTCIL",
+   "day": "2026-11-27",
+   "close": 25460.0,
+   "atr": 1647.58,
+   "turnover_cr": 50.6,
+   "segment": "cash-only",
+   "low": 23825.0,
+   "lvl": null,
+   "dp": 46.6,
+   "dpx": 1.22,
+   "rs": 0.936,
+   "entry": 25705.0,
+   "entry_day": "2026-11-30",
+   "stop": 22409.84,
+   "risk": 3295.16,
+   "target": 35590.48,
+   "t1": 29000.16,
+   "half_done": false,
+   "hi": 27890.0,
+   "lo": 22380.0,
+   "checked": "2026-12-10",
+   "version": "cash-swing-0.1 (weekly retest+delivery, weekly 52w+delivery, monthly ATH confirmed)",
+   "exit": 22409.84,
+   "exit_day": "2026-12-10",
+   "exit_reason": "stop-loss",
+   "R": -1.0,
+   "pnl_100": -329516
+  }
+ ],
  "seen": [
   "INE511C01022|2026-11-20|W_RETEST_DP",
   "INE0J5401028|2026-11-20|W_HI52_DP",
@@ -249,7 +255,7 @@
   "INE784R01023|2026-12-04|W_HI52_DP"
  ],
  "last_candidates": {},
- "lowdp_day": "2026-12-09",
- "asof": "2026-12-09",
- "processed": "2026-12-09"
+ "lowdp_day": "2026-12-10",
+ "asof": "2026-12-10",
+ "processed": "2026-12-10"
 }
