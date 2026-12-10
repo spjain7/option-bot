@@ -73,5 +73,7 @@ check("Upside day likely" in ob and "(not spot)" in ob, "bias sentence; futures 
 import datetime as _dt  # noqa: E402
 ev = LV.events({"for": _dt.date(2026, 12, 9), "sym": "CRUDEOIL", "expiry": pd.Timestamp("2026-12-18")})
 check(any("crude stock" in e and "21:00" in e for e in ev) and any("Fed decision tonight 00:30" in e for e in ev), "events: EIA Wednesday 21:00 IST (winter), Fed day")
+Li = dict(L); Li["yday"] = {"date": L["asof"], "H": 131.0, "L": 129.0, "kind": "inside"}
+check("inside day, break of 131.0 or 129.0 likely" in LV.card(Li), "yesterday's high / low with inside-day note")
 check("place_order" not in src and "import angel" not in src, "info only – no broker / order code")
 print(f"{ok} levels checks passed")
