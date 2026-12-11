@@ -12391,22 +12391,23 @@
    "sanctionsanddroneattacksmaydeepenexportriskchannelforbrentcrudeoiltradersunion",
    "goldpricenears3800asfeddecisionputs2027ratesinfocusfxstreet\u0634\u0628\u0643\u0629\u062a\u0648\u0627\u0635\u0644\u0627\u0644\u0625\u062e\u0628\u0627\u0631\u064a\u0629",
    "goldpricenears3800asfeddecisionputs2027ratesinfocusfxstreet",
-   "goldfallsfrom3weekhighasmarketsassessfeddecisionreuters"
+   "goldfallsfrom3weekhighasmarketsassessfeddecisionreuters",
+   "crudeoilfuturesplungeasushouseresolutionrestrictingiranwarandnetanyahusdeparture"
   ],
   "day": "2026-12-11",
-  "n": 0
+  "n": 1
  },
  "scan": {
-  "seq": 1654,
-  "started": "2026-12-11 00:19:47.486171",
-  "finished": "2026-12-11 00:19:58.130417",
-  "seconds": 10,
+  "seq": 1655,
+  "started": "2026-12-11 08:42:32.227256",
+  "finished": "2026-12-11 08:49:12.699131",
+  "seconds": 400,
   "status": "SUCCESS",
-  "note": "api requests 0 ok 0 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 0",
+  "note": "api requests 357 ok 345 rate-limited 3 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 1",
   "api": {
-   "calls": 0,
-   "ok": 0,
-   "rate_limited": 0,
+   "calls": 357,
+   "ok": 345,
+   "rate_limited": 3,
    "skipped": 0,
    "deadline_skips": 0,
    "failed": 0,
@@ -12414,7 +12415,7 @@
    "disk_hits": 0
   },
   "errors": 0,
-  "messages": 0
+  "messages": 1
  },
  "paper": {
   "E_BUY_v1": {
@@ -25176,33 +25177,9 @@
  "health": {
   "api": [
    {
-    "t": "2026-12-10 23:32:01.366593",
-    "calls": 3,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-10 23:47:02.199627",
-    "calls": 3,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-11 00:02:01.984794",
-    "calls": 0,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-11 00:17:02.343637",
-    "calls": 0,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-11 00:19:47.486171",
-    "calls": 0,
-    "refused": 0,
+    "t": "2026-12-11 08:42:32.227256",
+    "calls": 357,
+    "refused": 3,
     "skipped": 0
    }
   ],
@@ -25212,8 +25189,8 @@
   "slow_runs": 0,
   "ws_miss": 0,
   "hist_prefetch": {
-   "day": "2026-12-10",
-   "cached": 191,
+   "day": "2026-12-11",
+   "cached": 154,
    "total": 209
   },
   "prefetch_checked": "2026-12-10"
