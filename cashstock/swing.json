@@ -24,7 +24,7 @@
    "half_done": false,
    "hi": 532.3,
    "lo": 488.35,
-   "checked": "2026-12-10",
+   "checked": "2026-12-11",
    "version": "cash-swing-0.1 (weekly retest+delivery, weekly 52w+delivery, monthly ATH confirmed)"
   },
   {
@@ -50,7 +50,7 @@
    "half_done": false,
    "hi": 561.0,
    "lo": 507.75,
-   "checked": "2026-12-10",
+   "checked": "2026-12-11",
    "version": "cash-swing-0.1 (weekly retest+delivery, weekly 52w+delivery, monthly ATH confirmed)"
   },
   {
@@ -74,9 +74,9 @@
    "target": 8370.53,
    "t1": 6540.11,
    "half_done": false,
-   "hi": 5730.0,
+   "hi": 5820.0,
    "lo": 5429.0,
-   "checked": "2026-12-10",
+   "checked": "2026-12-11",
    "version": "cash-swing-0.1 (weekly retest+delivery, weekly 52w+delivery, monthly ATH confirmed)"
   },
   {
@@ -102,7 +102,7 @@
    "half_done": false,
    "hi": 1277.0,
    "lo": 1176.6,
-   "checked": "2026-12-10",
+   "checked": "2026-12-11",
    "version": "cash-swing-0.1 (weekly retest+delivery, weekly 52w+delivery, monthly ATH confirmed)"
   },
   {
@@ -128,7 +128,7 @@
    "half_done": false,
    "hi": 1423.8,
    "lo": 1222.0,
-   "checked": "2026-12-10",
+   "checked": "2026-12-11",
    "version": "cash-swing-0.1 (weekly retest+delivery, weekly 52w+delivery, monthly ATH confirmed)"
   },
   {
@@ -154,7 +154,7 @@
    "half_done": false,
    "hi": 427.1,
    "lo": 391.0,
-   "checked": "2026-12-10",
+   "checked": "2026-12-11",
    "version": "cash-swing-0.1 (weekly retest+delivery, weekly 52w+delivery, monthly ATH confirmed)"
   },
   {
@@ -180,7 +180,7 @@
    "half_done": false,
    "hi": 994.0,
    "lo": 950.6,
-   "checked": "2026-12-10",
+   "checked": "2026-12-11",
    "version": "cash-swing-0.1 (weekly retest+delivery, weekly 52w+delivery, monthly ATH confirmed)"
   },
   {
@@ -204,9 +204,9 @@
    "target": 176.47,
    "t1": 134.83,
    "half_done": false,
-   "hi": 119.44,
+   "hi": 120.07,
    "lo": 112.52,
-   "checked": "2026-12-10",
+   "checked": "2026-12-11",
    "version": "cash-swing-0.1 (weekly retest+delivery, weekly 52w+delivery, monthly ATH confirmed)"
   }
  ],
@@ -254,8 +254,13 @@
   "INE073K01018|2026-12-04|W_RETEST_DP",
   "INE784R01023|2026-12-04|W_HI52_DP"
  ],
- "last_candidates": {},
- "lowdp_day": "2026-12-10",
- "asof": "2026-12-10",
- "processed": "2026-12-10"
+ "last_candidates": {
+  "W_RETEST_DP": [
+   "INDIGO"
+  ],
+  "W_HI52_DP": []
+ },
+ "lowdp_day": "2026-12-11",
+ "asof": "2026-12-11",
+ "processed": "2026-12-11"
 }
