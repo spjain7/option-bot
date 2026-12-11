@@ -38,7 +38,8 @@ jobs:
         id: seg
         run: |
           s="${{ github.event.inputs.seg }}"
-          if [ -z "$s" ]; then case "${{ github.event.schedule }}" in *" 15 "*|*" 16 "*) s=nse ;; *) s=mcx ;; esac; fi
+          # scheduled: decide by the IST clock (GitHub can start runs hours late): afternoon/evening = index, else MCX
+          if [ -z "$s" ]; then h=$(TZ=Asia/Kolkata date +%-H); [ "$h" -ge 12 ] && s=nse || s=mcx; fi
           echo "seg=$s" >> "$GITHUB_OUTPUT"; echo "segment: $s"
       - name: NSE files
         if: steps.seg.outputs.seg == 'nse'
