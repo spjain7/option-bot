@@ -774,14 +774,12 @@
   ]
  },
  "day": {
-  "date": "2026-12-15",
-  "alerts": 4,
+  "date": "2026-12-16",
+  "alerts": 0,
   "watches": 0,
-  "startup_sent": true,
+  "startup_sent": false,
   "eod_sent": false,
-  "outcomes": [],
-  "watch1h_sum_NFO": true,
-  "rep_nse": true
+  "outcomes": []
  },
  "history": [],
  "oi": {
@@ -13681,28 +13679,28 @@
    "silverpriceforecastxagusdrisestonear4250despitehawkishfedoutlookfxstreet",
    "goldadvancesto3700asslidingbondyieldscounterfedhikebetsandbullishusdfxstreet"
   ],
-  "day": "2026-12-15",
-  "n": 4
+  "day": "2026-12-16",
+  "n": 0
  },
  "scan": {
-  "seq": 1778,
-  "started": "2026-12-15 23:47:02.343942",
-  "finished": "2026-12-15 23:47:09.772564",
-  "seconds": 7,
+  "seq": 1779,
+  "started": "2026-12-16 00:02:02.084352",
+  "finished": "2026-12-16 00:02:12.682317",
+  "seconds": 10,
   "status": "SUCCESS",
-  "note": "api requests 3 ok 3 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 0",
+  "note": "api requests 0 ok 0 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 1",
   "api": {
-   "calls": 3,
-   "ok": 3,
+   "calls": 0,
+   "ok": 0,
    "rate_limited": 0,
    "skipped": 0,
    "deadline_skips": 0,
    "failed": 0,
    "mem_hits": 0,
-   "disk_hits": 16
+   "disk_hits": 0
   },
   "errors": 0,
-  "messages": 0
+  "messages": 1
  },
  "paper": {
   "E_BUY_v1": {
@@ -26456,12 +26454,6 @@
  "health": {
   "api": [
    {
-    "t": "2026-12-15 23:02:01.498505",
-    "calls": 4,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
     "t": "2026-12-15 23:17:02.101230",
     "calls": 3,
     "refused": 0,
@@ -26478,13 +26470,16 @@
     "calls": 3,
     "refused": 0,
     "skipped": 0
+   },
+   {
+    "t": "2026-12-16 00:02:02.084352",
+    "calls": 0,
+    "refused": 0,
+    "skipped": 0
    }
   ],
   "open": {},
-  "blocks": {
-   "2026-12-15 12:15:00": true,
-   "2026-12-15 15:30:00": true
-  },
+  "blocks": {},
   "bad_runs": 0,
   "slow_runs": 0,
   "ws_miss": 0,
