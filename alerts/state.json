@@ -13683,10 +13683,10 @@
   "n": 0
  },
  "scan": {
-  "seq": 1780,
-  "started": "2026-12-16 00:17:02.419180",
-  "finished": "2026-12-16 00:17:08.662666",
-  "seconds": 6,
+  "seq": 1781,
+  "started": "2026-12-16 00:19:55.010901",
+  "finished": "2026-12-16 00:20:05.182524",
+  "seconds": 10,
   "status": "SUCCESS",
   "note": "api requests 0 ok 0 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 0",
   "api": {
@@ -26473,6 +26473,12 @@
    },
    {
     "t": "2026-12-16 00:17:02.419180",
+    "calls": 0,
+    "refused": 0,
+    "skipped": 0
+   },
+   {
+    "t": "2026-12-16 00:19:55.010901",
     "calls": 0,
     "refused": 0,
     "skipped": 0
