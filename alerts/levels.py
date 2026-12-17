@@ -351,11 +351,14 @@ def _role(z, L):
 
 
 def card(L):
-    r = L["close"]; f = lambda x: fmt(x, r)  # noqa: E731
+    c0 = L["close"]; r = L.get("adj") or c0; f = lambda x: fmt(x, c0)  # noqa: E731
+    L = {**L, "close": r}                       # 8 am view: pick levels around the expected open, not yesterday's close
     up, dn = day_levels(L); D = L["day"]; P = profile(L["sym"]) or {}; a = L.get("atr") or r * 0.01
     lo_, hi_ = (r - P["dn_q"][0] * a, r + P["up_q"][0] * a) if P else (None, None)
     cap = lambda s_: s_[0].upper() + s_[1:]  # noqa: E731
-    out = [f"{ICON.get(L['sym'], '📈')} {L['sym']} Fut · {L['for']:%a %d-%b}", f"Fut close {f(r)} (not spot)"]
+    out = [f"{ICON.get(L['sym'], '📈')} {L['sym']} Fut · {L['for']:%a %d-%b}", f"Fut close {f(c0)} (not spot)"]
+    if L.get("adj_note"):
+        out.append(f"🌏 {L['adj_note']}" + (f" → open ~{f(r)}" if L.get("adj") else " – levels from last close"))
     y = L.get("yday")
     if y:
         # 2012-26 daily, 10 instruments: after an inside day the next day breaks its high or low 93 % of the time (85 % other
@@ -365,14 +368,18 @@ def card(L):
         out.append(f"{y['date']:%a %d-%b}: H {f(y['H'])} · L {f(y['L'])}{note}")
     out.append("")
     out += [f"🔴 {f(z['top'])}  {cap(_role(z, L))}" for z in up[::-1]] or ["🔴 –"]
-    out += [f"━━ {f(r)} ━━"]
+    out += [f"━━ {'~open ' if L.get('adj') else ''}{f(r)} ━━"]
     out += [f"🟢 {f(z['top'])}  {cap(_role(z, L))}" for z in dn] or ["🟢 –"]
     k = L.get("bias_key"); B = (profile("_bias") or {}).get("NSE" if L["sym"] in IDX_SYMS else "MCX", {})
     hi, lo = (B.get(k) or [0, 0.5, 0.5, 0.5])[2:4] if k else (0.5, 0.5)
     u0, d0 = (up[0]["top"] if up else None), (dn[0]["top"] if dn else None)
     late = "" if L["sym"] in IDX_SYMS else ", big move after 17:00"
     out.append("")
-    if hi - lo >= 0.3:
+    if L.get("adj") and y and r > y["H"]:
+        out.append(f"📍 Opening above yesterday's high {f(y['H'])} – staying above it = strength" + late)
+    elif L.get("adj") and y and r < y["L"]:
+        out.append(f"📍 Opening below yesterday's low {f(y['L'])} – staying below it = weakness" + late)
+    elif hi - lo >= 0.3:
         out.append(f"📍 Upside day likely" + (f" – dips to {f(d0)} can be bought" if d0 else "") + late)
     elif lo - hi >= 0.3:
         out.append(f"📍 Downside day likely" + (f" – rises to {f(u0)} can be sold" if u0 else "") + late)
@@ -401,9 +408,28 @@ def _short(z):
     return f" ({t})" if t else ""
 
 
+def premarket(Ls, seg):
+    """add the 8 am expected open (GIFT Nifty / $ prices) to each instrument; failures leave the card on the last close."""
+    from alerts import premarket as pm
+    if seg == "mcx":
+        mv = pm.mcx_moves([L["sym"] for L in Ls], Ls[0]["asof"])
+    else:
+        nf = next((L["close"] for L in Ls if L["sym"] == "NIFTY"), None)
+        mv = pm.index_moves([L["sym"] for L in Ls], nf)
+    for L in Ls:
+        m, txt = mv.get(L["sym"], (None, None))
+        L["adj_note"] = txt
+        if m is not None:
+            L["adj"] = L["close"] * (1 + m)
+    return Ls
+
+
 def messages(df, names, seg=None):
     """one message per instrument."""
-    return [card(L) for L in (levels(df, n) for n in names) if L]
+    Ls = [L for L in (levels(df, n) for n in names) if L]
+    if Ls and seg and os.getenv("LEVELS_PREMARKET") == "1":
+        Ls = premarket(Ls, seg)
+    return [card(L) for L in Ls]
 
 
 def main(seg, dry=False):
@@ -413,14 +439,15 @@ def main(seg, dry=False):
     last = df.date.max().date(); nxt = next_session(last)
     # never post stale levels: evening NSE card needs today's file (none on a holiday); morning MCX card needs the last session
     # to be the one right before today. Late manual runs (after midnight) use the next-session rule.
-    ok = (last == today) if (seg == "nse" and os.getenv("LEVELS_STRICT", "1") == "1") else (nxt >= today)
+    morning = os.getenv("LEVELS_PREMARKET") == "1"                     # 8 am run: last data = the previous session
+    ok = (last == today) if (seg == "nse" and not morning and os.getenv("LEVELS_STRICT", "1") == "1") else (nxt >= today)
     if not ok:
         print(f"::warning::levels skipped: last data {last} is not current for {today}"); return []
     sent = os.getenv("LEVELS_SENT_DIR")                                  # one card set per segment per data day (retry crons)
-    mark = Path(sent) / f"{seg}_{last}" if sent else None
+    mark = Path(sent) / f"{seg}_{last}{'_am' if morning else ''}" if sent else None
     if mark and mark.exists():
         print(f"levels for {seg} {last} already sent"); return []
-    msgs = messages(df, MCX_NAMES if seg == "mcx" else NSE_NAMES)
+    msgs = messages(df, MCX_NAMES if seg == "mcx" else NSE_NAMES, seg)
     for m in msgs:
         print(m, "\n")
         if not dry and os.getenv("LEVELS_TELEGRAM") == "1":
