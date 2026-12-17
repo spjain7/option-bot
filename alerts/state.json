@@ -14203,22 +14203,23 @@
    "japansnovemberoilimportpriceinyenhitsrecordasiranwardragsonreuters",
    "goldsilverslideasfedratehikebetshitbullion82oddsofjanuaryhikebusinesstoday",
    "oilclimbsover3onsurpriseuscrudedrawmiddleeasttankerattacksthekoreatimes",
-   "goldslidesasmuchas25silverbelow42onusratehikebetsforbesmiddleeast"
+   "goldslidesasmuchas25silverbelow42onusratehikebetsforbesmiddleeast",
+   "oilpricetodaydecember17brentcruderisesto87asfreshstrikesraisesupplyworrieswhatar"
   ],
   "day": "2026-12-17",
-  "n": 2
+  "n": 3
  },
  "scan": {
-  "seq": 1844,
-  "started": "2026-12-17 00:20:01.875855",
-  "finished": "2026-12-17 00:20:11.384916",
-  "seconds": 9,
+  "seq": 1845,
+  "started": "2026-12-17 08:42:08.221668",
+  "finished": "2026-12-17 08:48:49.838853",
+  "seconds": 401,
   "status": "SUCCESS",
-  "note": "api requests 0 ok 0 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 0",
+  "note": "api requests 346 ok 335 rate-limited 2 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 1",
   "api": {
-   "calls": 0,
-   "ok": 0,
-   "rate_limited": 0,
+   "calls": 346,
+   "ok": 335,
+   "rate_limited": 2,
    "skipped": 0,
    "deadline_skips": 0,
    "failed": 0,
@@ -14226,7 +14227,7 @@
    "disk_hits": 0
   },
   "errors": 0,
-  "messages": 0
+  "messages": 1
  },
  "paper": {
   "E_BUY_v1": {
@@ -26811,33 +26812,9 @@
  "health": {
   "api": [
    {
-    "t": "2026-12-16 23:32:01.943997",
-    "calls": 3,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-16 23:47:02.119217",
-    "calls": 3,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-17 00:02:02.084049",
-    "calls": 0,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-17 00:17:02.108277",
-    "calls": 0,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-17 00:20:01.875855",
-    "calls": 0,
-    "refused": 0,
+    "t": "2026-12-17 08:42:08.221668",
+    "calls": 346,
+    "refused": 2,
     "skipped": 0
    }
   ],
@@ -26847,8 +26824,8 @@
   "slow_runs": 0,
   "ws_miss": 0,
   "hist_prefetch": {
-   "day": "2026-12-16",
-   "cached": 191,
+   "day": "2026-12-17",
+   "cached": 144,
    "total": 209
   },
   "prefetch_checked": "2026-12-16"
