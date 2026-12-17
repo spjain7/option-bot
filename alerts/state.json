@@ -5727,8 +5727,8 @@
    "date": "2026-11-30",
    "uhi": 379.6,
    "ulo": 312.1,
-   "ulast": 341.4,
-   "uat": "2026-12-17 19:47:01.817957",
+   "ulast": 340.8,
+   "uat": "2026-12-17 19:48:13.823467",
    "best_px": 379.6,
    "worst_px": 311.1,
    "mfe_R": 1.771,
@@ -6594,8 +6594,8 @@
    "date": "2026-12-11",
    "uhi": 155882.0,
    "ulo": 146979.0,
-   "ulast": 151985.0,
-   "uat": "2026-12-17 19:47:01.817957",
+   "ulast": 152201.0,
+   "uat": "2026-12-17 19:48:13.823467",
    "best_px": 146979.0,
    "worst_px": 156156.0,
    "mfe_R": 1.132,
@@ -6626,7 +6626,7 @@
    "uhi": 354.4,
    "ulo": 339.25,
    "ulast": 350.15,
-   "uat": "2026-12-17 19:47:01.817957",
+   "uat": "2026-12-17 19:48:13.823467",
    "best_px": 339.25,
    "worst_px": 355.0,
    "mfe_R": 1.658,
@@ -6729,8 +6729,8 @@
    "date": "2026-12-11",
    "uhi": 127697.0,
    "ulo": 124277.0,
-   "ulast": 125850.0,
-   "uat": "2026-12-17 19:47:01.817957",
+   "ulast": 125900.0,
+   "uat": "2026-12-17 19:48:13.823467",
    "best_px": 124277.0,
    "worst_px": 127841.0,
    "mfe_R": 1.025,
@@ -6848,7 +6848,7 @@
    "uhi": 351.3,
    "ulo": 339.25,
    "ulast": 350.15,
-   "uat": "2026-12-17 19:47:01.817957",
+   "uat": "2026-12-17 19:48:13.823467",
    "best_px": 339.25,
    "worst_px": 351.3,
    "mfe_R": 0.482,
@@ -7135,20 +7135,25 @@
    "lot": 1250,
    "mult": 1250,
    "time": "2026-12-16 15:02:01.507896",
-   "status": "OPEN",
+   "status": "CLOSED",
    "date": "2026-12-16",
    "uhi": 370.9,
    "ulo": 341.2,
    "ulast": 341.4,
    "uat": "2026-12-17 19:47:01.817957",
    "best_px": 372.2,
-   "worst_px": 341.5,
+   "worst_px": 341.2,
    "mfe_R": 0.481,
-   "mae_R": -0.981,
+   "mae_R": -0.995,
    "excursion_measure": "15-min candle highs/lows",
    "excursion_upd": "2026-12-17 19:30:00",
    "t1_hit": false,
-   "stop_touched": false
+   "stop_touched": false,
+   "exit": 341.1,
+   "note": "stop-loss",
+   "closed": "2026-12-17 19:48:13.823467",
+   "hi": 341.1,
+   "lo": 341.1
   },
   {
    "key": "SUNPHARMA|1dSTK|2026-12-16 09:15:00",
@@ -10825,29 +10830,6 @@
     "shadow": true
    },
    {
-    "name": "NATURALGAS",
-    "ex": "MCX",
-    "token": "578249",
-    "contract": "NATURALGAS28DEC26FUT",
-    "expiry": "2026-12-28",
-    "side": "BUY",
-    "entry": 362.1,
-    "stop": 341.1,
-    "target": 487.5,
-    "risk": 21.0,
-    "tick": 0.1,
-    "mult": 1250,
-    "opened": "2026-12-16 15:02:01.507896",
-    "days": [
-     "2026-12-16",
-     "2026-12-17"
-    ],
-    "key": "RB|RB_MCX_2h_EMA921_BUY|NATURALGAS|2026-12-16 13:00:00",
-    "max_days": 7,
-    "tfl": "2-hour",
-    "rule": "RB_MCX_2h_EMA921_BUY"
-   },
-   {
     "name": "JIOFIN",
     "ex": "NFO",
     "token": "59007",
@@ -14280,6 +14262,33 @@
     "exit_reason": "stop-loss",
     "closed": "2026-12-17 19:17:02.315943",
     "result_R": -1.0
+   },
+   {
+    "name": "NATURALGAS",
+    "ex": "MCX",
+    "token": "578249",
+    "contract": "NATURALGAS28DEC26FUT",
+    "expiry": "2026-12-28",
+    "side": "BUY",
+    "entry": 362.1,
+    "stop": 341.1,
+    "target": 487.5,
+    "risk": 21.0,
+    "tick": 0.1,
+    "mult": 1250,
+    "opened": "2026-12-16 15:02:01.507896",
+    "days": [
+     "2026-12-16",
+     "2026-12-17"
+    ],
+    "key": "RB|RB_MCX_2h_EMA921_BUY|NATURALGAS|2026-12-16 13:00:00",
+    "max_days": 7,
+    "tfl": "2-hour",
+    "rule": "RB_MCX_2h_EMA921_BUY",
+    "exit": 341.1,
+    "exit_reason": "stop-loss",
+    "closed": "2026-12-17 19:48:13.823467",
+    "result_R": -1.0
    }
   ],
   "last": {
@@ -14588,24 +14597,24 @@
   "n": 4
  },
  "scan": {
-  "seq": 1887,
-  "started": "2026-12-17 19:47:01.817957",
-  "finished": "2026-12-17 19:47:11.330837",
-  "seconds": 9,
+  "seq": 1888,
+  "started": "2026-12-17 19:48:13.823467",
+  "finished": "2026-12-17 19:48:46.337864",
+  "seconds": 32,
   "status": "SUCCESS",
-  "note": "api requests 3 ok 3 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 0",
+  "note": "api requests 19 ok 19 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 1",
   "api": {
-   "calls": 3,
-   "ok": 3,
+   "calls": 19,
+   "ok": 19,
    "rate_limited": 0,
    "skipped": 0,
    "deadline_skips": 0,
    "failed": 0,
    "mem_hits": 0,
-   "disk_hits": 16
+   "disk_hits": 11
   },
   "errors": 0,
-  "messages": 0
+  "messages": 1
  },
  "paper": {
   "E_BUY_v1": {
@@ -26108,7 +26117,7 @@
    ],
    "2026-12-17": [
     "NATURALGAS28DEC26FUT",
-    26446250.0
+    26410000.0
    ]
   },
   "GOLD": {
@@ -26134,7 +26143,7 @@
    ],
    "2026-12-17": [
     "GOLD05FEB27FUT",
-    12918.0
+    12917.0
    ]
   },
   "SILVER": {
@@ -26160,7 +26169,7 @@
    ],
    "2026-12-17": [
     "SILVER05MAR27FUT",
-    531570.0
+    531840.0
    ]
   },
   "COPPER": {
@@ -26975,12 +26984,6 @@
  "health": {
   "api": [
    {
-    "t": "2026-12-17 18:47:01.934418",
-    "calls": 25,
-    "refused": 1,
-    "skipped": 0
-   },
-   {
     "t": "2026-12-17 19:02:02.325803",
     "calls": 7,
     "refused": 0,
@@ -27001,6 +27004,12 @@
    {
     "t": "2026-12-17 19:47:01.817957",
     "calls": 3,
+    "refused": 0,
+    "skipped": 0
+   },
+   {
+    "t": "2026-12-17 19:48:13.823467",
+    "calls": 19,
     "refused": 0,
     "skipped": 0
    }
