@@ -72,10 +72,20 @@ def gift_nifty(get=None):
     """(last price, time text) of GIFT Nifty from nseindia.com market status, or None."""
     try:
         if get is None:
+            import time
             from curl_cffi import requests as cr
-            s = cr.Session(impersonate="chrome")
-            s.get("https://www.nseindia.com/", timeout=20)
-            j = s.get("https://www.nseindia.com/api/marketStatus", timeout=20).json()
+            j = None
+            for i in range(4):                                          # the NSE site sometimes answers with an empty page
+                try:
+                    s = cr.Session(impersonate="chrome")
+                    s.get("https://www.nseindia.com/", timeout=20)
+                    j = s.get("https://www.nseindia.com/api/marketStatus", timeout=20).json()
+                    if (j.get("giftnifty") or {}).get("LASTPRICE"):
+                        break
+                except Exception as e:                                   # noqa: BLE001
+                    print("premarket gift nifty try", i + 1, e)
+                time.sleep(5 * (i + 1))
+            j = j or {}
         else:
             j = get()
         g = j.get("giftnifty") or {}
