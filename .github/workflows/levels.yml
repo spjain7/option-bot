@@ -4,23 +4,25 @@ name: Key levels cards (Telegram; info only, no calls)
 # morning (~07:47 IST, before the 09:00 MCX open). Reads the exchange bhavcopies saved by nse-bhav.yml / mcx-bhav.yml (plus a
 # fresh fetch as a fallback); never writes any branch. alerts/levels.py skips if the needed day's file is missing.
 on:
-  # GitHub often drops or delays scheduled runs, so each card has several tries; a marker on the branch "levels-sent"
-  # makes sure only the first successful try sends.
+  # 17-Dec-2026 (owner): all cards at 08:00 IST, centred on the expected open – GIFT Nifty for the index cards, $ prices
+  # (COMEX / NYMEX x USD/INR) for MCX – because prices often move overnight and evening levels went stale.
+  # GitHub often drops or delays scheduled runs, so there are retries; a marker on the branch "levels-sent" makes sure
+  # only the first successful try sends.
   schedule:
-    - cron: "27 15 * * 1-5"          # 20:57 IST Mon-Fri  -> NIFTY / BANKNIFTY / FINNIFTY for the next session
-    - cron: "43 15 * * 1-5"          # 21:13 IST retry
-    - cron: "11 16 * * 1-5"          # 21:41 IST retry
-    - cron: "53 16 * * 1-5"          # 22:23 IST retry
-    - cron: "17 2 * * 1-5"           # 07:47 IST Mon-Fri  -> MCX commodities for today
-    - cron: "33 2 * * 1-5"           # 08:03 IST retry
-    - cron: "49 2 * * 1-5"           # 08:19 IST retry
-    - cron: "7 3 * * 1-5"            # 08:37 IST retry
+    - cron: "30 2 * * 1-5"           # 08:00 IST Mon-Fri  -> index + MCX cards for today
+    - cron: "42 2 * * 1-5"           # 08:12 IST retry
+    - cron: "56 2 * * 1-5"           # 08:26 IST retry
+    - cron: "12 3 * * 1-5"           # 08:42 IST retry (still before the 09:00 MCX / 09:15 NSE open)
   workflow_dispatch:
     inputs:
       seg:
-        description: "nse or mcx"
+        description: "nse, mcx or both"
         required: true
-        default: "nse"
+        default: "both"
+      dry:
+        description: "print only, do not send"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -29,18 +31,20 @@ jobs:
   run:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    strategy:
+      max-parallel: 1                # the two segments save their sent markers one after the other
+      fail-fast: false
+      matrix:
+        seg: ${{ fromJSON((github.event_name == 'schedule' || inputs.seg == 'both') && '["nse","mcx"]' || format('["{0}"]', inputs.seg)) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
-      - run: pip install pandas requests curl_cffi
+      - run: pip install pandas requests curl_cffi yfinance
       - name: Which segment
         id: seg
         run: |
-          s="${{ github.event.inputs.seg }}"
-          # scheduled: decide by the IST clock (GitHub can start runs hours late): afternoon/evening = index, else MCX
-          if [ -z "$s" ]; then h=$(TZ=Asia/Kolkata date +%-H); [ "$h" -ge 12 ] && s=nse || s=mcx; fi
-          echo "seg=$s" >> "$GITHUB_OUTPUT"; echo "segment: $s"
+          echo "seg=${{ matrix.seg }}" >> "$GITHUB_OUTPUT"; echo "segment ${{ matrix.seg }}"
       - name: NSE files
         if: steps.seg.outputs.seg == 'nse'
         run: |
@@ -62,7 +66,8 @@ jobs:
           ls /tmp/sent | tail -3
       - name: Send levels
         env:
-          LEVELS_TELEGRAM: "1"
+          LEVELS_TELEGRAM: ${{ inputs.dry && '0' || '1' }}
+          LEVELS_PREMARKET: "1"
           LEVELS_DIR: /tmp/lv
           LEVELS_SENT_DIR: ${{ github.event_name == 'schedule' && '/tmp/sent' || '' }}   # manual run = intentional resend
           LEVELS_STRICT: ${{ github.event_name == 'schedule' && '1' || '0' }}
