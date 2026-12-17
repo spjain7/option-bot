@@ -313,9 +313,12 @@ def day_levels(L, k=2):
     Z = zones(L); res = []
     for side, reach in ((1, reach_up), (-1, reach_dn)):
         c = sorted([z for z in Z if (z["top"] - r) * side > 0.15 * a], key=lambda z: abs(z["top"] - r))   # skip levels at the close
-        inr = [z for z in c if abs(z["top"] - r) <= reach] or c[:1]
+        inr = [z for z in c if abs(z["top"] - r) <= reach]               # only levels a normal day can reach
         if len(inr) < k:
-            inr += [z for z in c if reach < abs(z["top"] - r) <= 2 * reach][:k - len(inr)]
+            inr += [z for z in c if reach < abs(z["top"] - r) <= 1.3 * reach][:k - len(inr)]
+        if not inr:                                                       # nothing near (e.g. after a gap): normal-day edge
+            q = (P.get("up_q") if side > 0 else P.get("dn_q")) or [0.6]
+            inr = [{"top": r + side * q[0] * a, "labels": [], "score": 0}]
         pick_ = inr[:1]
         for z in sorted(inr[1:], key=lambda z: -z["score"]):
             if len(pick_) < k and all(abs(z["top"] - y["top"]) >= 0.25 * a for y in pick_):
@@ -356,16 +359,14 @@ def card(L):
     up, dn = day_levels(L); D = L["day"]; P = profile(L["sym"]) or {}; a = L.get("atr") or r * 0.01
     lo_, hi_ = (r - P["dn_q"][0] * a, r + P["up_q"][0] * a) if P else (None, None)
     cap = lambda s_: s_[0].upper() + s_[1:]  # noqa: E731
-    out = [f"{ICON.get(L['sym'], '📈')} {L['sym']} Fut · {L['for']:%a %d-%b}", f"Fut close {f(c0)} (not spot)"]
-    if L.get("adj_note"):
-        out.append(f"🌏 {L['adj_note']}" + (f" → open ~{f(r)}" if L.get("adj") else " – levels from last close"))
+    out = [f"{ICON.get(L['sym'], '📈')} {L['sym']} Fut · {L['for']:%a %d-%b}"]
+    if L.get("adj"):                                                      # owner 17-Dec: one plain line, no "spot", no yday H/L
+        out.append(f"Close {f(c0)} → Expected open ~{f(r)} ({L['adj_note']})")
+    elif L.get("adj_note"):
+        out.append(f"Close {f(c0)} ({L['adj_note']})")
+    else:
+        out.append(f"Close {f(c0)}")
     y = L.get("yday")
-    if y:
-        # 2012-26 daily, 10 instruments: after an inside day the next day breaks its high or low 93 % of the time (85 % other
-        # days); after an outside day only 76 % – it tends to stay inside.
-        note = {"inside": f" – inside day, break of {f(y['H'])} or {f(y['L'])} likely",
-                "outside": " – outside day, range day likely"}.get(y["kind"], "")
-        out.append(f"{y['date']:%a %d-%b}: H {f(y['H'])} · L {f(y['L'])}{note}")
     out.append("")
     out += [f"🔴 {f(z['top'])}  {cap(_role(z, L))}" for z in up[::-1]] or ["🔴 –"]
     out += [f"━━ {'~open ' if L.get('adj') else ''}{f(r)} ━━"]

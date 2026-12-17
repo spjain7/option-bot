@@ -53,17 +53,17 @@ def mcx_moves(names, asof, bars=_bars):
         print("premarket fx:", e); fx = None
     for n in names:
         if n not in DOLLAR:
-            out[n] = (None, "no $ price for this metal"); continue
+            out[n] = (None, "no $ price, levels from close"); continue
         tk, word = DOLLAR[n]
         try:
             m = move_since(bars(tk), t0)
         except Exception as e:                                           # noqa: BLE001
             print("premarket", tk, e); m = None
         if not m:
-            out[n] = (None, f"{word} price not available"); continue
+            out[n] = (None, f"{word} price not available, levels from close"); continue
         r = fx[0] if fx else 0.0
         tot = (1 + m[0]) * (1 + r) - 1
-        txt = f"{word} {m[0] * 100:+.1f}%" + (f", rupee {r * 100:+.1f}%" if fx and abs(r) >= 0.0005 else "") + " since MCX close"
+        txt = f"{word} {m[0] * 100:+.1f}%" + (f", rupee {r * 100:+.1f}%" if fx and abs(r) >= 0.0005 else "")
         out[n] = (tot, txt)
     return out
 
@@ -89,7 +89,7 @@ def index_moves(names, nifty_close, gift=gift_nifty):
     """{sym: (move, text)} from GIFT Nifty vs the NIFTY futures close."""
     g = gift()
     if not g or not nifty_close:
-        return {n: (None, "GIFT Nifty not available") for n in names}
+        return {n: (None, "GIFT Nifty not available, levels from close") for n in names}
     m = g[0] / nifty_close - 1
     if abs(m) > MAX_MOVE:
         return {n: (None, "GIFT Nifty price looks wrong, not used") for n in names}
@@ -97,7 +97,7 @@ def index_moves(names, nifty_close, gift=gift_nifty):
     out = {}
     for n in names:
         if n == "NIFTY":
-            out[n] = (m, f"GIFT Nifty {g[0]:,.0f} ({pts:+,.0f} vs close)")
+            out[n] = (m, f"GIFT Nifty {pts:+,.0f}")
         else:
-            out[n] = (m, f"GIFT Nifty {m * 100:+.1f}% vs close (same move assumed)")
+            out[n] = (m, f"GIFT Nifty {m * 100:+.1f}%")
     return out

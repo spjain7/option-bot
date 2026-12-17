@@ -34,7 +34,7 @@ def fake(tk):
 
 
 mv = pm.mcx_moves(["GOLD", "ZINC", "SILVER"], d, bars=fake)
-check(abs(mv["GOLD"][0] - 0.01) < 1e-9 and "COMEX gold +1.0%" in mv["GOLD"][1], "gold +1% since MCX close")
+check(abs(mv["GOLD"][0] - 0.01) < 1e-9 and mv["GOLD"][1] == "COMEX gold +1.0%", "gold +1% since MCX close")
 check(mv["ZINC"][0] is None and mv["SILVER"][0] is None, "no $ price → no adjustment")
 
 
@@ -44,7 +44,7 @@ def jump(tk):
 
 check(pm.mcx_moves(["GOLD"], d, bars=jump)["GOLD"][0] is None, "move above 8% ignored (bad tick / roll)")
 im = pm.index_moves(["NIFTY", "BANKNIFTY"], 26000.0, gift=lambda: (26130.0, "17-Dec 08:00"))
-check(abs(im["NIFTY"][0] - 0.005) < 1e-9 and "+130 vs close" in im["NIFTY"][1], "GIFT Nifty +130 vs close")
+check(abs(im["NIFTY"][0] - 0.005) < 1e-9 and im["NIFTY"][1] == "GIFT Nifty +130", "GIFT Nifty +130 vs close")
 check(pm.index_moves(["NIFTY"], 26000.0, gift=lambda: None)["NIFTY"][0] is None, "GIFT missing → last close")
 check(pm.gift_nifty(get=lambda: {"giftnifty": {"LASTPRICE": "26,130.5", "TIMESTMP": "x"}})[0] == 26130.5, "GIFT feed parsed")
 
@@ -52,9 +52,11 @@ check(pm.gift_nifty(get=lambda: {"giftnifty": {"LASTPRICE": "26,130.5", "TIMESTM
 from alerts import levels as lv  # noqa: E402
 L = {"sym": "NIFTY", "expiry": pd.Timestamp("2026-12-29"), "asof": d, "for": dt.date(2026, 12, 17), "close": 26000.0, "atr": 200.0,
      "day": lv.piv(26100, 25900, 26000), "yday": {"date": d, "H": 26100.0, "L": 25900.0, "kind": ""},
-     "adj": 26150.0, "adj_note": "GIFT Nifty 26,150 (+150 vs close)"}
+     "adj": 26150.0, "adj_note": "GIFT Nifty +150"}
 c = lv.card(L)
-check("🌏 GIFT Nifty 26,150 (+150 vs close) → open ~26,150" in c, "8 am line on card")
+check("Close 26,000 → Expected open ~26,150 (GIFT Nifty +150)" in c and "not spot" not in c and "H 26,100" not in c, "one plain open line, no spot / yday H-L")
+up, dn = lv.day_levels({**L, "close": 26150.0})
+check(all(abs(z["top"] - 26150) <= 3 * 200 for z in up + dn), "levels stay near the open")
 check("~open 26,150" in c and "Opening above yesterday's high 26,100" in c, "levels centred on expected open")
 src = open(pm.__file__).read().lower()
 check(not any(w in src for w in ("placeorder", "place_order", "smartapi", "kite")), "info only – no broker / order code")
