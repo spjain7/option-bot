@@ -1405,37 +1405,97 @@
   ],
   "last_candidates": [
    {
-    "symbol": "INOXINDIA",
-    "score": 75,
-    "close": 2686.4,
-    "day": "2026-12-17"
+    "symbol": "ANANDRATHI",
+    "score": 77,
+    "close": 2370.0,
+    "day": "2026-11-05"
    },
    {
-    "symbol": "POONAWALLA",
-    "score": 62,
-    "close": 536.15,
-    "day": "2026-12-17"
+    "symbol": "PARAGMILK",
+    "score": 70,
+    "close": 323.75,
+    "day": "2026-11-05"
    },
    {
-    "symbol": "GREAVESCOT",
-    "score": 42,
-    "close": 380.0,
-    "day": "2026-12-17"
+    "symbol": "INDIGO",
+    "score": 57,
+    "close": 5420.0,
+    "day": "2026-11-05"
    },
    {
-    "symbol": "ZYDUSLIFE",
+    "symbol": "LUMAXTECH",
+    "score": 48,
+    "close": 2255.8,
+    "day": "2026-11-05"
+   },
+   {
+    "symbol": "UNOMINDA",
+    "score": 47,
+    "close": 1335.0,
+    "day": "2026-11-05"
+   },
+   {
+    "symbol": "BALKRISIND",
+    "score": 45,
+    "close": 2401.9,
+    "day": "2026-11-05"
+   },
+   {
+    "symbol": "JSWSTEEL",
+    "score": 45,
+    "close": 1355.6,
+    "day": "2026-11-05"
+   },
+   {
+    "symbol": "TATAELXSI",
+    "score": 45,
+    "close": 3920.0,
+    "day": "2026-11-05"
+   },
+   {
+    "symbol": "ITCHOTELS",
+    "score": 45,
+    "close": 176.53,
+    "day": "2026-11-05"
+   },
+   {
+    "symbol": "AUROPHARMA",
+    "score": 38,
+    "close": 1785.0,
+    "day": "2026-11-05"
+   },
+   {
+    "symbol": "MOTILALOFS",
+    "score": 38,
+    "close": 1095.0,
+    "day": "2026-11-05"
+   },
+   {
+    "symbol": "ICICIBANK",
     "score": 35,
-    "close": 1333.5,
-    "day": "2026-12-17"
+    "close": 1500.0,
+    "day": "2026-11-05"
    },
    {
-    "symbol": "LUPIN",
-    "score": 30,
-    "close": 2202.1,
-    "day": "2026-12-17"
+    "symbol": "HDFCBANK",
+    "score": 26,
+    "close": 760.0,
+    "day": "2026-11-05"
+   },
+   {
+    "symbol": "FORCEMOT",
+    "score": 26,
+    "close": 18382.0,
+    "day": "2026-11-05"
+   },
+   {
+    "symbol": "ULTRACEMCO",
+    "score": 25,
+    "close": 12250.0,
+    "day": "2026-11-05"
    }
   ],
-  "asof": "2026-12-17",
+  "asof": "2026-11-05",
   "last_candidates_by_setup": {
    "HI52VOL": [
     {
@@ -1449,13 +1509,7 @@
      "day": "2026-12-04"
     }
    ],
-   "MOMBURST": [
-    {
-     "symbol": "INOXINDIA",
-     "close": 2686.4,
-     "day": "2026-12-17"
-    }
-   ]
+   "MOMBURST": []
   },
   "skipped_limit": [
    {
@@ -1542,18 +1596,43 @@
     "symbol": "INOXINDIA",
     "setup": "MOMBURST",
     "day": "2026-12-17"
+   },
+   {
+    "symbol": "ANANDRATHI",
+    "setup": "BO50",
+    "day": "2026-11-05"
    }
   ]
  },
- "processed": "2026-12-17",
+ "processed": "2026-11-05",
  "dip": {
   "pending": [],
   "open": [],
   "closed": [],
-  "seen": [],
-  "paper_open": [],
+  "seen": [
+   "INE208A01029|2026-11-05"
+  ],
+  "paper_open": [
+   {
+    "key": "INE208A01029",
+    "symbol": "ASHOKLEY",
+    "rule": "S2",
+    "day": "2026-11-05",
+    "close": 170.21,
+    "atr": 5.23,
+    "dev": 0.1038261997405967,
+    "down": 4.0,
+    "rsi": 94.8,
+    "paper_reason": "paper rule"
+   }
+  ],
   "paper_closed": [],
-  "last_found": [],
-  "asof": "2026-12-17"
+  "last_found": [
+   {
+    "symbol": "ASHOKLEY",
+    "rule": "S2"
+   }
+  ],
+  "asof": "2026-11-05"
  }
 }
