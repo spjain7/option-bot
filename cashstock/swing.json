@@ -1,5 +1,36 @@
 {
- "pending": [],
+ "pending": [
+  {
+   "key": "INE0BWX01014",
+   "setup": "W_HI52_DP",
+   "symbol": "AETHER",
+   "day": "2026-12-18",
+   "close": 2015.6,
+   "atr": 156.91,
+   "turnover_cr": 45.8,
+   "segment": "cash-only",
+   "low": 1865.5,
+   "lvl": null,
+   "dp": 50.3,
+   "dpx": 1.28,
+   "rs": 0.927
+  },
+  {
+   "key": "INE208C01025",
+   "setup": "W_HI52_DP",
+   "symbol": "AEGISLOG",
+   "day": "2026-12-18",
+   "close": 1468.6,
+   "atr": 139.08,
+   "turnover_cr": 108.4,
+   "segment": "cash-only",
+   "low": 1334.7,
+   "lvl": null,
+   "dp": 42.2,
+   "dpx": 1.28,
+   "rs": 0.969
+  }
+ ],
  "open": [
   {
    "key": "INE511C01022",
@@ -22,9 +53,9 @@
    "target": 858.32,
    "t1": 633.44,
    "half_done": false,
-   "hi": 539.35,
+   "hi": 544.5,
    "lo": 488.35,
-   "checked": "2026-12-17",
+   "checked": "2026-12-18",
    "version": "cash-swing-0.1 (weekly retest+delivery, weekly 52w+delivery, monthly ATH confirmed)"
   },
   {
@@ -48,9 +79,9 @@
    "target": 753.98,
    "t1": 602.66,
    "half_done": false,
-   "hi": 572.0,
+   "hi": 581.3,
    "lo": 507.75,
-   "checked": "2026-12-17",
+   "checked": "2026-12-18",
    "version": "cash-swing-0.1 (weekly retest+delivery, weekly 52w+delivery, monthly ATH confirmed)"
   },
   {
@@ -76,7 +107,7 @@
    "half_done": false,
    "hi": 5822.0,
    "lo": 5429.0,
-   "checked": "2026-12-17",
+   "checked": "2026-12-18",
    "version": "cash-swing-0.1 (weekly retest+delivery, weekly 52w+delivery, monthly ATH confirmed)"
   },
   {
@@ -102,7 +133,7 @@
    "half_done": false,
    "hi": 1277.0,
    "lo": 1176.6,
-   "checked": "2026-12-17",
+   "checked": "2026-12-18",
    "version": "cash-swing-0.1 (weekly retest+delivery, weekly 52w+delivery, monthly ATH confirmed)"
   },
   {
@@ -126,9 +157,9 @@
    "target": 724.22,
    "t1": 518.54,
    "half_done": false,
-   "hi": 501.8,
+   "hi": 551.95,
    "lo": 391.0,
-   "checked": "2026-12-17",
+   "checked": "2026-12-18",
    "version": "cash-swing-0.1 (weekly retest+delivery, weekly 52w+delivery, monthly ATH confirmed)"
   },
   {
@@ -154,7 +185,7 @@
    "half_done": false,
    "hi": 1013.4,
    "lo": 950.6,
-   "checked": "2026-12-17",
+   "checked": "2026-12-18",
    "version": "cash-swing-0.1 (weekly retest+delivery, weekly 52w+delivery, monthly ATH confirmed)"
   },
   {
@@ -178,9 +209,9 @@
    "target": 176.47,
    "t1": 134.83,
    "half_done": false,
-   "hi": 123.0,
+   "hi": 124.63,
    "lo": 112.52,
-   "checked": "2026-12-17",
+   "checked": "2026-12-18",
    "version": "cash-swing-0.1 (weekly retest+delivery, weekly 52w+delivery, monthly ATH confirmed)"
   }
  ],
@@ -257,13 +288,18 @@
   "INE301A01014|2026-11-27|W_HI52_DP",
   "INE0M4D01010|2026-12-04|W_RETEST_DP",
   "INE073K01018|2026-12-04|W_RETEST_DP",
-  "INE784R01023|2026-12-04|W_HI52_DP"
+  "INE784R01023|2026-12-04|W_HI52_DP",
+  "INE0BWX01014|2026-12-18|W_HI52_DP",
+  "INE208C01025|2026-12-18|W_HI52_DP"
  ],
  "last_candidates": {
   "W_RETEST_DP": [],
-  "W_HI52_DP": []
+  "W_HI52_DP": [
+   "AETHER",
+   "AEGISLOG"
+  ]
  },
- "lowdp_day": "2026-11-05",
- "asof": "2026-11-05",
- "processed": "2026-11-05"
+ "lowdp_day": "2026-12-18",
+ "asof": "2026-12-18",
+ "processed": "2026-12-18"
 }
