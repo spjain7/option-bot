@@ -1,20 +1,20 @@
 {
- "seq": 2001,
- "started": "2026-12-21 16:02:01.627203",
- "finished": "2026-12-21 16:19:01.591788",
- "seconds": 1019,
+ "seq": 2002,
+ "started": "2026-12-21 16:32:02.000902",
+ "finished": "2026-12-21 16:42:12.471004",
+ "seconds": 610,
  "status": "RATE_LIMITED",
- "note": "api requests 113 ok 66 rate-limited 47 skipped 2 (budget 0) failed 4 \u00b7 errors 0 \u00b7 messages 4",
+ "note": "api requests 101 ok 65 rate-limited 27 skipped 0 (budget 0) failed 1 \u00b7 errors 0 \u00b7 messages 2",
  "api": {
-  "calls": 113,
-  "ok": 66,
-  "rate_limited": 47,
-  "skipped": 2,
+  "calls": 101,
+  "ok": 65,
+  "rate_limited": 27,
+  "skipped": 0,
   "deadline_skips": 0,
-  "failed": 4,
+  "failed": 1,
   "mem_hits": 4,
-  "disk_hits": 202
+  "disk_hits": 174
  },
  "errors": 0,
- "messages": 4
+ "messages": 2
 }
