@@ -774,7 +774,7 @@
   ]
  },
  "day": {
-  "date": "2026-12-19",
+  "date": "2026-12-21",
   "alerts": 0,
   "watches": 0,
   "startup_sent": false,
@@ -14924,21 +14924,24 @@
    "westofsuezbrentlsgocracksextendrallyonhormuzattacksquantumcommodityintelligence",
    "naturalgaswtioilbrentoilforecastsoilsoarsasiranattacksanothervesselinhormuzfxemp",
    "westofsuezbrenttests90bonhormuzattacksquantumcommodityintelligence",
-   "oilpriceforecastwti803685andbrent884793upsidetargetson8iraniantankerstrikestradi"
+   "oilpriceforecastwti803685andbrent884793upsidetargetson8iraniantankerstrikestradi",
+   "oilpricesriseonsupplyworriesstokedbymiddleeastattacksinvestify",
+   "goldratetodayinalwar21stdecember20262224carattodaysgoldpriceinalwarbusinesstoday",
+   "4300areaxagusdretainsgainsdespitehawkishfedoutlooksilverpriceforecastwwwtmgmcom"
   ],
-  "day": "2026-12-19",
-  "n": 2
+  "day": "2026-12-21",
+  "n": 3
  },
  "scan": {
-  "seq": 1971,
-  "started": "2026-12-19 00:19:39.360099",
-  "finished": "2026-12-19 00:19:49.258821",
-  "seconds": 9,
+  "seq": 1972,
+  "started": "2026-12-21 08:42:21.464432",
+  "finished": "2026-12-21 08:49:02.631849",
+  "seconds": 401,
   "status": "SUCCESS",
-  "note": "api requests 0 ok 0 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 0",
+  "note": "api requests 346 ok 337 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 4",
   "api": {
-   "calls": 0,
-   "ok": 0,
+   "calls": 346,
+   "ok": 337,
    "rate_limited": 0,
    "skipped": 0,
    "deadline_skips": 0,
@@ -14947,7 +14950,7 @@
    "disk_hits": 0
   },
   "errors": 0,
-  "messages": 0
+  "messages": 4
  },
  "paper": {
   "E_BUY_v1": {
@@ -27179,32 +27182,8 @@
  "health": {
   "api": [
    {
-    "t": "2026-12-18 23:32:02.479021",
-    "calls": 3,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-18 23:47:01.624321",
-    "calls": 3,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-19 00:02:01.715718",
-    "calls": 0,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-19 00:17:01.654213",
-    "calls": 0,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-19 00:19:39.360099",
-    "calls": 0,
+    "t": "2026-12-21 08:42:21.464432",
+    "calls": 346,
     "refused": 0,
     "skipped": 0
    }
@@ -27215,8 +27194,8 @@
   "slow_runs": 0,
   "ws_miss": 0,
   "hist_prefetch": {
-   "day": "2026-12-18",
-   "cached": 191,
+   "day": "2026-12-21",
+   "cached": 146,
    "total": 209
   },
   "prefetch_checked": "2026-12-18"
