@@ -396,7 +396,10 @@ def scan(api, master, now, state, only=None):
             frames[tf] = df.sort_values("time").drop_duplicates("time").reset_index(drop=True)
         if not c["is_front"] and c.get("prev_token") and "1h" in frames:   # on next month's contract: join the older history
             try:
-                fr_ = api.candles(ex, c["prev_token"], "ONE_HOUR", now - pd.Timedelta(days=400), now)
+                # 22-Dec: the expiring contract's history only matters BEFORE the switch day, so its bars before today are
+                # fetched once per day (disk copy shared by the job) instead of 400 days of hourly bars in every 15-min scan
+                fr_ = (api._day_hist("candles", ex, c["prev_token"], "ONE_HOUR", now - pd.Timedelta(days=400), now.normalize())
+                       if hasattr(api, "_day_hist") else api.candles(ex, c["prev_token"], "ONE_HOUR", now - pd.Timedelta(days=400), now))
                 st_, sw_, gap_ = stitch_prev(frames["1h"], fr_)
                 if sw_ is not None:
                     frames["1h"] = st_

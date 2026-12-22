@@ -272,6 +272,9 @@ class Angel:
         print(f"[angel-stats] API requests={s['calls']} ok={s['ok']} rate-limited={s['rate_limited']} skipped(blocked)={s['skipped']} pace candle/quote={self.pace('hist'):.2f}/{self.pace('quote'):.2f}s "
               f"cache hits memory/disk={s['mem_hits']}/{s['disk_hits']} | skipped after time budget={s['deadline_skips']} failed after retries={s['failed']} | requests by all engines of this job in the last 60 min={hour} "
               f"(community-reported Angel cap for candles: ~5000/h)")
+        bk = s.get("by_kind") or {}
+        if bk:
+            print("[angel-calls] " + " | ".join(f"{k} {v}" for k, v in sorted(bk.items(), key=lambda x: -x[1])[:8]))
         be = s.get("by_endpoint") or {}
         if be:
             print("[angel-endpoints] " + " | ".join(
@@ -286,6 +289,7 @@ class Angel:
 
     def _call(self, fn, *a, retries=3):
         self._cache = getattr(self, "_cache", {})
+        self._last_err = ""
         key = (fn.__name__, repr(a))
         if key in self._cache:                       # same request twice in one run -> reuse
             self.stats["mem_hits"] += 1
@@ -300,6 +304,12 @@ class Angel:
             self._wait(self.pace("hist"))
             self._count()
             ep = getattr(fn, "__name__", "?")
+            try:                                     # 22-Dec: which requests use the Angel quota (endpoint / exchange / interval)
+                p0 = a[0] if a and isinstance(a[0], dict) else {}
+                k_ = f"{ep}:{p0.get('exchange', '?')}:{p0.get('interval', '?')}"
+                self.stats.setdefault("by_kind", {})[k_] = self.stats.setdefault("by_kind", {}).get(k_, 0) + 1
+            except Exception:
+                pass
             try:
                 r = fn(*a)
             except Exception as e:                   # rate limit shows up as a non-JSON reply
@@ -323,6 +333,7 @@ class Angel:
                 continue
             if r and any(k in f"{r.get('message', '')} {r.get('errorcode', '')}".upper() for k in self.TOKEN_ERRORS) and self._relogin():
                 continue                             # 10-Nov: shared session no longer valid -> fresh login, retry
+            self._last_err = str((r or {}).get("errorcode") or "")
             break                                    # real "bad request / no data" -> don't retry
         else:
             self.stats["failed"] += 1                # every retry refused / errored: this data is MISSING for the scan
@@ -573,15 +584,29 @@ class Angel:
         Returns the same frame shape as oi_history (time, oi) or None. fetch=False -> cache only."""
         day0 = pd.Timestamp(now).normalize()
         f = self._dir / f"oid_{exch}_{token}_{day0:%Y%m%d}.pkl"
+        bad = self._dir / f"oid_{exch}_{token}_{day0:%Y%m%d}.ab1012"
         hist = None
         try:
             hist = pd.read_pickle(f)
             self.stats["disk_hits"] += 1
         except Exception:
-            if not fetch:
+            if not fetch or bad.exists():            # Angel already refused this series today as a bad request
                 return None
-            hist = self._oi_rest(exch, token, "ONE_DAY", day0 - pd.Timedelta(days=days), day0 - pd.Timedelta(minutes=1))
+            # 22-Dec: after the monthly roll the next-month contract is younger than `days`; Angel answers AB1012 ("Invalid
+            # Bad Request") when fromdate is before the listing, and the stock got NO OI (OI-breakout calls skipped) while the
+            # same failing request was repeated every scan. Shorter windows are tried; a refused series is not asked again today.
+            for dd in sorted({days, 40, 25, 15}, reverse=True):
+                if dd > days:
+                    continue
+                hist = self._oi_rest(exch, token, "ONE_DAY", day0 - pd.Timedelta(days=dd), day0 - pd.Timedelta(minutes=1))
+                if hist is not None or getattr(self, "_last_err", "") != "AB1012":
+                    break
             if hist is None:
+                if getattr(self, "_last_err", "") == "AB1012":
+                    try:
+                        bad.write_text("AB1012")
+                    except Exception:
+                        pass
                 return None
             hist = hist[hist["time"] < day0]
             try:
