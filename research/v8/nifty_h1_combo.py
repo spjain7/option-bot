@@ -29,6 +29,8 @@ import pandas as pd
 from research.v8 import nifty_intraday as N
 from research.v8.nifty_h1_100 import hourly
 
+import os
+SYM = os.environ.get("H1_SYM", "NIFTY"); SCALE = {"NIFTY": 1.0, "BANKNIFTY": 2.3}[SYM]   # BANKNIFTY moves ~2.3x NIFTY points
 KS = (50, 60, 70, 80, 100, 150, 200)
 PICK = ("2023-03-01", "2025-06-30"); CHECK = ("2025-07-01", "2026-12-31")
 
@@ -47,12 +49,12 @@ def run(start="2023-03-01"):
     from research.qr8 import data as D
     D._gap_adjust = lambda d, *a, **k: d
     from research.v2 import untouched as U
-    d = U.load("NIFTY")[["time", "open", "high", "low", "close", "volume"]]
+    d = U.load(SYM)[["time", "open", "high", "low", "close", "volume"]]
     d = d[(d.close > 0)].reset_index(drop=True); d["day"] = d.time.dt.normalize()
     Dd = N.daily(d); rows = []; prevH = None
     import glob as _g
     fo = pd.concat([pd.read_parquet(f) for f in sorted(_g.glob("research/data/nse_fut/20*.parquet"))])
-    fo = fo[(fo.symbol == "NIFTY") & (fo.kind == "IDX")].copy(); fo["date"] = pd.to_datetime(fo.date)
+    fo = fo[(fo.symbol == SYM) & (fo.kind == "IDX")].copy(); fo["date"] = pd.to_datetime(fo.date)
     front = fo.sort_values(["date", "expiry"]).groupby("date").first().close
     oi = fo.groupby("date").oi.sum(); dpx = front.pct_change(); doi = oi.pct_change()
     OIK = {}
@@ -139,8 +141,8 @@ def run(start="2023-03-01"):
                 rvol = Hv[hb] / np.mean(vh[-20:]) if len(vh) >= 5 else np.nan
                 rows.append(dict(date=day, time=g.time.iloc[i].strftime("%H:%M"), setup=nm, side="BUY" if s > 0 else "SELL",
                                  entry=e, win=first(F, Ad, 100),
-                                 **{f"tF{k}": (int(np.argmax(F >= k)) if (F >= k).any() else 9999) for k in KS},
-                                 **{f"tA{k}": (int(np.argmax(Ad >= k)) if (Ad >= k).any() else 9999) for k in KS},
+                                 **{f"tF{k}": (int(np.argmax(F >= k * SCALE)) if (F >= k * SCALE).any() else 9999) for k in KS},
+                                 **{f"tA{k}": (int(np.argmax(Ad >= k * SCALE)) if (Ad >= k * SCALE).any() else 9999) for k in KS},
                                  hb=hb, max_up=F[-1], max_dn=Ad[-1], close_pts=(C[-1] - e) * s,
                                  f_trend="with" if np.nan_to_num(Dr.trend) == s else "against",
                                  f_vwap="right side" if (C[ve] - vw[ve]) * s > 0 else "wrong side",
@@ -156,7 +158,7 @@ def run(start="2023-03-01"):
         for hb_, v in enumerate(Hv):
             vol_by_hour.setdefault(hb_, []).append(v)
         prevH = H
-    T = pd.DataFrame(rows); T.to_csv(N.OUT / "nifty_h1_combo_calls.csv.gz", index=False)
+    T = pd.DataFrame(rows); T.to_csv(N.OUT / f"{SYM.lower()}_h1_combo_calls.csv.gz", index=False)
     return T
 
 
@@ -212,7 +214,8 @@ FOLDS = [("2023", "2023-03-01", "2023-12-31"), ("2024", "2024-01-01", "2024-12-3
 def pnl(x, tg, st):
     """net points per call with target tg / stop st (stop first on a tie), else close (clipped)."""
     tf, ta = x[f"tF{tg}"].to_numpy(), x[f"tA{st}"].to_numpy()
-    g = np.where((ta <= tf) & (ta < 9999), -st, np.where(tf < 9999, tg, np.clip(x.close_pts.to_numpy(), -st, tg)))
+    T_, S_ = tg * SCALE, st * SCALE                                   # target / stop in this index's points
+    g = np.where((ta <= tf) & (ta < 9999), -S_, np.where(tf < 9999, T_, np.clip(x.close_pts.to_numpy(), -S_, T_)))
     return g - (N.COST * x.entry.to_numpy() + 2 * N.SLIP)
 
 
@@ -260,8 +263,8 @@ def search_combo(T, seed=None):
 
 if __name__ == "__main__":
     import sys
-    T = pd.read_csv(N.OUT / "nifty_h1_combo_calls.csv.gz", parse_dates=["date"]) if "--reuse" in sys.argv else run()
-    S = search_combo(T); S.round(3).to_csv(N.OUT / "nifty_h1_combo_rules.csv.gz", index=False)
+    T = pd.read_csv(N.OUT / f"{SYM.lower()}_h1_combo_calls.csv.gz", parse_dates=["date"]) if "--reuse" in sys.argv else run()
+    S = search_combo(T); S.round(3).to_csv(N.OUT / f"{SYM.lower()}_h1_combo_rules.csv.gz", index=False)
     print(len(T), "calls;", len(S), "rules x exits tested;", int(S.every_year.sum()), "positive in every year")
     base = []
     for sd in range(3):
