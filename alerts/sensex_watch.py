@@ -167,45 +167,41 @@ def read_bias(c5, h1, atr, pdh, pdl, chain, now):
     return dict(side=side, score=sc, parts=parts, px=px, open=o, vwap=vwap, orh=orh, orl=orl, pdh=pdh, pdl=pdl, atr=atr, dtc=dtc)
 
 
-def message(b, chain, fut_sym, now, last_side):
-    hm = now.strftime("%H:%M")
-    late = now.hour * 60 + now.minute >= 14 * 60
-    head = {"CE": "🟢 CE side", "PE": "🔴 PE side", "WAIT": "⏸ WAIT – no clear side"}[b["side"]]
-    if last_side and last_side != b["side"]:
-        head += f"  (changed from {last_side})"
-    L = [f"📊 SENSEX {hm} · {head}",
-         f"Spot≈{b['px'] - b.get('basis', 0):,.0f} (fut − {b.get('basis', 0):,.0f}) · Fut {b['px']:,.0f} · open {b['open']:,.0f} · VWAP {b['vwap']:,.0f} · ORH/ORL {b['orh']:,.0f}/{b['orl']:,.0f}"]
-    if chain:
-        L.append(f"Chain: CE wall {chain['ce_wall']:,.0f} (resistance) · PE wall {chain['pe_wall']:,.0f} (support) · PCR {chain['pcr']}"
-                 f" · new OI near ATM: PE {chain['d_pe']:+,.0f} / CE {chain['d_ce']:+,.0f}")
-    sig = " ".join(f"{k} {'+' if v > 0 else '−' if v < 0 else '0'}" for k, v in b["parts"].items())
-    L.append(f"Score {b['score']:+d} ({sig})")
-    stop_pts = max(0.25 * b["atr"], 60)
-    if b["side"] == "CE":
-        L.append(f"Plan: CE {chain['atm']:,.0f} while fut holds above {max(b['vwap'], b['px'] - stop_pts):,.0f}; "
-                 f"next resistance {chain['ce_wall']:,.0f}" if chain else "Plan: CE side")
-    elif b["side"] == "PE":
-        L.append(f"Plan: PE {chain['atm']:,.0f} while fut stays below {min(b['vwap'], b['px'] + stop_pts):,.0f}; "
-                 f"next support {chain['pe_wall']:,.0f}" if chain else "Plan: PE side")
+def message(b, chain, fut_sym, now, last_side, expiry_day=True, first=False):
+    """Clean, phone-sized card. Option levels are in SPOT (strikes follow spot); futures levels in brackets / own line."""
+    bs = b.get("basis", 0.0)
+    sp = lambda f: f - bs                                                  # futures level -> spot level
+    n = lambda x: f"{x:,.0f}"
+    side, sc = b["side"], b["score"]
+    head = {"CE": "🟢 BUY CE", "PE": "🔴 BUY PE", "WAIT": "⏸ WAIT – no clear side"}[side]
+    chg = f" (was {last_side})" if last_side and last_side != side else ""
+    L = [f"📊 SENSEX {now:%H:%M}" + (" · expiry today" if expiry_day else ""),
+         f"{head} · score {sc:+d}/5{chg}", "",
+         f"Spot {n(sp(b['px']))} · Fut {n(b['px'])} (+{n(bs)})",
+         f"Today: open {n(sp(b['open']))} · VWAP {n(sp(b['vwap']))} · first-30-min range {n(sp(b['orl']))}–{n(sp(b['orh']))}", ""]
+    stop_f = b["px"] - max(0.2 * b["atr"], 50) if side == "CE" else b["px"] + max(0.2 * b["atr"], 50)
+    op = option_pick(side, chain, b, now)
+    if side in ("CE", "PE") and op:
+        tag = " 🔥🔥 can double" if op["gain"] >= 1 else " 🔥 40%+" if op["gain"] >= 0.4 else ""
+        L += [f"▶ Option: {n(op['k'])} {side} @ ₹{n(op['ltp'])} → ₹{n(op['prem_tgt'])} ({op['gain']:+.0%}){tag}",
+              f"   target spot {n(sp(op['tgt_fut']))} · exit if spot {'<' if side == 'CE' else '>'} {n(sp(op['stop_fut']))} (≈₹{n(op['prem_stop'])})"]
+    if side in ("CE", "PE"):
+        s = 1 if side == "CE" else -1
+        L.append(f"▶ Futures: {'BUY' if s > 0 else 'SELL'} {n(b['px'])} · SL {n(stop_f)} · TGT {n(b['px'] + s * 0.4 * b['atr'])}")
     else:
-        L.append(f"Plan: wait – CE above {max(b['orh'], b['vwap']):,.0f}, PE below {min(b['orl'], b['vwap']):,.0f}")
-    stop_f = b["px"] - max(0.2 * b["atr"], 50) if b["side"] == "CE" else b["px"] + max(0.2 * b["atr"], 50)
-    if b["side"] in ("CE", "PE"):
-        bs, s = ("BUY", 1) if b["side"] == "CE" else ("SELL", -1)
-        tgt_f = b["px"] + s * 0.4 * b["atr"]
-        L.append(f"Futures: {bs} ~{b['px']:,.0f} · stop {stop_f:,.0f} · target {tgt_f:,.0f}")
-    op = option_pick(b["side"], chain, b, now)
-    if op:
-        tag = "🔥🔥 CAN DOUBLE" if op["gain"] >= 1 else "🔥 40-50%+ potential" if op["gain"] >= 0.4 else "normal potential"
-        L.append(f"Option: BUY {op['k']:,.0f} {b['side']} @ ~₹{op['ltp']:,.0f} → ₹{op['prem_tgt']:,.0f} if fut reaches "
-                 f"{op['tgt_fut']:,.0f} ({op['gain']:+.0%}, {tag}) · exit if fut {'<' if b['side'] == 'CE' else '>'} "
-                 f"{op['stop_fut']:,.0f} (≈₹{op['prem_stop']:,.0f})")
-        b["_op"] = op
+        up, dn = max(b["orh"], b["vwap"]), min(b["orl"], b["vwap"])
+        L += [f"🟢 CE above spot {n(sp(up))} (fut {n(up)})", f"🔴 PE below spot {n(sp(dn))} (fut {n(dn)})"]
+    if chain:
+        L += ["", f"Walls: resistance {n(chain['ce_wall'])} · support {n(chain['pe_wall'])} · PCR near ATM {chain['pcr']}"]
+    mark = {1: "✅", -1: "❌", 0: "➖"}
+    names = {"vs open": "open", "vs VWAP": "VWAP", "60m trend": "1h trend", "opening range": "range", "OI change": "OI"}
+    chk = " ".join(f"{names[k]} {mark[v]}" for k, v in b["parts"].items())
+    L.append(f"Checks (✅ up ❌ down): {chk}" + (" · OI change from next update" if first else ""))
     if b.get("dtc"):
-        L.append(f"⭐ 12:15 day-trend rule says {b['dtc']} (backtested on NIFTY/BANKNIFTY, not on SENSEX)")
-    if late:
-        L.append("⏰ After 14:00 on expiry: avoid NEW option buys (fast time decay) – manage existing ones only.")
-    L.append(f"{fut_sym} · {WARN}")
+        L.append(f"⭐ 12:15 day-trend rule: {b['dtc']} (tested on NIFTY/BANKNIFTY only)")
+    if expiry_day and now.hour * 60 + now.minute >= 14 * 60:
+        L.append("⏰ After 14:00 on expiry: no NEW option buys")
+    L.append("ℹ️ Info only, not advice · always use the stop")
     return "\n".join(L)
 
 
@@ -273,10 +269,10 @@ def loop(once=False):
                         prev_oi.update({k: float(v.get("opnInterest") or 0) for k, v in q.items()})
                     b = read_bias(c5, h1, atr, pdh, pdl, chain, now)
                     b["basis"] = px - und
-                    txt = message(b, chain, fut.symbol, now, last_side)
+                    exp_day = ch.expiry_dt.iloc[0].normalize() == day
+                    txt = message(b, chain, fut.symbol, now, last_side, expiry_day=exp_day and not once, first=not sent)
                     if once:
-                        txt = (f"🧪 SENSEX SNAPSHOT – Angel data of {day:%d-%b} close (live feed)\n" + txt
-                               + (f"\nAngel SENSEX index {spot_live:,.2f}" if spot_live else ""))
+                        txt = f"🧪 SNAPSHOT · Angel data, {day:%d-%b} close\n" + txt
                         print(txt)
                     ok = telegram(txt); sent += 1
                     print(f"[sensex] {now:%H:%M} {b['side']} score {b['score']:+d} sent={ok}")
