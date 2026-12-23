@@ -6,6 +6,8 @@ import numpy as np
 import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from alerts import rulebook as RB, four_hour as FH, engine as EN
+for _k in ("RB_MCX_3h_BO10_GOLD_BUY", "RB_MCX_4h_BO10_GOLD_BUY"):   # 23-Dec: shadow live; the T1/half logic is still tested
+    RB.RULES[_k]["status"] = "LIVE"
 
 ok = fail = 0
 

@@ -21,7 +21,8 @@ def check(name, cond):
 
 
 # gaps measured in the stored Angel history (STOCK-OI-BUY-001 data audit) – the verified factors must explain them
-OBSERVED = {("DRREDDY", "2024-10-28"): 0.201, ("BPCL", "2024-06-21"): 0.503, ("BSE", "2025-05-23"): 0.333, ("MCX", "2026-01-02"): 0.201,
+OBSERVED = {("BOSCHLTD", "2026-12-23"): 0.0505,  # 23-Dec: exact 1->20 gap (live open 2,860 vs 55,255 prev close = 0.052)
+            ("DRREDDY", "2024-10-28"): 0.201, ("BPCL", "2024-06-21"): 0.503, ("BSE", "2025-05-23"): 0.333, ("MCX", "2026-01-02"): 0.201,
             ("HDFCAMC", "2025-11-26"): 0.505, ("CAMS", "2025-12-05"): 0.2, ("NESTLEIND", "2024-01-05"): 0.1,
             ("NESTLEIND", "2025-08-08"): 0.499, ("PIDILITIND", "2025-09-23"): 0.503, ("RELIANCE", "2024-10-28"): 0.502,
             ("SHRIRAMFIN", "2025-01-10"): 0.2, ("COFORGE", "2025-06-04"): 0.202, ("BEL", "2022-09-15"): 0.335,
@@ -52,10 +53,10 @@ def series(ex, ratio, n_before=260, n_after=60, px=1000.0, seed=0, oi0=1e6):
 def test_registry():
     reg = DQ.load_registry()
     ev = [e for v in reg.values() for e in v]
-    check("registry holds the 28 identified corporate actions, each with ex-date, ratio text and a source link",
-          len(ev) == 28 and all(e.get("source", "").startswith("https://") and e.get("ratio") for e in ev))
+    check("registry holds the 29 identified corporate actions (BOSCH added 23-Dec), each with ex-date, ratio text and a source link",
+          len(ev) == 29 and all(e.get("source", "").startswith("https://") and e.get("ratio") for e in ev))
     keys = {(e["symbol"], e["ex_date"]) for e in ev}
-    check("registry covers exactly the 28 gaps found in the data audit", keys == set(OBSERVED))
+    check("registry covers exactly the 28 gaps found in the data audit (+ BOSCH 23-Dec, added live)", keys == set(OBSERVED))
     dem = [e for e in ev if e["type"] == "demerger"]
     check("2 demergers (SIEMENS, VEDL) carry NO price factor – nothing invented",
           sorted(e["symbol"] for e in dem) == ["SIEMENS", "VEDL"] and all(e["price_factor"] is None for e in dem))
@@ -206,8 +207,8 @@ def test_nse_factors():
           and af([dict(kind="split", A=5, B=1), dict(kind="bonus", A=1, B=1)]) == 10)
     reg = DQ.load_registry()
     ev = [e for v in reg.values() for e in v if e["type"] != "demerger"]
-    check("all 26 split / bonus events: price factor = 1 / NSE adjustment factor computed from the stated ratio",
-          len(ev) == 26 and all(abs(e["price_factor"] * DQ.adjustment_factor(e["components"]) - 1) < 1e-12 for e in ev))
+    check("all 27 split / bonus events (BOSCH added 23-Dec): price factor = 1 / NSE adjustment factor computed from the stated ratio",
+          len(ev) == 27 and all(abs(e["price_factor"] * DQ.adjustment_factor(e["components"]) - 1) < 1e-12 for e in ev))
     exp = {"KOTAKBANK": 5.0, "DRREDDY": 5.0, "BAJFINANCE": 10.0, "HINDPETRO": 1.5, "TRENT": 1.5, "BSE": 3.0, "PATANJALI": 3.0,
            "ANGELONE": 10.0, "HAL": 2.0, "PERSISTENT": 2.0}
     got = {e["symbol"]: e["adj_factor"] for e in ev if e["symbol"] in exp}

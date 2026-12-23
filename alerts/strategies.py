@@ -35,7 +35,7 @@ S = {
     "BO_1M_SELL":    ("SHADOW", "-", "monthly-candle breakdown SELL", 103, 28, -0.49, None, "negative in every 20-year period"),
     "FH_MCX_BUY":    ("LIVE",   "A", "MCX 4-hour breakout BUY", 259, 44, 0.42, None,
                       "6-Nov rule vol 1.5x + daily trend, 2 ATR / 3R: +0.48/+0.09/+0.55, 7/7 commodities (SEARCH-ALL-001)"),
-    "FH_STK3H_SELL": ("LIVE",   "A", "stock 3-hour breakdown SELL (daily downtrend)", 1335, 50, 0.13, None,
+    "FH_STK3H_SELL": ("SHADOW",   "A", "stock 3-hour breakdown SELL (daily downtrend)", 1335, 50, 0.13, None,
                       "6-Nov SEARCH-ALL-001: 5-candle low, vol>=2x, daily trend down, 1.5 ATR / 2R: +0.08/+0.01/+0.19"),
     "FH_STK_SELL":   ("OFF",    "-", "stock 4-hour breakdown SELL", 913, 56, 0.17, None, "19-Nov owner: switched off (live 3 closed, 0 won, -2R; open calls finish)"),
     "STK_OI_BUY":    ("LIVE",   "B", "stock OI breakout BUY", 623, 45, 0.08, 1.17,
@@ -53,6 +53,10 @@ S = {
 
 def status(sid):
     return S.get(sid, ("LIVE", "-", sid, None, None, None, None, ""))[0]
+
+
+# 23-Dec-2026 (owner: "switch off any strategy not working"): stock 3-hour breakdown SELL (shown as "Swing (3-hour)") live
+# 16-Nov..23-Dec closed 8 calls, 2 won, -2.4R (RVNL and PFC stop-losses this morning) -> SHADOW, not sent. Open calls run on.
 
 
 def is_live(sid):
