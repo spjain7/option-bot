@@ -65,6 +65,22 @@ def trend60(h1):
     return 1 if (e20 > e50 and c.iloc[-1] > e50) else -1 if (e20 < e50 and c.iloc[-1] < e50) else 0
 
 
+def synthetic(ch, q, near):
+    """underlying of the weekly options = K + CE - PE at the strike nearest `near` (expiry <= 1 day, rates negligible).
+    The SENSEX futures traded (monthly) sit ~200 pts above spot, so option strikes must never be picked off the futures."""
+    best = None
+    for k in sorted(set(ch.k), key=lambda k: abs(k - near))[:3]:
+        r = ch[ch.k == k]
+        c, p = r[r.typ == "CE"], r[r.typ == "PE"]
+        if c.empty or p.empty:
+            continue
+        cl, pl = (float((q.get(str(x.token)) or {}).get("ltp") or 0) for x in (c.iloc[0], p.iloc[0]))
+        if cl > 0 and pl > 0:
+            best = k + cl - pl
+            break
+    return best
+
+
 def chain_view(ch, q, prev_oi, fut_px):
     """-> dict(atm, ce_wall, pe_wall, pcr, oi_bias, rows) from option quotes {token: quote}."""
     rows = []
@@ -100,9 +116,10 @@ def option_pick(side, chain, b, now):
     atr, px = b["atr"], b["px"]
     wall = chain["ce_wall"] if s > 0 else chain["pe_wall"]
     move = 0.4 * atr
-    if wall and s * (wall - px) >= 0.15 * atr:
-        move = min(move, s * (wall - px))                                # stop the target at the OI wall if it is closer
-    tgt, stop = px + s * move, px - s * max(0.2 * atr, 50)
+    if wall and s * (wall - (px - b.get("basis", 0.0))) >= 0.15 * atr:  # wall is a strike = underlying terms
+        move = min(move, s * (wall - (px - b.get("basis", 0.0))))                                # stop the target at the OI wall if it is closer
+    tgt, stop = px + s * move, px - s * max(0.2 * atr, 50)              # futures levels
+    bs = b.get("basis", 0.0)                                             # futures - underlying
     t = chain["rows"]; t = t[(t.typ == side) & (t.ltp > 0)]
     best = None
     ks = sorted(set(k for k in t.k if s * (k - chain["atm"]) >= 0), key=lambda k: s * (k - chain["atm"]))[:3]   # ATM + 2 OTM
@@ -111,9 +128,9 @@ def option_pick(side, chain, b, now):
         if r.empty:
             continue
         r = r.iloc[0]; ltp = float(r.ltp)
-        intr = max(0.0, s * (px - k)); tv = max(0.0, ltp - intr)
-        prem_t = max(0.0, s * (tgt - k)) + tv * 0.5                     # assume half the time value is gone by the target
-        prem_s = max(0.0, s * (stop - k)) + tv * 0.7
+        intr = max(0.0, s * (px - bs - k)); tv = max(0.0, ltp - intr)
+        prem_t = max(0.0, s * (tgt - bs - k)) + tv * 0.5                # assume half the time value is gone by the target
+        prem_s = max(0.0, s * (stop - bs - k)) + tv * 0.7
         g = prem_t / ltp - 1 if ltp else 0
         if best is None or g > best["gain"]:
             best = dict(sym=r.symbol, k=k, ltp=ltp, tgt_fut=tgt, stop_fut=stop, prem_tgt=prem_t, prem_stop=prem_s, gain=g)
@@ -157,7 +174,7 @@ def message(b, chain, fut_sym, now, last_side):
     if last_side and last_side != b["side"]:
         head += f"  (changed from {last_side})"
     L = [f"📊 SENSEX {hm} · {head}",
-         f"Fut {b['px']:,.0f} · open {b['open']:,.0f} · VWAP {b['vwap']:,.0f} · ORH/ORL {b['orh']:,.0f}/{b['orl']:,.0f}"]
+         f"Spot≈{b['px'] - b.get('basis', 0):,.0f} (fut − {b.get('basis', 0):,.0f}) · Fut {b['px']:,.0f} · open {b['open']:,.0f} · VWAP {b['vwap']:,.0f} · ORH/ORL {b['orh']:,.0f}/{b['orl']:,.0f}"]
     if chain:
         L.append(f"Chain: CE wall {chain['ce_wall']:,.0f} (resistance) · PE wall {chain['pe_wall']:,.0f} (support) · PCR {chain['pcr']}"
                  f" · new OI near ATM: PE {chain['d_pe']:+,.0f} / CE {chain['d_ce']:+,.0f}")
@@ -211,7 +228,7 @@ def loop():
     pc = dd.close.shift()
     atr = float(np.maximum(dd.high - dd.low, np.maximum((dd.high - pc).abs(), (dd.low - pc).abs())).tail(14).mean())
     pdh, pdl = float(dd.high.iloc[-1]), float(dd.low.iloc[-1])
-    prev_oi, last_side, sent = {}, None, 0
+    prev_oi, last_side, sent, basis = {}, None, 0, None
     while True:
         now = now_ist()
         hm = now.hour * 60 + now.minute
@@ -227,16 +244,22 @@ def loop():
                     h1t = A.candles("BFO", str(fut.token), "ONE_HOUR", day + pd.Timedelta(hours=9, minutes=15), now)
                     h1 = pd.concat([h1_hist, h1t]) if h1t is not None and h1_hist is not None else h1_hist
                     px = float(c5.close.iloc[-1])
-                    sub = ch[(ch.k - px).abs() <= 1000]                     # ATM +/- 10 strikes
+                    ref = px - basis if basis is not None else px - 200          # futures (monthly) ~200 above spot
+                    sub = ch[(ch.k - ref).abs() <= 1200]                    # ATM +/- 12 strikes
                     q = A.quotes({"BFO": [str(t) for t in sub.token]})
-                    chain = chain_view(sub, q, prev_oi, px) if q else None
+                    und = synthetic(sub, q, ref) if q else None
+                    if und:
+                        basis = px - und
+                    und = und or ref
+                    chain = chain_view(sub, q, prev_oi, und) if q else None
                     if q and not prev_oi:                                     # first reading: OI change vs yesterday's close OI
                         chain = chain_view(sub, {k: dict(v, opnInterest=v.get("opnInterest")) for k, v in q.items()},
                                            {k: float(v.get("opnInterest") or 0) - float(v.get("netChangeOpnInterest") or 0)
-                                            for k, v in q.items()}, px)
+                                            for k, v in q.items()}, und)
                     if q:
                         prev_oi.update({k: float(v.get("opnInterest") or 0) for k, v in q.items()})
                     b = read_bias(c5, h1, atr, pdh, pdl, chain, now)
+                    b["basis"] = px - und
                     txt = message(b, chain, fut.symbol, now, last_side)
                     ok = telegram(txt); sent += 1
                     print(f"[sensex] {now:%H:%M} {b['side']} score {b['score']:+d} sent={ok}")
