@@ -28,7 +28,8 @@ ROOT = Path(__file__).resolve().parents[1]
 MCX_DIR = ROOT / "research" / "data" / "mcx_bhav" / "days"
 NSE_DIR = ROOT / "research" / "data" / "nse_bhav_raw"
 MCX_NAMES = os.getenv("LEVELS_MCX", "CRUDEOIL,NATURALGAS,GOLD,SILVER,COPPER,ZINC,ALUMINIUM").split(",")
-NSE_NAMES = os.getenv("LEVELS_NSE", "NIFTY,BANKNIFTY,FINNIFTY").split(",")
+NSE_NAMES = os.getenv("LEVELS_NSE", "NIFTY,BANKNIFTY,FINNIFTY,SENSEX").split(",")
+SPOT_SYMS = {"SENSEX": "^BSESN"}   # 23-Dec-2026 (owner): Sensex added; no BSE bhavcopy here, so daily spot from Yahoo
 
 
 # ───────────────────────── data ─────────────────────────
@@ -49,7 +50,40 @@ def load_nse(d=NSE_DIR, names=None):
         x = x[(x.FinInstrmTp.str.strip() == "IDF") & x.TckrSymb.str.strip().isin(names or NSE_NAMES)]
         rows.append(pd.DataFrame({"date": pd.Timestamp(Path(f).stem), "symbol": x.TckrSymb.str.strip(), "expiry": pd.to_datetime(x.XpryDt),
                                   "open": x.OpnPric, "high": x.HghPric, "low": x.LwPric, "close": x.ClsPric, "oi": x.OpnIntrst}))
-    return _clean(pd.concat(rows, ignore_index=True))
+    df = _clean(pd.concat(rows, ignore_index=True))
+    for sym in [n for n in (names or NSE_NAMES) if n in SPOT_SYMS]:
+        try:
+            sp = load_spot(sym, df.date.max())
+            if len(sp):
+                df = _clean(pd.concat([df, sp], ignore_index=True))
+        except Exception as e:                                          # Sensex must never block the NSE cards
+            print(f"::warning::{sym} spot not loaded: {e}")
+    return df
+
+
+def weekly_expiry(d, wd=3):
+    """next weekly expiry weekday (Thu for Sensex) on or after date d."""
+    return d + dt.timedelta(days=(wd - d.weekday()) % 7)
+
+
+def load_spot(sym, upto, dl=None):
+    """daily spot candles (Yahoo) up to the last NSE data day, shaped like the bhavcopy rows; one constant expiry."""
+    if dl is None:
+        import yfinance as yf
+        dl = lambda t: yf.download(t, period="6mo", interval="1d", progress=False, auto_adjust=False)  # noqa: E731
+    d = dl(SPOT_SYMS[sym])
+    if d is None or d.empty:
+        return pd.DataFrame()
+    if isinstance(d.columns, pd.MultiIndex):
+        d.columns = d.columns.get_level_values(0)
+    d = d.reset_index().rename(columns=str.lower)
+    d["date"] = pd.to_datetime(d["date"]).dt.tz_localize(None).dt.normalize()
+    d = d[d.date <= upto]
+    if d.empty:
+        return pd.DataFrame()
+    exp = pd.Timestamp(weekly_expiry(next_session(d.date.max().date())))
+    return pd.DataFrame({"date": d.date, "symbol": sym, "expiry": exp, "open": d.open, "high": d.high, "low": d.low,
+                         "close": d.close, "oi": 1})
 
 
 def _clean(df):
@@ -253,7 +287,7 @@ def events(L):
     return ev
 
 
-IDX_SYMS = {"NIFTY", "BANKNIFTY", "FINNIFTY", "MIDCPNIFTY"}
+IDX_SYMS = {"NIFTY", "BANKNIFTY", "FINNIFTY", "MIDCPNIFTY", "SENSEX"}
 PLAN = {"NSE": ["09:15–10:15  sets the day's high or low most days – trade the break",
                 "10:15–14:00  usually slow / sideways",
                 "14:00–15:30  second move, often trends into the close"],
@@ -359,7 +393,7 @@ def card(L):
     up, dn = day_levels(L); D = L["day"]; P = profile(L["sym"]) or {}; a = L.get("atr") or r * 0.01
     lo_, hi_ = (r - P["dn_q"][0] * a, r + P["up_q"][0] * a) if P else (None, None)
     cap = lambda s_: s_[0].upper() + s_[1:]  # noqa: E731
-    out = [f"{ICON.get(L['sym'], '📈')} {L['sym']} Fut · {L['for']:%a %d-%b}"]
+    out = [f"{ICON.get(L['sym'], '📈')} {L['sym']} {'Spot' if L['sym'] in SPOT_SYMS else 'Fut'} · {L['for']:%a %d-%b}"]
     if L.get("adj"):                                                      # owner 17-Dec: one plain line, no "spot", no yday H/L
         out.append(f"Close {f(c0)} → Expected open ~{f(r)} ({L['adj_note']})")
     elif L.get("adj_note"):
