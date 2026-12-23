@@ -15,6 +15,7 @@ OI change (put writing > call writing near ATM = support = CE). >= +3 -> CE side
 From 12:15 the 12:15 day-trend rule (backtested on NIFTY/BANKNIFTY, not on SENSEX) is shown when it fires.
 After 14:00 on expiry day: no new option BUYS suggested (time decay is fastest) – the message says so.
 """
+import json
 import os
 import sys
 import time
@@ -167,28 +168,42 @@ def read_bias(c5, h1, atr, pdh, pdl, chain, now):
     return dict(side=side, score=sc, parts=parts, px=px, open=o, vwap=vwap, orh=orh, orl=orl, pdh=pdh, pdl=pdl, atr=atr, dtc=dtc)
 
 
-def message(b, chain, fut_sym, now, last_side, expiry_day=True, first=False):
-    """Clean, phone-sized card. Option levels are in SPOT (strikes follow spot); futures levels in brackets / own line."""
+def message(b, chain, fut_sym, now, last_side, expiry_day=True, first=False, trade=None, why=None, top=None, op=None):
+    """Clean, phone-sized card. Option levels are in SPOT (strikes follow spot); futures levels in brackets / own line.
+    trade=None: plain view (snapshot). trade=True: a NEW CALL that passed every quality check. trade=False: the side is
+    only building (reasons in `why`) – no trade lines. `top`: open-call status lines shown first."""
     bs = b.get("basis", 0.0)
     sp = lambda f: f - bs                                                  # futures level -> spot level
     n = lambda x: f"{x:,.0f}"
     side, sc = b["side"], b["score"]
-    head = {"CE": "🟢 BUY CE", "PE": "🔴 BUY PE", "WAIT": "⏸ WAIT – no clear side"}[side]
+    if trade == "hold":
+        head = f"📍 Holding the open call · market reads {side}"
+    elif trade is False and side in ("CE", "PE"):
+        head = f"👀 {side} side building – NOT a trade yet"
+    elif trade:
+        head = {"CE": "🟢 NEW CALL · BUY CE", "PE": "🔴 NEW CALL · BUY PE"}[side]
+    else:
+        head = {"CE": "🟢 CE side", "PE": "🔴 PE side", "WAIT": "⏸ WAIT – no clear side"}[side]
     chg = f" (was {last_side})" if last_side and last_side != side else ""
-    L = [f"📊 SENSEX {now:%H:%M}" + (" · expiry today" if expiry_day else ""),
-         f"{head} · score {sc:+d}/5{chg}", "",
+    L = [f"📊 SENSEX {now:%H:%M}" + (" · expiry today" if expiry_day else ""), f"{head} · score {sc:+d}/5{chg}"]
+    if why:
+        L.append("Missing: " + " · ".join(why))
+    if top:
+        L += [""] + top
+    L += ["",
          f"Spot {n(sp(b['px']))} · Fut {n(b['px'])} (+{n(bs)})",
          f"Today: open {n(sp(b['open']))} · VWAP {n(sp(b['vwap']))} · first-30-min range {n(sp(b['orl']))}–{n(sp(b['orh']))}", ""]
     stop_f = b["px"] - max(0.2 * b["atr"], 50) if side == "CE" else b["px"] + max(0.2 * b["atr"], 50)
-    op = option_pick(side, chain, b, now)
-    if side in ("CE", "PE") and op:
+    show = side in ("CE", "PE") and trade not in (False, "hold")
+    op = op or (option_pick(side, chain, b, now) if show else None)
+    if show and op:
         tag = " 🔥🔥 can double" if op["gain"] >= 1 else " 🔥 40%+" if op["gain"] >= 0.4 else ""
         L += [f"▶ Option: {n(op['k'])} {side} @ ₹{n(op['ltp'])} → ₹{n(op['prem_tgt'])} ({op['gain']:+.0%}){tag}",
               f"   target spot {n(sp(op['tgt_fut']))} · exit if spot {'<' if side == 'CE' else '>'} {n(sp(op['stop_fut']))} (≈₹{n(op['prem_stop'])})"]
-    if side in ("CE", "PE"):
+    if show:
         s = 1 if side == "CE" else -1
         L.append(f"▶ Futures: {'BUY' if s > 0 else 'SELL'} {n(b['px'])} · SL {n(stop_f)} · TGT {n(b['px'] + s * 0.4 * b['atr'])}")
-    else:
+    elif trade != "hold":
         up, dn = max(b["orh"], b["vwap"]), min(b["orl"], b["vwap"])
         L += [f"🟢 CE above spot {n(sp(up))} (fut {n(up)})", f"🔴 PE below spot {n(sp(dn))} (fut {n(dn)})"]
     if chain:
@@ -202,7 +217,127 @@ def message(b, chain, fut_sym, now, last_side, expiry_day=True, first=False):
     if expiry_day and now.hour * 60 + now.minute >= 14 * 60:
         L.append("⏰ After 14:00 on expiry: no NEW option buys")
     L.append("ℹ️ Info only, not advice · always use the stop")
+    L = [x for i, x in enumerate(L) if x or (i and L[i - 1])]              # no double blank lines
     return "\n".join(L)
+
+
+MIN_SCORE, MAX_CALLS, MAX_LOSSES = 4, 3, 2
+NEW_FROM, NEW_UNTIL = (9, 45), (14, 0)
+
+
+def quality(b, chain, und, now, st):
+    """Every check must pass before a NEW CALL (owner 23-Dec: 'quality calls, not random calls'). -> list of what is missing."""
+    side = b["side"]
+    if side not in ("CE", "PE"):
+        return ["no side"]
+    s = 1 if side == "CE" else -1
+    hm = now.hour * 60 + now.minute
+    why = []
+    if abs(b["score"]) < MIN_SCORE:
+        why.append(f"score {b['score']:+d} (needs {'+' if s > 0 else '−'}{MIN_SCORE})")
+    if st.get("prev_side") != side:
+        why.append("confirmation on the next update")
+    if b["parts"].get("OI change") == -s:
+        why.append("option writers against it")
+    if b["parts"].get("60m trend") == -s:
+        why.append("1h trend against it")
+    wall = chain and (chain["ce_wall"] if s > 0 else chain["pe_wall"])
+    if wall and 0 <= s * (wall - und) < 0.3 * b["atr"]:
+        why.append(f"{wall:,.0f} wall only {abs(wall - und):,.0f} pts away")
+    if hm < NEW_FROM[0] * 60 + NEW_FROM[1]:
+        why.append("no calls before 09:45")
+    if hm >= NEW_UNTIL[0] * 60 + NEW_UNTIL[1]:
+        why.append("no new calls after 14:00")
+    if st.get("active"):
+        why.append("a call is already open")
+    if st.get("n", 0) >= MAX_CALLS:
+        why.append(f"{MAX_CALLS} calls done today")
+    if st.get("losses", 0) >= MAX_LOSSES:
+        why.append(f"{MAX_LOSSES} stops hit – done for today")
+    return why
+
+
+def track(st, c5, und, basis, q, now, b):
+    """Follow the open call with the spot range of the 5-min bars since the last check (futures bars − basis).
+    -> status lines; closes the call on target / stop / 15:15 / a strong opposite signal."""
+    c = st.get("active")
+    if not c:
+        return []
+    s = 1 if c["side"] == "CE" else -1
+    new = c5[c5.time >= pd.Timestamp(c["checked"])]
+    hi = float(new.high.max()) - basis if len(new) else und
+    lo = float(new.low.min()) - basis if len(new) else und
+    best, worst = (hi, lo) if s > 0 else (lo, hi)
+    prem = float((q.get(c["token"]) or {}).get("ltp") or 0)
+    pnl = f" · now ₹{prem:,.0f} ({prem / c['prem'] - 1:+.0%})" if prem and c["prem"] else ""
+    res = None
+    if s * (worst - c["stop"]) <= 0:                                       # stop checked first (conservative)
+        res = "➖ EXIT AT COST (stop was moved to entry)" if c.get("be") else "❌ STOP HIT"
+    elif s * (best - c["tgt"]) >= 0:
+        res = "✅ TARGET HIT – book it"
+    elif now.hour * 60 + now.minute >= END[0] * 60 + END[1]:
+        res = "⏹ TIME EXIT (15:15)"
+    elif b["side"] not in (c["side"], "WAIT") and abs(b["score"]) >= MIN_SCORE:
+        res = "⚠️ EXIT – market turned the other way"
+    head = f"📍 OPEN: {c['k']:,.0f} {c['side']} @ ₹{c['prem']:,.0f} (at {c['time']}){pnl}"
+    L = [head, f"   spot {und:,.0f} · target {c['tgt']:,.0f} · stop {c['stop']:,.0f}"]
+    if res:
+        L.insert(0, f"{res} – {c['k']:,.0f} {c['side']}")
+        st.setdefault("done", []).append(dict(c, result=res, exit_prem=prem, exit_time=f"{now:%H:%M}"))
+        if res.startswith("❌"):
+            st["losses"] = st.get("losses", 0) + 1
+        st["active"] = None
+    elif not c.get("be") and s * (best - c["entry"]) >= 0.5 * s * (c["tgt"] - c["entry"]):
+        c["be"], c["stop"] = True, c["entry"]
+        L.append(f"   🔒 half-way there – stop moved to cost {c['entry']:,.0f}; consider booking half")
+        c["checked"] = str(now)
+    else:
+        c["checked"] = str(now)
+    return L
+
+
+def summary(st):
+    d = st.get("done", [])
+    if not d:
+        return "📋 SENSEX day summary: no call passed the quality checks today – no trade is also a result."
+    L = [f"📋 SENSEX day summary: {len(d)} call(s)"]
+    for c in d:
+        ch = f" ({c['exit_prem'] / c['prem'] - 1:+.0%})" if c.get("exit_prem") and c["prem"] else ""
+        L.append(f"• {c['time']} {c['k']:,.0f} {c['side']} @ ₹{c['prem']:,.0f} → {c['result'].split(' –')[0]}{ch}")
+    return "\n".join(L)
+
+
+STATE_BRANCH = "sensex-state"
+
+
+def load_state(day):
+    """the day's calls survive the switch between GitHub jobs (~14:30): kept on branch sensex-state (this watcher only)."""
+    import subprocess as sp
+    try:
+        if sp.run(["git", "fetch", "-q", "--depth", "1", "origin", STATE_BRANCH], capture_output=True, timeout=60).returncode == 0:
+            st = json.loads(sp.run(["git", "show", "FETCH_HEAD:state.json"], capture_output=True, text=True, timeout=30).stdout)
+            if st.get("day") == f"{day:%Y-%m-%d}":
+                return st
+    except Exception as e:
+        print(f"[sensex] state not loaded: {type(e).__name__}")
+    return {"day": f"{day:%Y-%m-%d}", "n": 0, "losses": 0, "active": None, "done": []}
+
+
+def save_state(st):
+    import subprocess as sp
+    try:
+        f = Path(os.getenv("RUNNER_TEMP") or "/tmp") / "sensex_state.json"
+        f.write_text(json.dumps(st, default=str))
+        env = dict(os.environ, GIT_AUTHOR_NAME="option-bot", GIT_AUTHOR_EMAIL="bot@users.noreply.github.com",
+                   GIT_COMMITTER_NAME="option-bot", GIT_COMMITTER_EMAIL="bot@users.noreply.github.com")
+        run = lambda *a, **k: sp.run(list(a), capture_output=True, text=True, timeout=60, env=env, **k).stdout.strip()
+        blob = run("git", "hash-object", "-w", str(f))
+        tree = run("git", "mktree", input=f"100644 blob {blob}\tstate.json\n")
+        com = run("git", "commit-tree", tree, "-m", f"sensex state {st.get('day')}")
+        if com:
+            sp.run(["git", "push", "-q", "-f", "origin", f"{com}:refs/heads/{STATE_BRANCH}"], capture_output=True, timeout=60)
+    except Exception as e:
+        print(f"[sensex] state not saved: {type(e).__name__}")
 
 
 def loop(once=False):
@@ -232,6 +367,7 @@ def loop(once=False):
     atr = float(np.maximum(dd.high - dd.low, np.maximum((dd.high - pc).abs(), (dd.low - pc).abs())).tail(14).mean())
     pdh, pdl = float(dd.high.iloc[-1]), float(dd.low.iloc[-1])
     prev_oi, last_side, sent, basis = {}, None, 0, None
+    st = load_state(day) if not once else {}
     spot_q = A.quotes({"BSE": [SPOT[1]]}).get(SPOT[1]) or {}                # real SENSEX index from Angel
     spot_live = float(spot_q.get("ltp") or 0) or None
     while True:
@@ -270,7 +406,26 @@ def loop(once=False):
                     b = read_bias(c5, h1, atr, pdh, pdl, chain, now)
                     b["basis"] = px - und
                     exp_day = ch.expiry_dt.iloc[0].normalize() == day
-                    txt = message(b, chain, fut.symbol, now, last_side, expiry_day=exp_day and not once, first=not sent)
+                    if once:
+                        txt = message(b, chain, fut.symbol, now, last_side, expiry_day=False, first=not sent)
+                    else:
+                        top = track(st, c5, und, px - und, q or {}, now, b)
+                        why = quality(b, chain, und, now, st)
+                        op = option_pick(b["side"], chain, b, now) if not why else None
+                        if not why and op:
+                            st["active"] = dict(side=b["side"], k=op["k"], token=str(sub[(sub.k == op["k"]) & (sub.typ == b["side"])].token.iloc[0]),
+                                                prem=op["ltp"], entry=und, tgt=op["tgt_fut"] - (px - und),
+                                                stop=op["stop_fut"] - (px - und), time=f"{now:%H:%M}", checked=str(now))
+                            st["n"] = st.get("n", 0) + 1
+                        elif not why:
+                            why = ["no option price"]
+                        trade = None if b["side"] == "WAIT" else not why
+                        if st.get("active") and why:
+                            trade, why = "hold", None                         # a call is open: show its status only
+                        txt = message(b, chain, fut.symbol, now, last_side, expiry_day=exp_day, first=not sent,
+                                      trade=trade, why=why if (why and b["side"] != "WAIT") else None, top=top, op=op)
+                        st["prev_side"] = b["side"]
+                        save_state(st)
                     if once:
                         txt = f"🧪 SNAPSHOT · Angel data, {day:%d-%b} close\n" + txt
                         print(txt)
@@ -283,6 +438,12 @@ def loop(once=False):
             break
         nxt = (now.floor(f"{EVERY}min") + pd.Timedelta(minutes=EVERY, seconds=40))
         time.sleep(max(20, (nxt - now_ist()).total_seconds()))
+    if not once and not st.get("summary_sent") and now_ist().hour * 60 + now_ist().minute >= END[0] * 60 + END[1]:
+        c = st.get("active")
+        if c:                                                                # still open at the close of the watch
+            telegram(f"⏹ TIME EXIT (15:15) – {c['k']:,.0f} {c['side']} – square off now")
+            st.setdefault("done", []).append(dict(c, result="⏹ TIME EXIT", exit_prem=None)); st["active"] = None
+        print("telegram:", telegram(summary(st))); st["summary_sent"] = True; save_state(st)
     print(f"[sensex] done – {sent} updates sent")
 
 
