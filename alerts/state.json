@@ -5863,8 +5863,8 @@
    "date": "2026-11-30",
    "uhi": 379.6,
    "ulo": 312.1,
-   "ulast": 326.2,
-   "uat": "2026-12-23 19:47:02.013531",
+   "ulast": 326.5,
+   "uat": "2026-12-23 19:48:18.058204",
    "best_px": 379.6,
    "worst_px": 311.1,
    "mfe_R": 1.771,
@@ -7822,8 +7822,8 @@
    "stop_touched": false,
    "uhi": 7928.0,
    "ulo": 7531.0,
-   "ulast": 7588.0,
-   "uat": "2026-12-23 19:47:02.013531"
+   "ulast": 7578.0,
+   "uat": "2026-12-23 19:48:18.058204"
   },
   {
    "key": "3H|COLPAL|2026-12-22 09:15:00",
@@ -8086,8 +8086,8 @@
    "date": "2026-12-22",
    "uhi": 124866.0,
    "ulo": 123325.0,
-   "ulast": 123450.0,
-   "uat": "2026-12-23 19:47:02.013531",
+   "ulast": 123461.0,
+   "uat": "2026-12-23 19:48:18.058204",
    "best_px": 123325.0,
    "worst_px": 124946.0,
    "mfe_R": 0.351,
@@ -8117,11 +8117,11 @@
    "date": "2026-12-22",
    "uhi": 148003.0,
    "ulo": 144550.0,
-   "ulast": 144900.0,
-   "uat": "2026-12-23 19:47:02.013531",
-   "best_px": 144677.0,
+   "ulast": 144850.0,
+   "uat": "2026-12-23 19:48:18.058204",
+   "best_px": 144550.0,
    "worst_px": 148107.0,
-   "mfe_R": 0.596,
+   "mfe_R": 0.633,
    "mae_R": -0.415,
    "excursion_measure": "15-min candle highs/lows",
    "excursion_upd": "2026-12-23 19:30:00",
@@ -16712,21 +16712,21 @@
   "n": 4
  },
  "scan": {
-  "seq": 2142,
-  "started": "2026-12-23 19:47:02.013531",
-  "finished": "2026-12-23 19:47:10.920723",
-  "seconds": 8,
+  "seq": 2143,
+  "started": "2026-12-23 19:48:18.058204",
+  "finished": "2026-12-23 19:48:48.632385",
+  "seconds": 30,
   "status": "SUCCESS",
-  "note": "api requests 4 ok 4 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 0",
+  "note": "api requests 19 ok 19 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 0",
   "api": {
-   "calls": 4,
-   "ok": 4,
+   "calls": 19,
+   "ok": 19,
    "rate_limited": 0,
    "skipped": 0,
    "deadline_skips": 0,
    "failed": 0,
    "mem_hits": 0,
-   "disk_hits": 16
+   "disk_hits": 7
   },
   "errors": 0,
   "messages": 0
@@ -28190,7 +28190,7 @@
    ],
    "2026-12-23": [
     "CRUDEOIL19JAN27FUT",
-    731400.0
+    731800.0
    ]
   },
   "NATURALGAS": {
@@ -28216,7 +28216,7 @@
    ],
    "2026-12-23": [
     "NATURALGAS25JAN27FUT",
-    42446250.0
+    42461250.0
    ]
   },
   "GOLD": {
@@ -28242,7 +28242,7 @@
    ],
    "2026-12-23": [
     "GOLD05FEB27FUT",
-    13281.0
+    13292.0
    ]
   },
   "SILVER": {
@@ -28268,7 +28268,7 @@
    ],
    "2026-12-23": [
     "SILVER05MAR27FUT",
-    580350.0
+    580500.0
    ]
   },
   "COPPER": {
@@ -29622,6 +29622,12 @@
    {
     "t": "2026-12-23 19:47:02.013531",
     "calls": 4,
+    "refused": 0,
+    "skipped": 0
+   },
+   {
+    "t": "2026-12-23 19:48:18.058204",
+    "calls": 19,
     "refused": 0,
     "skipped": 0
    }
