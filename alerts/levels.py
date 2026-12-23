@@ -482,7 +482,12 @@ def main(seg, dry=False):
     mark = Path(sent) / f"{seg}_{last}{'_am' if morning else ''}" if sent else None
     if mark and mark.exists():
         print(f"levels for {seg} {last} already sent"); return []
-    msgs = messages(df, MCX_NAMES if seg == "mcx" else NSE_NAMES, seg)
+    names = MCX_NAMES if seg == "mcx" else NSE_NAMES
+    from alerts.sensex_watch import only_today                          # 23-Dec-2026 (owner): one day SENSEX only
+    if only_today():
+        names = [] if seg == "mcx" else ["SENSEX"]
+        print("SENSEX-only day: levels for SENSEX only")
+    msgs = messages(df, names, seg) if names else []
     for m in msgs:
         print(m, "\n")
         if not dry and os.getenv("LEVELS_TELEGRAM") == "1":

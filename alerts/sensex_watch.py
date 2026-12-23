@@ -27,6 +27,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 WATCH_DAYS = set(os.getenv("SENSEX_WATCH_DAYS", "2026-12-24").split(","))
+# 23-Dec-2026 (owner): "other all u stop for one day only run sensex" -> on these IST dates the market loop skips every other
+# scan (stocks, NIFTY/BANKNIFTY, MCX, open-call tracking) and the levels cards show SENSEX only.
+ONLY_DAYS = set(os.getenv("SENSEX_ONLY_DAYS", "2026-12-24").split(","))
+
+
+def only_today():
+    return f"{now_ist():%Y-%m-%d}" in ONLY_DAYS
 START, END, EVERY = (9, 25), (15, 15), int(os.getenv("SENSEX_WATCH_EVERY_MIN", "10"))
 SPOT = ("BSE", "99919000")                     # S&P BSE SENSEX index token on Angel
 WARN = "ℹ️ Info only – not a trade instruction. Expiry-day options can go to zero; size small, always use a stop."
@@ -83,6 +90,36 @@ def chain_view(ch, q, prev_oi, fut_px):
                 pcr=round(pe.oi.sum() / max(ce.oi.sum(), 1), 2), d_ce=d_ce, d_pe=d_pe, oi_bias=oi_bias, rows=t)
 
 
+def option_pick(side, chain, b, now):
+    """Buy idea for the CE/PE side: of ATM and the next 2 OTM strikes, the one whose premium gains most if futures reach the
+    target. Estimate on expiry day = intrinsic value at the target + part of today's time value still left (rough, not a model).
+    -> dict(sym, k, ltp, tgt_fut, stop_fut, prem_tgt, prem_stop, gain) or None."""
+    if not chain or side not in ("CE", "PE"):
+        return None
+    s = 1 if side == "CE" else -1
+    atr, px = b["atr"], b["px"]
+    wall = chain["ce_wall"] if s > 0 else chain["pe_wall"]
+    move = 0.4 * atr
+    if wall and s * (wall - px) >= 0.15 * atr:
+        move = min(move, s * (wall - px))                                # stop the target at the OI wall if it is closer
+    tgt, stop = px + s * move, px - s * max(0.2 * atr, 50)
+    t = chain["rows"]; t = t[(t.typ == side) & (t.ltp > 0)]
+    best = None
+    ks = sorted(set(k for k in t.k if s * (k - chain["atm"]) >= 0), key=lambda k: s * (k - chain["atm"]))[:3]   # ATM + 2 OTM
+    for k in ks:
+        r = t[t.k == k]
+        if r.empty:
+            continue
+        r = r.iloc[0]; ltp = float(r.ltp)
+        intr = max(0.0, s * (px - k)); tv = max(0.0, ltp - intr)
+        prem_t = max(0.0, s * (tgt - k)) + tv * 0.5                     # assume half the time value is gone by the target
+        prem_s = max(0.0, s * (stop - k)) + tv * 0.7
+        g = prem_t / ltp - 1 if ltp else 0
+        if best is None or g > best["gain"]:
+            best = dict(sym=r.symbol, k=k, ltp=ltp, tgt_fut=tgt, stop_fut=stop, prem_tgt=prem_t, prem_stop=prem_s, gain=g)
+    return best
+
+
 def read_bias(c5, h1, atr, pdh, pdl, chain, now):
     """-> dict(side, score, parts, levels)."""
     o = float(c5.open.iloc[0]); px = float(c5.close.iloc[-1])
@@ -135,6 +172,18 @@ def message(b, chain, fut_sym, now, last_side):
                  f"next support {chain['pe_wall']:,.0f}" if chain else "Plan: PE side")
     else:
         L.append(f"Plan: wait – CE above {max(b['orh'], b['vwap']):,.0f}, PE below {min(b['orl'], b['vwap']):,.0f}")
+    stop_f = b["px"] - max(0.2 * b["atr"], 50) if b["side"] == "CE" else b["px"] + max(0.2 * b["atr"], 50)
+    if b["side"] in ("CE", "PE"):
+        bs, s = ("BUY", 1) if b["side"] == "CE" else ("SELL", -1)
+        tgt_f = b["px"] + s * 0.4 * b["atr"]
+        L.append(f"Futures: {bs} ~{b['px']:,.0f} · stop {stop_f:,.0f} · target {tgt_f:,.0f}")
+    op = option_pick(b["side"], chain, b, now)
+    if op:
+        tag = "🔥🔥 CAN DOUBLE" if op["gain"] >= 1 else "🔥 40-50%+ potential" if op["gain"] >= 0.4 else "normal potential"
+        L.append(f"Option: BUY {op['k']:,.0f} {b['side']} @ ~₹{op['ltp']:,.0f} → ₹{op['prem_tgt']:,.0f} if fut reaches "
+                 f"{op['tgt_fut']:,.0f} ({op['gain']:+.0%}, {tag}) · exit if fut {'<' if b['side'] == 'CE' else '>'} "
+                 f"{op['stop_fut']:,.0f} (≈₹{op['prem_stop']:,.0f})")
+        b["_op"] = op
     if b.get("dtc"):
         L.append(f"⭐ 12:15 day-trend rule says {b['dtc']} (backtested on NIFTY/BANKNIFTY, not on SENSEX)")
     if late:

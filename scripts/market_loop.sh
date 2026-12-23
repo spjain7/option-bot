@@ -154,7 +154,9 @@ if [ "${MARKET_LOOP_DRY:-0}" = "1" ]; then echo "would run until $(TZ=Asia/Kolka
 # ---- live 1-minute futures bars from the Angel WebSocket (29-Oct: the candle API rate-limits far below its published limit).
 # The engines read today's candles from .cache/ws and call the candle API only for older history (once a day) and as a
 # fallback. ANGEL_WS=0 switches this off. The collector is restarted if it exits and stopped when this job ends.
-if [ "${ANGEL_WS:-1}" = "1" ]; then
+SX_ONLY=0; python -c "import sys; from alerts.sensex_watch import only_today; sys.exit(0 if only_today() else 1)" 2>/dev/null && SX_ONLY=1
+[ "$SX_ONLY" = "1" ] && echo "SENSEX-only day (owner 23-Dec): every other scan, open-call tracking and the WebSocket collector are paused"
+if [ "${ANGEL_WS:-1}" = "1" ] && [ "$SX_ONLY" = "0" ]; then
   mkdir -p .cache/ws
   # restarts are paced (20 s, and 5 min after 4 restarts within 30 min) so Angel never sees a burst of logins
   ( r=0; t0=$(date +%s); while true; do timeout 21600 python -m wsfeed; rc=$?
@@ -190,7 +192,7 @@ while true; do
   now_s=$(TZ=Asia/Kolkata date +%s)
   [ "$now_s" -ge "$end_s" ] && { echo "reached $END IST – job done"; break; }
   echo "=== scan at $(TZ=Asia/Kolkata date '+%d-%b %H:%M:%S') IST ==="
-  iteration
+  if [ "$SX_ONLY" = "1" ]; then echo "SENSEX-only day – other scans skipped"; tail -n 3 .cache/sensex_watch.log 2>/dev/null; else iteration; fi
   # sleep until the next slot: minute 02, 17, 32 or 47 IST
   m=$(TZ=Asia/Kolkata date +%-M); s=$(TZ=Asia/Kolkata date +%-S)
   next=$(( ( (m + 13) / 15 ) * 15 + 2 )); [ "$next" -le "$m" ] && next=$((next + 15))
