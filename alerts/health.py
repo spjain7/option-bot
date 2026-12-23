@@ -211,6 +211,9 @@ def main(argv):
         return 0
     if argv[:1] == ["watchdog"]:
         scan_json, mem_path = argv[1], argv[2]
+        from alerts.sensex_watch import only_today                  # 23-Dec-2026 (owner): SENSEX-only day – no scans to watch
+        if only_today():
+            print("[watchdog] SENSEX-only day – paused"); return 0
         out, mem = watchdog(scan_json, mem_path, now_ist())
         if len(argv) > 3:                                     # optional: branch update times (JSON {branch: iso time})
             try:

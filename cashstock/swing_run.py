@@ -19,6 +19,12 @@ DCACHE = ROOT / "research/data/nse_deliv_days"
 
 
 def main(dry=False):
+    try:                                                                 # 23-Dec-2026 (owner): SENSEX-only day – all paused
+        from alerts.sensex_watch import only_today
+        if only_today():
+            print("SENSEX-only day – swing calls paused"); return None
+    except ImportError:
+        pass
     today = pd.Timestamp(os.getenv("CASHSTOCK_TODAY") or dt.date.today())
     month_end = S.complete(today - pd.Timedelta(days=1) if today.weekday() >= 5 else today, today, "M")
     nfiles = len(list((ROOT / "research/data/nse_cm").glob("20*.csv.gz")))

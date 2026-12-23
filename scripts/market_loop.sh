@@ -186,7 +186,12 @@ if [ "${ANGEL_WS:-1}" = "1" ] && [ "$SX_ONLY" = "0" ]; then
 fi
 # 23-Dec-2026 (owner): SENSEX expiry-day watcher – info-only Telegram CE/PE/WAIT every 10 min; runs only on the dates in
 # alerts/sensex_watch.WATCH_DAYS (exits at once on any other day). Same job -> re-uses this job's Angel session file.
-( timeout 25200 python -m alerts.sensex_watch ) >> .cache/sensex_watch.log 2>&1 &
+# restarted (1 min pause, at most 6 times) if it stops before 15:15 on a watch day – e.g. an Angel login failure at start
+( for i in 1 2 3 4 5 6; do timeout 25200 python -m alerts.sensex_watch
+    [ "$(TZ=Asia/Kolkata date +%H%M)" -ge 1515 ] && break
+    python -c "import sys; from alerts.sensex_watch import WATCH_DAYS, now_ist; sys.exit(0 if f'{now_ist():%Y-%m-%d}' in WATCH_DAYS else 1)" || break
+    echo "[sensex] watcher stopped early – restart $i in 60 s"; sleep 60
+  done ) >> .cache/sensex_watch.log 2>&1 &
 SX_PID=$!
 while true; do
   now_s=$(TZ=Asia/Kolkata date +%s)

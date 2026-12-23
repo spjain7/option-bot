@@ -48,6 +48,12 @@ def next_session(day, days):
 
 
 def main(dry=False):
+    try:                                                                 # 23-Dec-2026 (owner): SENSEX-only day – all paused
+        from alerts.sensex_watch import only_today
+        if only_today():
+            print("SENSEX-only day – cash-stock calls paused"); return None
+    except ImportError:
+        pass
     P = load()
     A = M.adjusted(P)
     C, T = M.panels(A)
