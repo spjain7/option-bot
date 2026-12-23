@@ -138,6 +138,10 @@ for _rid, _tf, _nm, _n, _win, _R, _per in (
         ("RB_MCX_1d_BO10_ZINC_BUY", "1d", "ZINC", 248, 57, 0.16, "+0.11/+0.16/+0.30 (20 y) · OOS 55 trades 60 % won")):
     RULES[_rid] = dict(_r("MCX", _tf, "BO", "N10 vol0", "none", "BUY", 2.0, 1.5, 40, _n, _win, _R, _per, "A",
                           "10-candle breakout · T1 1R book half · T2 1.5R"), names=(_nm,), half_t1=True, costs="1x")
+# 23-Dec-2026 (owner: "switch off any strategy not working"): GOLD 3h and 4h 10-candle breakout BUY live 27-Nov..23-Dec closed
+# 5 calls, 0 won, -3.3R -> SHADOW (logged, not sent). Calls already sent run to the end.
+for _rid in ("RB_MCX_3h_BO10_GOLD_BUY", "RB_MCX_4h_BO10_GOLD_BUY"):
+    RULES[_rid]["status"] = "SHADOW"
 
 # 17-Nov-2026 (owner: "aluminium only positional weekly or monthly breakout / breakdown, intraday avoid"): no rulebook, 3-hour,
 # 4-hour, daily, candle-setup or 1-hour watch alerts for these names; weekly / monthly breakouts (alerts/breakout.py) only.

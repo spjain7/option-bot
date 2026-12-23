@@ -87,6 +87,12 @@ def heal(state):
             mult=r.get("mult"), time=r.get("activated") or r.get("opened"), healed=True,
             **({"activated": True} if r.get("activated") else {}))
         n += 1
+    for L in state.get("ledger", []):                         # 23-Dec one-time: BOSCH 1->20 (1:5 split + 3:1 bonus, ex 23-Dec)
+        if (L.get("key") == "BOSCHLTD|1dSTK|2026-11-30 09:15:00" and L.get("status") == "CLOSED" and not L.get("ca_fixed")
+                and L.get("exit") is not None and float(L["exit"]) < 0.2 * float(L["entry"])):
+            L.update(exit=round(float(L["exit"]) * 20, 2), ca_fixed=True,
+                     note="closed on the first ex-split price (2,860 = 57,200 old units) – split/bonus 1->20 not applied; "
+                          "not a stop-loss")
     for L in state.get("ledger", []):                         # calls activated at an open: issued = the activation
         if L.get("status") == "OPEN" and not L.get("activated"):
             for r in (state.get("fourh") or {}).get("open", []):

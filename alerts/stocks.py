@@ -697,6 +697,14 @@ def scan(api, master, now, state, msgs, rep, engine):
                                 entry_quote_time=TP.quote_time(q.get(p["token"]) or {}) and str(TP.quote_time(q.get(p["token"]))),
                                 entry_basis="first scan LTP after the open – not a broker fill")
                 keep.append(p); continue
+            if ltp and abs(float(ltp) / float(p["entry"]) - 1) > 0.40:  # 23-Dec: BOSCH 1->20 split+bonus closed as a -19R "stop"
+                if not p.get("ca_warned"):
+                    p["ca_warned"] = str(now)
+                    msgs.append(f"⚠️ {p['name']} FUT: price {BO._f(ltp)} is {abs(float(ltp) / float(p['entry']) - 1):.0%} away from the "
+                                f"entry {BO._f(p['entry'])} – likely a split / bonus or a bad quote. The call is NOT closed on this "
+                                "price; levels need checking (manage it manually until confirmed).")
+                print(f"[stk] {p['name']} price {ltp} vs entry {p['entry']}: >40 % jump – exit checks skipped (corporate action / bad quote?)")
+                keep.append(p); continue
             if ltp and p.get("target") and s * (ltp - p["target"]) >= 0:
                 r = s * (ltp - p["entry"]) / p["risk"]
                 msgs.append(ST.mark(f"✅ EXIT – {p['name']} FUT {p['side']} at ~{BO._f(ltp)}: 🎯 TARGET HIT · result {r:+.2f}R", p.get("shadow")))

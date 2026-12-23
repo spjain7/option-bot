@@ -22,11 +22,13 @@ NEW = {"RB_MCX_4h_EMA921_SELL", "RB_MCX_1h_MACD_SELL_PDL", "RB_MCX_4h_BO20_SELL_
 check("3 new rules, all SELL, all LIVE, only the 5 commodities",
       NEW <= set(RB.RULES) and all(RB.RULES[k]["side"] == "SELL" and RB.RULES[k]["status"] == "LIVE"
                                    and RB.RULES[k]["names"] == ("GOLD", "SILVER", "CRUDEOIL", "COPPER", "ZINC") for k in NEW))
+OFF23 = {"RB_MCX_3h_BO10_GOLD_BUY", "RB_MCX_4h_BO10_GOLD_BUY"}   # 23-Dec owner: switched to SHADOW (only status changed)
 try:
     src = subprocess.check_output(["git", "-C", str(ROOT), "show", "dbc04b45:alerts/rulebook.py"], text=True)
     base = types.ModuleType("rb_base"); exec(compile(src, "rb_base", "exec"), base.__dict__)
     check("every existing rule unchanged (vs main dbc04b45)", set(RB.RULES) - NEW == set(base.RULES)
-          and all(RB.RULES[k] == base.RULES[k] for k in base.RULES))
+          and all({**RB.RULES[k], "status": None} == {**base.RULES[k], "status": None} if k in OFF23 else RB.RULES[k] == base.RULES[k]
+                  for k in base.RULES))
 except subprocess.CalledProcessError:
     print("(baseline commit not available – skipped)")
 
