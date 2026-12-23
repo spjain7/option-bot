@@ -6,6 +6,8 @@ Ledger rows (state["ledger"]) are written when a call is sent and closed when it
 the option-selling engine's state file (state/state.json of the main branch). The report is sent once after the NSE
 close (Index + Stock) and once after the MCX close. ALERTS ONLY – no orders.
 """
+import re
+from datetime import datetime
 import json
 import os
 from pathlib import Path
@@ -62,6 +64,36 @@ def track_excursions(state, token, bars, measure):
         if r.get("target") not in (None, ""):
             r["t1_hit"] = bool(r.get("t1_hit")) or s * (best - float(r["target"])) >= 0
         r["stop_touched"] = bool(r.get("stop_touched")) or s * (worst - sl) <= 0
+        n += 1
+    return n
+
+
+def roll_marks(state, name, ex, c, now):
+    """23-Dec: an OPEN futures call whose contract has expired (e.g. NIFTY / BANKNIFTY weekly BUY on the Nov contract) had no
+    live price in the daily report after expiry (stops were still checked on the current contract by breakout.manage). Its
+    report price now follows the instrument's current contract. Entry / SL stay as issued. Returns rows rolled."""
+    tok = str(c.get("token") or "")
+    if not tok or not c.get("expiry"):
+        return 0
+    n = 0
+    seg = "MCX" if ex == "MCX" else "NSE"
+    for L in state.get("ledger", []):
+        if (L.get("status") != "OPEN" or L.get("name") != name or L.get("seg") != seg or not str(L.get("cat", "")).startswith("FUTURES")
+                or not L.get("mark_key") or str(L["mark_key"]) == tok):
+            continue
+        sym = str(L.get("symbol") or "")
+        m = re.search(r"(\d{2}[A-Z]{3}\d{2})FUT$", sym)
+        if not m:
+            continue
+        try:
+            old_exp = pd.Timestamp(datetime.strptime(m.group(1), "%d%b%y"))
+        except ValueError:
+            continue
+        if old_exp >= pd.Timestamp(now).normalize():               # its contract still trades: keep it
+            continue
+        L.setdefault("rolled_from", []).append(f"{sym}:{L['mark_key']}")
+        L.update(mark_key=tok, symbol=c.get("symbol") or sym, rolled=str(now))
+        print(f"[report] {name} open call: report price now from {c.get('symbol')} ({sym} expired {old_exp.date()})")
         n += 1
     return n
 
