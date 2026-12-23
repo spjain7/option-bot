@@ -438,6 +438,10 @@ def scan(api, master, now, state, only=None):
         if oi and ex == "MCX":
             oi_eod_note(state, name, c["symbol"], oi["oi"], now)
         _breakouts(state, msgs, info, name, ex, c, full_1h, cl.get("15m"), now, oi, q, sw_day=_switch_day(state, c, d), master=master, api=api)
+        try:                                                     # 23-Dec: open calls on an expired contract follow the current one
+            RP.roll_marks(state, name, ex, c, now)
+        except Exception as e_:
+            print(f"[report] mark roll {name} skipped: {type(e_).__name__}: {e_}")
         if ex == "MCX" and name in ("GOLD", "SILVER"):          # 6-Nov MCXD-002: intraday day-trend continuation – SHADOW only
             try:
                 from alerts import mcx_dtc as DTC
