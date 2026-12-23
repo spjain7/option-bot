@@ -182,6 +182,10 @@ if [ "${ANGEL_WS:-1}" = "1" ]; then
   trap ws_end EXIT
   echo "[ws] WebSocket collector started"
 fi
+# 23-Dec-2026 (owner): SENSEX expiry-day watcher – info-only Telegram CE/PE/WAIT every 10 min; runs only on the dates in
+# alerts/sensex_watch.WATCH_DAYS (exits at once on any other day). Same job -> re-uses this job's Angel session file.
+( timeout 25200 python -m alerts.sensex_watch ) >> .cache/sensex_watch.log 2>&1 &
+SX_PID=$!
 while true; do
   now_s=$(TZ=Asia/Kolkata date +%s)
   [ "$now_s" -ge "$end_s" ] && { echo "reached $END IST – job done"; break; }
