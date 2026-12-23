@@ -209,9 +209,16 @@ def message(b, chain, fut_sym, now, last_side):
     return "\n".join(L)
 
 
-def loop():
+def loop(once=False):
+    """once=True (owner 23-Dec: 'get live actual data from GitHub'): one reading now – after the close it uses the day's
+    full session and Angel's closing quotes/OI – sent at once, on any day."""
     day = now_ist().normalize()
-    if f"{day:%Y-%m-%d}" not in WATCH_DAYS:
+    if once:
+        while day.weekday() >= 5 or now_ist() < day + pd.Timedelta(hours=9, minutes=20):
+            day -= pd.Timedelta(days=1)
+            if day.weekday() < 5:
+                break
+    if not once and f"{day:%Y-%m-%d}" not in WATCH_DAYS:
         print(f"[sensex] {day:%Y-%m-%d} not a watch day ({sorted(WATCH_DAYS)}) – exit"); return
     import angel
     from crude.run import telegram
@@ -229,12 +236,16 @@ def loop():
     atr = float(np.maximum(dd.high - dd.low, np.maximum((dd.high - pc).abs(), (dd.low - pc).abs())).tail(14).mean())
     pdh, pdl = float(dd.high.iloc[-1]), float(dd.low.iloc[-1])
     prev_oi, last_side, sent, basis = {}, None, 0, None
+    spot_q = A.quotes({"BSE": [SPOT[1]]}).get(SPOT[1]) or {}                # real SENSEX index from Angel
+    spot_live = float(spot_q.get("ltp") or 0) or None
     while True:
         now = now_ist()
+        if once:
+            now = min(now, day + pd.Timedelta(hours=15, minutes=30))
         hm = now.hour * 60 + now.minute
-        if hm > END[0] * 60 + END[1]:
+        if hm > END[0] * 60 + END[1] and not once:
             break
-        if hm >= START[0] * 60 + START[1]:
+        if hm >= START[0] * 60 + START[1] or once:
             try:
                 c5 = A.candles("BFO", str(fut.token), "FIVE_MINUTE", day + pd.Timedelta(hours=9, minutes=15), now)
                 c5 = c5[c5.time + pd.Timedelta(minutes=5) <= now] if c5 is not None else None
@@ -248,6 +259,8 @@ def loop():
                     sub = ch[(ch.k - ref).abs() <= 1200]                    # ATM +/- 12 strikes
                     q = A.quotes({"BFO": [str(t) for t in sub.token]})
                     und = synthetic(sub, q, ref) if q else None
+                    if once and spot_live:
+                        und = spot_live                                       # snapshot: Angel's own index price
                     if und:
                         basis = px - und
                     und = und or ref
@@ -261,15 +274,21 @@ def loop():
                     b = read_bias(c5, h1, atr, pdh, pdl, chain, now)
                     b["basis"] = px - und
                     txt = message(b, chain, fut.symbol, now, last_side)
+                    if once:
+                        txt = (f"🧪 SENSEX SNAPSHOT – Angel data of {day:%d-%b} close (live feed)\n" + txt
+                               + (f"\nAngel SENSEX index {spot_live:,.2f}" if spot_live else ""))
+                        print(txt)
                     ok = telegram(txt); sent += 1
                     print(f"[sensex] {now:%H:%M} {b['side']} score {b['score']:+d} sent={ok}")
                     last_side = b["side"]
             except Exception as e:                                            # never stop the watcher on one bad reading
                 print(f"[sensex] {now:%H:%M} skipped: {type(e).__name__}: {str(e)[:150]}")
+        if once:
+            break
         nxt = (now.floor(f"{EVERY}min") + pd.Timedelta(minutes=EVERY, seconds=40))
         time.sleep(max(20, (nxt - now_ist()).total_seconds()))
     print(f"[sensex] done – {sent} updates sent")
 
 
 if __name__ == "__main__":
-    loop()
+    loop(once="--once" in sys.argv)
