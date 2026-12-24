@@ -36,7 +36,13 @@ ONLY_DAYS = set(os.getenv("SENSEX_ONLY_DAYS", "2026-12-24").split(","))
 def only_today():
     return f"{now_ist():%Y-%m-%d}" in ONLY_DAYS
 START, END, EVERY = (9, 25), (15, 15), int(os.getenv("SENSEX_WATCH_EVERY_MIN", "10"))
-SPOT = ("BSE", "99919000")                     # S&P BSE SENSEX index token on Angel
+# 24-Dec-2026 (owner): "add NIFTY BANKNIFTY also in sensex script" -> one process per index, picked by SX_INDEX.
+CFG = {"SENSEX": dict(fut_exch="BFO", spot=("BSE", "99919000"), step=100, basis0=200),
+       "NIFTY": dict(fut_exch="NFO", spot=("NSE", "99926000"), step=50, basis0=60),
+       "BANKNIFTY": dict(fut_exch="NFO", spot=("NSE", "99926009"), step=100, basis0=150)}
+NAME = os.getenv("SX_INDEX", "SENSEX").upper()
+C = CFG[NAME]
+SPOT, STEP = C["spot"], C["step"]
 WARN = "ℹ️ Info only – not a trade instruction. Expiry-day options can go to zero; size small, always use a stop."
 
 
@@ -46,7 +52,7 @@ def now_ist():
 
 def contracts(master, day):
     """nearest SENSEX futures and the option chain of the nearest expiry (>= today) from the Angel scrip master."""
-    m = master[(master["name"] == "SENSEX") & (master["exch_seg"] == "BFO")]
+    m = master[(master["name"] == NAME) & (master["exch_seg"] == C["fut_exch"])]
     fut = m[(m.instrumenttype == "FUTIDX") & (m.expiry_dt >= day)].sort_values("expiry_dt")
     opt = m[(m.instrumenttype == "OPTIDX") & (m.expiry_dt >= day)].sort_values("expiry_dt")
     if fut.empty or opt.empty:
@@ -97,7 +103,7 @@ def chain_view(ch, q, prev_oi, fut_px):
     t = pd.DataFrame(rows)
     ce, pe = t[t.typ == "CE"], t[t.typ == "PE"]
     atm = float(t.k.iloc[(t.k - fut_px).abs().argmin()])
-    near = t[(t.k - atm).abs() <= 500]                                  # +/- 5 strikes of 100 points
+    near = t[(t.k - atm).abs() <= 5 * STEP]                             # +/- 5 strikes
     d_ce, d_pe = near[near.typ == "CE"].d_oi.sum(), near[near.typ == "PE"].d_oi.sum()
     oi_bias = 1 if d_pe > 1.2 * max(d_ce, 1) and d_pe > 0 else -1 if d_ce > 1.2 * max(d_pe, 1) and d_ce > 0 else 0
     up, dn = ce[ce.k >= atm], pe[pe.k <= atm]                          # wall = biggest OI above (CE) / below (PE) price
@@ -119,7 +125,7 @@ def option_pick(side, chain, b, now):
     move = 0.4 * atr
     if wall and s * (wall - (px - b.get("basis", 0.0))) >= 0.15 * atr:  # wall is a strike = underlying terms
         move = min(move, s * (wall - (px - b.get("basis", 0.0))))                                # stop the target at the OI wall if it is closer
-    tgt, stop = px + s * move, px - s * max(0.2 * atr, 50)              # futures levels
+    tgt, stop = px + s * move, px - s * max(0.2 * atr, STEP / 2)        # futures levels
     bs = b.get("basis", 0.0)                                             # futures - underlying
     t = chain["rows"]; t = t[(t.typ == side) & (t.ltp > 0)]
     best = None
@@ -185,7 +191,7 @@ def message(b, chain, fut_sym, now, last_side, expiry_day=True, first=False, tra
     else:
         head = {"CE": "🟢 CE side", "PE": "🔴 PE side", "WAIT": "⏸ WAIT – no clear side"}[side]
     chg = f" (was {last_side})" if last_side and last_side != side else ""
-    L = [f"📊 SENSEX {now:%H:%M}" + (" · expiry today" if expiry_day else ""), f"{head} · score {sc:+d}/5{chg}"]
+    L = [f"📊 {NAME} {now:%H:%M}" + (" · expiry today" if expiry_day else ""), f"{head} · score {sc:+d}/5{chg}"]
     if why:
         L.append("Missing: " + " · ".join(why))
     if top:
@@ -193,7 +199,7 @@ def message(b, chain, fut_sym, now, last_side, expiry_day=True, first=False, tra
     L += ["",
          f"Spot {n(sp(b['px']))} · Fut {n(b['px'])} (+{n(bs)})",
          f"Today: open {n(sp(b['open']))} · VWAP {n(sp(b['vwap']))} · first-30-min range {n(sp(b['orl']))}–{n(sp(b['orh']))}", ""]
-    stop_f = b["px"] - max(0.2 * b["atr"], 50) if side == "CE" else b["px"] + max(0.2 * b["atr"], 50)
+    stop_f = b["px"] - max(0.2 * b["atr"], STEP / 2) if side == "CE" else b["px"] + max(0.2 * b["atr"], STEP / 2)
     show = side in ("CE", "PE") and trade not in (False, "hold")
     op = op or (option_pick(side, chain, b, now) if show else None)
     if show and op:
@@ -299,15 +305,15 @@ def track(st, c5, und, basis, q, now, b):
 def summary(st):
     d = st.get("done", [])
     if not d:
-        return "📋 SENSEX day summary: no call passed the quality checks today – no trade is also a result."
-    L = [f"📋 SENSEX day summary: {len(d)} call(s)"]
+        return f"📋 {NAME} day summary: no call passed the quality checks today – no trade is also a result."
+    L = [f"📋 {NAME} day summary: {len(d)} call(s)"]
     for c in d:
         ch = f" ({c['exit_prem'] / c['prem'] - 1:+.0%})" if c.get("exit_prem") and c["prem"] else ""
         L.append(f"• {c['time']} {c['k']:,.0f} {c['side']} @ ₹{c['prem']:,.0f} → {c['result'].split(' –')[0]}{ch}")
     return "\n".join(L)
 
 
-STATE_BRANCH = "sensex-state"
+STATE_BRANCH = f"{NAME.lower()}-state"
 
 
 def load_state(day):
@@ -358,11 +364,11 @@ def loop(once=False):
     master = angel.load_master()
     fut, ch = contracts(master, day)
     if fut is None:
-        print("[sensex] SENSEX contracts not found in the scrip master – exit"); telegram("⚠️ SENSEX watcher: contracts not found – no updates today."); return
+        print("[sensex] SENSEX contracts not found in the scrip master – exit"); telegram(f"⚠️ {NAME} watcher: contracts not found – no updates today."); return
     print(f"[sensex] futures {fut.symbol} · options expiry {ch.expiry_dt.iloc[0]:%d-%b} ({len(ch)} contracts)")
     def hist(iv, days):                                                   # 24-Dec: Angel refused the first request -> retry
         for i in range(4):
-            x = A.candles("BFO", str(fut.token), iv, day - pd.Timedelta(days=days), day - pd.Timedelta(minutes=1))
+            x = A.candles(C["fut_exch"], str(fut.token), iv, day - pd.Timedelta(days=days), day - pd.Timedelta(minutes=1))
             if x is not None and len(x):
                 return x
             print(f"[sensex] {iv} history refused (try {i + 1}) – retry in 20 s"); time.sleep(20)
@@ -386,7 +392,7 @@ def loop(once=False):
     if not once and st.get("owner") not in (None, rid) and st.get("saved") and \
             now_ist() - pd.Timestamp(st["saved"]) < pd.Timedelta(minutes=25):
         print(f"[sensex] another job ({st['owner']}) is already watching – exit (no duplicate cards)"); return
-    spot_q = A.quotes({"BSE": [SPOT[1]]}).get(SPOT[1]) or {}                # real SENSEX index from Angel
+    spot_q = A.quotes({SPOT[0]: [SPOT[1]]}).get(SPOT[1]) or {}                # real SENSEX index from Angel
     spot_live = float(spot_q.get("ltp") or 0) or None
     while True:
         now = now_ist()
@@ -397,17 +403,17 @@ def loop(once=False):
             break
         if hm >= START[0] * 60 + START[1] or once:
             try:
-                c5 = A.candles("BFO", str(fut.token), "FIVE_MINUTE", day + pd.Timedelta(hours=9, minutes=15), now)
+                c5 = A.candles(C["fut_exch"], str(fut.token), "FIVE_MINUTE", day + pd.Timedelta(hours=9, minutes=15), now)
                 c5 = c5[c5.time + pd.Timedelta(minutes=5) <= now] if c5 is not None else None
                 if c5 is None or len(c5) < 2:
                     print(f"[sensex] {now:%H:%M} no 5-min futures candles yet")
                 else:
-                    h1t = A.candles("BFO", str(fut.token), "ONE_HOUR", day + pd.Timedelta(hours=9, minutes=15), now)
+                    h1t = A.candles(C["fut_exch"], str(fut.token), "ONE_HOUR", day + pd.Timedelta(hours=9, minutes=15), now)
                     h1 = pd.concat([h1_hist, h1t]) if h1t is not None and h1_hist is not None else h1_hist
                     px = float(c5.close.iloc[-1])
-                    ref = px - basis if basis is not None else px - 200          # futures (monthly) ~200 above spot
-                    sub = ch[(ch.k - ref).abs() <= 1200]                    # ATM +/- 12 strikes
-                    q = A.quotes({"BFO": [str(t) for t in sub.token]})
+                    ref = px - basis if basis is not None else px - C["basis0"]  # futures sit above spot
+                    sub = ch[(ch.k - ref).abs() <= 12 * STEP]               # ATM +/- 12 strikes
+                    q = A.quotes({C["fut_exch"]: [str(t) for t in sub.token]})
                     und = synthetic(sub, q, ref) if q else None
                     if once and spot_live:
                         und = spot_live                                       # snapshot: Angel's own index price
@@ -445,7 +451,7 @@ def loop(once=False):
                         st["prev_side"] = b["side"]
                         save_state(st)
                     if once:
-                        txt = f"🧪 SNAPSHOT · Angel data, {day:%d-%b} close\n" + txt
+                        txt = f"🧪 {NAME} SNAPSHOT · Angel data, {day:%d-%b} close\n" + txt
                         print(txt)
                     ok = telegram(txt); sent += 1
                     print(f"[sensex] {now:%H:%M} {b['side']} score {b['score']:+d} sent={ok}")

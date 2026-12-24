@@ -7,6 +7,7 @@ on:
     branches: [main]
     paths: [".github/sensex-now"]
 permissions:
+  actions: write               # 24-Dec: cancels the duplicate watchers (market-loop run, older runs of this job)
   contents: write              # 24-Dec: the full watcher keeps its calls on branch sensex-state
 env:
   ANGEL_API_KEY:     ${{ secrets.ANGEL_API_KEY }}
@@ -24,7 +25,30 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.11", cache: pip }
       - run: pip install -r requirements.txt
-      # 24-Dec-2026: the market loop could not start the watcher (missing .cache folder on the SENSEX-only day), so when
-      # .github/sensex-now says "watch" this job runs the full watcher itself until 15:15; otherwise one snapshot.
+      # 24-Dec-2026: two watchers were sending the same cards (market-loop job + this job). Before starting, cancel every
+      # other in-progress run of market-loop.yml and of this workflow (on the SENSEX-only day the market loop runs nothing
+      # else; weekday crons start it again on the next trading day).
+      - name: Cancel duplicate watchers
+        if: ${{ hashFiles('.github/sensex-now') != '' }}
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          if grep -q watch .github/sensex-now; then
+            for wf in market-loop.yml sensex-now.yml; do
+              for id in $(curl -s -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/${{ github.repository }}/actions/workflows/$wf/runs?status=in_progress&per_page=10" | python -c "import sys,json; print(' '.join(str(r['id']) for r in json.load(sys.stdin).get('workflow_runs', [])))"); do
+                [ "$id" = "${{ github.run_id }}" ] && continue
+                echo "cancel $wf run $id"; curl -s -X POST -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/${{ github.repository }}/actions/runs/$id/cancel" -o /dev/null -w "%{http_code}\n"
+              done
+            done
+          fi
+      # "watch" in .github/sensex-now: run the full watcher for SENSEX, NIFTY and BANKNIFTY (one process each, started
+      # 40 s apart so they share this job's Angel session) until 15:15; otherwise one SENSEX snapshot.
       - run: |
-          if grep -q watch .github/sensex-now; then timeout 20700 python -m alerts.sensex_watch; else python -m alerts.sensex_watch --once; fi
+          if grep -q watch .github/sensex-now; then
+            for ix in SENSEX NIFTY BANKNIFTY; do
+              ( SX_INDEX=$ix timeout 20700 python -m alerts.sensex_watch 2>&1 | sed -u "s/^/[$ix] /" ) &
+              sleep 40
+            done
+            wait
+          else
+            python -m alerts.sensex_watch --once
+          fi
