@@ -7,7 +7,7 @@ on:
     branches: [main]
     paths: [".github/sensex-now"]
 permissions:
-  contents: read
+  contents: write              # 24-Dec: the full watcher keeps its calls on branch sensex-state
 env:
   ANGEL_API_KEY:     ${{ secrets.ANGEL_API_KEY }}
   ANGEL_CLIENT_ID:   ${{ secrets.ANGEL_CLIENT_ID }}
@@ -18,10 +18,13 @@ env:
 jobs:
   snapshot:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11", cache: pip }
       - run: pip install -r requirements.txt
-      - run: python -m alerts.sensex_watch --once
+      # 24-Dec-2026: the market loop could not start the watcher (missing .cache folder on the SENSEX-only day), so when
+      # .github/sensex-now says "watch" this job runs the full watcher itself until 15:15; otherwise one snapshot.
+      - run: |
+          if grep -q watch .github/sensex-now; then timeout 20700 python -m alerts.sensex_watch; else python -m alerts.sensex_watch --once; fi
