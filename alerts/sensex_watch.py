@@ -325,6 +325,7 @@ def load_state(day):
 
 def save_state(st):
     import subprocess as sp
+    st["owner"], st["saved"] = os.getenv("GITHUB_RUN_ID", "local"), str(now_ist())
     try:
         f = Path(os.getenv("RUNNER_TEMP") or "/tmp") / "sensex_state.json"
         f.write_text(json.dumps(st, default=str))
@@ -368,6 +369,10 @@ def loop(once=False):
     pdh, pdl = float(dd.high.iloc[-1]), float(dd.low.iloc[-1])
     prev_oi, last_side, sent, basis = {}, None, 0, None
     st = load_state(day) if not once else {}
+    rid = os.getenv("GITHUB_RUN_ID", "local")
+    if not once and st.get("owner") not in (None, rid) and st.get("saved") and \
+            now_ist() - pd.Timestamp(st["saved"]) < pd.Timedelta(minutes=25):
+        print(f"[sensex] another job ({st['owner']}) is already watching – exit (no duplicate cards)"); return
     spot_q = A.quotes({"BSE": [SPOT[1]]}).get(SPOT[1]) or {}                # real SENSEX index from Angel
     spot_live = float(spot_q.get("ltp") or 0) or None
     while True:
