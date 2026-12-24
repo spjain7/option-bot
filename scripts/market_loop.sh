@@ -184,15 +184,24 @@ if [ "${ANGEL_WS:-1}" = "1" ] && [ "$SX_ONLY" = "0" ]; then
   trap ws_end EXIT
   echo "[ws] WebSocket collector started"
 fi
-# 23-Dec-2026 (owner): SENSEX expiry-day watcher – info-only Telegram CE/PE/WAIT every 10 min; runs only on the dates in
-# alerts/sensex_watch.WATCH_DAYS (exits at once on any other day). Same job -> re-uses this job's Angel session file.
-# restarted (1 min pause, at most 6 times) if it stops before 15:15 on a watch day – e.g. an Angel login failure at start
-( for i in 1 2 3 4 5 6; do timeout 25200 python -m alerts.sensex_watch
-    [ "$(TZ=Asia/Kolkata date +%H%M)" -ge 1515 ] && break
-    python -c "import sys; from alerts.sensex_watch import WATCH_DAYS, now_ist; sys.exit(0 if f'{now_ist():%Y-%m-%d}' in WATCH_DAYS else 1)" || break
-    echo "[sensex] watcher stopped early – restart $i in 60 s"; sleep 60
-  done ) >> .cache/sensex_watch.log 2>&1 &
-SX_PID=$!
+# Index watcher (owner 23/24-Dec-2026): SENSEX, NIFTY, BANKNIFTY – info-only Telegram CE/PE/WAIT cards with tracked calls,
+# every trading day 09:25-15:15 next to the other strategies. Full card every 10 min on that index's expiry day,
+# otherwise only when something happens (new call, open-call status, side change) + once an hour. Same job -> shares this
+# job's Angel session; one quote request per index per reading (candles optional), indices 1 min apart.
+mkdir -p .cache                                                            # 24-Dec bug: log folder was missing
+SX_PID=""
+if [ "${INDEX_WATCH:-1}" = "1" ]; then
+  off=40
+  for ix in SENSEX NIFTY BANKNIFTY; do
+    ( while [ "$(TZ=Asia/Kolkata date +%H%M)" -lt 1515 ]; do
+        SX_INDEX=$ix SX_OFFSET_S=$off timeout 25200 python -m alerts.sensex_watch
+        rc=$?; [ $rc -eq 0 ] && break                                       # finished for the day (or holiday / not a trading day)
+        echo "[$ix] watcher stopped (rc $rc) – restart in 30 s"; sleep 30
+      done ) >> .cache/index_watch_$ix.log 2>&1 &
+    SX_PID="$SX_PID $!"
+    off=$((off + 60)); sleep 20
+  done
+fi
 while true; do
   now_s=$(TZ=Asia/Kolkata date +%s)
   [ "$now_s" -ge "$end_s" ] && { echo "reached $END IST – job done"; break; }

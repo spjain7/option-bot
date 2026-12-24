@@ -28,6 +28,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 WATCH_DAYS = set(os.getenv("SENSEX_WATCH_DAYS", "2026-12-24").split(","))
+# 24-Dec-2026 (owner): "make it along with our other strategy" -> runs every trading day inside the market loop
+EVERY_DAY = os.getenv("SX_EVERY_DAY", "1") == "1"
 # 23-Dec-2026 (owner): "other all u stop for one day only run sensex" -> on these IST dates the market loop skips every other
 # scan (stocks, NIFTY/BANKNIFTY, MCX, open-call tracking) and the levels cards show SENSEX only.
 ONLY_DAYS = set(os.getenv("SENSEX_ONLY_DAYS", "2026-12-24").split(","))
@@ -144,13 +146,18 @@ def option_pick(side, chain, b, now):
     return best
 
 
-def read_bias(c5, h1, atr, pdh, pdl, chain, now):
-    """-> dict(side, score, parts, levels)."""
-    o = float(c5.open.iloc[0]); px = float(c5.close.iloc[-1])
-    v = c5.volume.astype(float).clip(lower=1)
-    vwap = float((((c5.high + c5.low + c5.close) / 3) * v).sum() / v.sum())
-    orr = c5[c5.time < c5.time.iloc[0] + pd.Timedelta(minutes=30)]
-    orh, orl = float(orr.high.max()), float(orr.low.min())
+def read_bias(c5, h1, atr, pdh, pdl, chain, now, vwap=None, day_open=None, orng=None):
+    """-> dict(side, score, parts, levels). vwap / day_open / orng (high, low of 09:15-09:45) from Angel's quote when
+    given (exchange VWAP = avgPrice) – then the 5-min bars are only needed for the last price and the call tracking."""
+    o = float(day_open or c5.open.iloc[0]); px = float(c5.close.iloc[-1])
+    if not vwap:
+        v = c5.volume.astype(float).clip(lower=1)
+        vwap = float((((c5.high + c5.low + c5.close) / 3) * v).sum() / v.sum())
+    if orng:
+        orh, orl = orng
+    else:
+        orr = c5[c5.time < c5.time.iloc[0] + pd.Timedelta(minutes=30)]
+        orh, orl = float(orr.high.max()), float(orr.low.min())
     tr = trend60(h1)
     parts = {
         "vs open": 1 if px - o >= 0.15 * atr else -1 if o - px >= 0.15 * atr else 0,
@@ -243,6 +250,8 @@ def quality(b, chain, und, now, st):
         why.append(f"score {b['score']:+d} (needs {'+' if s > 0 else '−'}{MIN_SCORE})")
     if st.get("prev_side") != side:
         why.append("confirmation on the next update")
+    if b["parts"].get("vs open") != s:                                   # 24-Dec: BANKNIFTY PE was called ABOVE its open
+        why.append(f"price not {'above' if s > 0 else 'below'} today's open")
     if b["parts"].get("OI change") == -s:
         why.append("option writers against it")
     if b["parts"].get("60m trend") == -s:
@@ -356,7 +365,7 @@ def loop(once=False):
             day -= pd.Timedelta(days=1)
             if day.weekday() < 5:
                 break
-    if not once and f"{day:%Y-%m-%d}" not in WATCH_DAYS:
+    if not once and f"{day:%Y-%m-%d}" not in WATCH_DAYS and not (EVERY_DAY and day.weekday() < 5):
         print(f"[sensex] {day:%Y-%m-%d} not a watch day ({sorted(WATCH_DAYS)}) – exit"); return
     import angel
     from crude.run import telegram
@@ -386,7 +395,7 @@ def loop(once=False):
     else:                                                                # last resort: typical SENSEX day range ~0.9 %
         atr, pdh, pdl = 750.0, 0.0, 0.0
         print("[sensex] no daily/hourly history – ATR set to 750 pts")
-    prev_oi, last_side, sent, basis = {}, None, 0, None
+    prev_oi, last_side, sent, basis, mem = {}, None, 0, None, {}
     st = load_state(day) if not once else {}
     rid = os.getenv("GITHUB_RUN_ID", "local")
     # 24-Dec: no owner check any more – it made the SENSEX watcher exit after the old (cancelled) job's last save.
@@ -398,25 +407,69 @@ def loop(once=False):
         if once:
             now = min(now, day + pd.Timedelta(hours=15, minutes=30))
         hm = now.hour * 60 + now.minute
-        if hm > END[0] * 60 + END[1] and not once:
+        if (hm > END[0] * 60 + END[1] or (hm == END[0] * 60 + END[1] and mem.get("final"))) and not once:
             break
+        if hm == END[0] * 60 + END[1]:
+            mem["final"] = True
         if hm >= START[0] * 60 + START[1] or once:
             import signal                                                  # 24-Dec: a reading may never hang the watcher
             def _late(*_):
                 raise TimeoutError("reading took > 4 min")
             signal.signal(signal.SIGALRM, _late); signal.alarm(240)
             try:
+                # 24-Dec: Angel refused ~45 % of candle requests (rate limit) and every refusal cost a whole reading.
+                # Now ONE quote request (futures + option chain) carries price, day open/high/low and the exchange VWAP;
+                # the 5-min candles are optional – when refused, the bar is built from the quote.
+                ref0 = (mem["px"] - (basis if basis is not None else C["basis0"])) if mem.get("px") else None
+                toks = [str(fut.token)] + ([str(t) for t in ch[(ch.k - ref0).abs() <= 12 * STEP].token] if ref0 else [])
+                q = A.quotes({C["fut_exch"]: toks}) or {}
+                fq = q.pop(str(fut.token), None) or {}
+                fl = float(fq.get("ltp") or 0)
+                if not once and not mem.get("open_ok"):                        # trading holiday: last trade is not today
+                    lt = pd.to_datetime(fq.get("exchTradeTime") or fq.get("exchFeedTime"), errors="coerce", dayfirst=True)
+                    if pd.notna(lt) and lt.normalize() < day:
+                        print(f"[sensex] last trade {lt} – market closed today (holiday) – exit"); return
+                    mem["open_ok"] = pd.notna(lt)
                 c5 = A.candles(C["fut_exch"], str(fut.token), "FIVE_MINUTE", day + pd.Timedelta(hours=9, minutes=15), now)
-                c5 = c5[c5.time + pd.Timedelta(minutes=5) <= now] if c5 is not None else None
-                if c5 is None or len(c5) < 2:
-                    print(f"[sensex] {now:%H:%M} no 5-min futures candles yet")
+                c5 = c5[c5.time + pd.Timedelta(minutes=5) <= now] if c5 is not None and len(c5) else None
+                if c5 is not None and len(c5) >= 2:
+                    mem["bars"] = c5
+                elif fl:                                                     # candles refused: bar from the quote
+                    bars = mem.get("bars")
+                    t0 = now.floor("5min") - pd.Timedelta(minutes=5)
+                    if bars is None or not len(bars):
+                        bars = pd.DataFrame([dict(time=day + pd.Timedelta(hours=9, minutes=15), open=float(fq.get("open") or fl),
+                                                  high=float(fq.get("high") or fl), low=float(fq.get("low") or fl), close=fl, volume=0)])
+                    last = float(bars.close.iloc[-1])
+                    hi = float(fq.get("high") or fl) if float(fq.get("high") or 0) > float(bars.high.max()) else max(last, fl)
+                    lo = float(fq.get("low") or fl) if 0 < float(fq.get("low") or 0) < float(bars.low.min()) else min(last, fl)
+                    bars = pd.concat([bars, pd.DataFrame([dict(time=t0, open=last, high=hi, low=lo, close=fl, volume=0)])], ignore_index=True)
+                    mem["bars"] = c5 = bars
+                    print(f"[sensex] {now:%H:%M} 5-min candles refused – bar built from the quote")
+                if c5 is None or not fl and len(c5) < 2:
+                    print(f"[sensex] {now:%H:%M} no futures price yet")
                 else:
-                    h1t = A.candles(C["fut_exch"], str(fut.token), "ONE_HOUR", day + pd.Timedelta(hours=9, minutes=15), now)
+                    if mem.get("h1_at") != now.floor("60min"):                 # hourly bars: one request per hour
+                        h1t = A.candles(C["fut_exch"], str(fut.token), "ONE_HOUR", day + pd.Timedelta(hours=9, minutes=15), now)
+                        if h1t is not None and len(h1t):
+                            mem["h1t"], mem["h1_at"] = h1t, now.floor("60min")
+                    h1t = mem.get("h1t")
                     h1 = pd.concat([h1_hist, h1t]) if h1t is not None and h1_hist is not None else h1_hist
-                    px = float(c5.close.iloc[-1])
+                    px = fl or float(c5.close.iloc[-1])
+                    if fl:
+                        c5 = c5.copy(); c5.loc[c5.index[-1], "close"] = fl
+                    mem["px"] = px
+                    hm_ = now.hour * 60 + now.minute
+                    if "orng" not in mem and hm_ >= 9 * 60 + 45:               # opening range, fixed after 09:45
+                        b30 = c5[c5.time < day + pd.Timedelta(hours=9, minutes=45)]
+                        if len(b30) >= 5 and (b30.volume > 0).any():
+                            mem["orng"] = (float(b30.high.max()), float(b30.low.min()))
+                        elif fq.get("high"):
+                            mem["orng"] = (float(fq["high"]), float(fq["low"]))   # approx: day range at first reading
                     ref = px - basis if basis is not None else px - C["basis0"]  # futures sit above spot
                     sub = ch[(ch.k - ref).abs() <= 12 * STEP]               # ATM +/- 12 strikes
-                    q = A.quotes({C["fut_exch"]: [str(t) for t in sub.token]})
+                    if not ref0 or not set(map(str, sub.token)) <= set(q):     # first reading / chain moved: fetch it
+                        q = A.quotes({C["fut_exch"]: [str(t) for t in sub.token]}) or {}
                     und = synthetic(sub, q, ref) if q else None
                     if once and spot_live:
                         und = spot_live                                       # snapshot: Angel's own index price
@@ -430,9 +483,11 @@ def loop(once=False):
                                             for k, v in q.items()}, und)
                     if q:
                         prev_oi.update({k: float(v.get("opnInterest") or 0) for k, v in q.items()})
-                    b = read_bias(c5, h1, atr, pdh, pdl, chain, now)
+                    b = read_bias(c5, h1, atr, pdh, pdl, chain, now, vwap=float(fq.get("avgPrice") or 0) or None,
+                                  day_open=float(fq.get("open") or 0) or None, orng=mem.get("orng"))
                     b["basis"] = px - und
                     exp_day = ch.expiry_dt.iloc[0].normalize() == day
+                    trade, top = None, None
                     if once:
                         txt = message(b, chain, fut.symbol, now, last_side, expiry_day=False, first=not sent)
                     else:
@@ -456,7 +511,10 @@ def loop(once=False):
                     if once:
                         txt = f"🧪 {NAME} SNAPSHOT · Angel data, {day:%d-%b} close\n" + txt
                         print(txt)
-                    ok = telegram(txt); sent += 1
+                    quiet = not once and not exp_day and os.getenv("SX_QUIET", "1") == "1"
+                    event = (not once) and (top or trade is True or b["side"] != last_side or now.minute < 10)
+                    ok = telegram(txt) if (not quiet or event or not sent) else "quiet"
+                    sent += 1
                     print(f"[sensex] {now:%H:%M} {b['side']} score {b['score']:+d} sent={ok}")
                     last_side = b["side"]
             except Exception as e:                                            # never stop the watcher on one bad reading
@@ -467,6 +525,9 @@ def loop(once=False):
             break
         off = int(os.getenv("SX_OFFSET_S", "40"))                         # indices staggered: no Telegram burst
         nxt = (now.floor(f"{EVERY}min") + pd.Timedelta(minutes=EVERY, seconds=off))
+        close_t = day + pd.Timedelta(hours=END[0], minutes=END[1], seconds=5)
+        if now < close_t < nxt:
+            nxt = close_t                                                    # final reading at 15:15: time exit priced
         time.sleep(max(20, (nxt - now_ist()).total_seconds()))
     if not once and not st.get("summary_sent") and now_ist().hour * 60 + now_ist().minute >= END[0] * 60 + END[1]:
         c = st.get("active")
