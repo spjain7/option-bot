@@ -401,6 +401,10 @@ def loop(once=False):
         if hm > END[0] * 60 + END[1] and not once:
             break
         if hm >= START[0] * 60 + START[1] or once:
+            import signal                                                  # 24-Dec: a reading may never hang the watcher
+            def _late(*_):
+                raise TimeoutError("reading took > 4 min")
+            signal.signal(signal.SIGALRM, _late); signal.alarm(240)
             try:
                 c5 = A.candles(C["fut_exch"], str(fut.token), "FIVE_MINUTE", day + pd.Timedelta(hours=9, minutes=15), now)
                 c5 = c5[c5.time + pd.Timedelta(minutes=5) <= now] if c5 is not None else None
@@ -457,6 +461,8 @@ def loop(once=False):
                     last_side = b["side"]
             except Exception as e:                                            # never stop the watcher on one bad reading
                 print(f"[sensex] {now:%H:%M} skipped: {type(e).__name__}: {str(e)[:150]}")
+            finally:
+                signal.alarm(0)
         if once:
             break
         off = int(os.getenv("SX_OFFSET_S", "40"))                         # indices staggered: no Telegram burst

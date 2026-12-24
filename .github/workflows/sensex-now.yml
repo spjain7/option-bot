@@ -46,7 +46,11 @@ jobs:
           if grep -q watch .github/sensex-now; then
             off=40
             for ix in SENSEX NIFTY BANKNIFTY; do
-              ( SX_INDEX=$ix SX_OFFSET_S=$off timeout 20700 python -m alerts.sensex_watch 2>&1 | sed -u "s/^/[$ix] /" ) &
+              # restarted (30 s pause) whenever it stops before 15:15 – it reloads its open call from <index>-state
+              ( while [ "$(TZ=Asia/Kolkata date +%H%M)" -lt 1515 ]; do
+                  SX_INDEX=$ix SX_OFFSET_S=$off timeout 20700 python -m alerts.sensex_watch 2>&1 | sed -u "s/^/[$ix] /"
+                  echo "[$ix] watcher stopped – restart in 30 s"; sleep 30
+                done ) &
               off=$((off + 60)); sleep 40
             done
             wait
