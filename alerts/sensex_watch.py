@@ -389,9 +389,8 @@ def loop(once=False):
     prev_oi, last_side, sent, basis = {}, None, 0, None
     st = load_state(day) if not once else {}
     rid = os.getenv("GITHUB_RUN_ID", "local")
-    if not once and st.get("owner") not in (None, rid) and st.get("saved") and \
-            now_ist() - pd.Timestamp(st["saved"]) < pd.Timedelta(minutes=25):
-        print(f"[sensex] another job ({st['owner']}) is already watching – exit (no duplicate cards)"); return
+    # 24-Dec: no owner check any more – it made the SENSEX watcher exit after the old (cancelled) job's last save.
+    # One watcher job at a time is ensured by the workflow, which cancels every other watcher run before it starts.
     spot_q = A.quotes({SPOT[0]: [SPOT[1]]}).get(SPOT[1]) or {}                # real SENSEX index from Angel
     spot_live = float(spot_q.get("ltp") or 0) or None
     while True:
@@ -460,7 +459,8 @@ def loop(once=False):
                 print(f"[sensex] {now:%H:%M} skipped: {type(e).__name__}: {str(e)[:150]}")
         if once:
             break
-        nxt = (now.floor(f"{EVERY}min") + pd.Timedelta(minutes=EVERY, seconds=40))
+        off = int(os.getenv("SX_OFFSET_S", "40"))                         # indices staggered: no Telegram burst
+        nxt = (now.floor(f"{EVERY}min") + pd.Timedelta(minutes=EVERY, seconds=off))
         time.sleep(max(20, (nxt - now_ist()).total_seconds()))
     if not once and not st.get("summary_sent") and now_ist().hour * 60 + now_ist().minute >= END[0] * 60 + END[1]:
         c = st.get("active")

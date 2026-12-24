@@ -44,9 +44,10 @@ jobs:
       # 40 s apart so they share this job's Angel session) until 15:15; otherwise one SENSEX snapshot.
       - run: |
           if grep -q watch .github/sensex-now; then
+            off=40
             for ix in SENSEX NIFTY BANKNIFTY; do
-              ( SX_INDEX=$ix timeout 20700 python -m alerts.sensex_watch 2>&1 | sed -u "s/^/[$ix] /" ) &
-              sleep 40
+              ( SX_INDEX=$ix SX_OFFSET_S=$off timeout 20700 python -m alerts.sensex_watch 2>&1 | sed -u "s/^/[$ix] /" ) &
+              off=$((off + 60)); sleep 40
             done
             wait
           else
