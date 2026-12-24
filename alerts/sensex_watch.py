@@ -360,13 +360,26 @@ def loop(once=False):
     if fut is None:
         print("[sensex] SENSEX contracts not found in the scrip master – exit"); telegram("⚠️ SENSEX watcher: contracts not found – no updates today."); return
     print(f"[sensex] futures {fut.symbol} · options expiry {ch.expiry_dt.iloc[0]:%d-%b} ({len(ch)} contracts)")
-    dd = A.candles("BFO", str(fut.token), "ONE_DAY", day - pd.Timedelta(days=45), day - pd.Timedelta(minutes=1))
-    h1_hist = A.candles("BFO", str(fut.token), "ONE_HOUR", day - pd.Timedelta(days=30), day - pd.Timedelta(minutes=1))
-    if dd is None or len(dd) < 15:
-        telegram("⚠️ SENSEX watcher: no daily futures history from Angel – no updates today."); return
-    pc = dd.close.shift()
-    atr = float(np.maximum(dd.high - dd.low, np.maximum((dd.high - pc).abs(), (dd.low - pc).abs())).tail(14).mean())
-    pdh, pdl = float(dd.high.iloc[-1]), float(dd.low.iloc[-1])
+    def hist(iv, days):                                                   # 24-Dec: Angel refused the first request -> retry
+        for i in range(4):
+            x = A.candles("BFO", str(fut.token), iv, day - pd.Timedelta(days=days), day - pd.Timedelta(minutes=1))
+            if x is not None and len(x):
+                return x
+            print(f"[sensex] {iv} history refused (try {i + 1}) – retry in 20 s"); time.sleep(20)
+        return None
+    dd, h1_hist = hist("ONE_DAY", 45), hist("ONE_HOUR", 30)
+    if dd is None or len(dd) < 15:                                      # fall back: daily bars rebuilt from the hourly ones
+        if h1_hist is not None and len(h1_hist):
+            g = h1_hist.assign(d=pd.to_datetime(h1_hist.time).dt.normalize())
+            dd = g.groupby("d").agg(open=("open", "first"), high=("high", "max"), low=("low", "min"), close=("close", "last")).reset_index()
+            print(f"[sensex] daily history rebuilt from hourly bars ({len(dd)} days)")
+    if dd is not None and len(dd) >= 5:
+        pc = dd.close.shift()
+        atr = float(np.maximum(dd.high - dd.low, np.maximum((dd.high - pc).abs(), (dd.low - pc).abs())).tail(14).mean())
+        pdh, pdl = float(dd.high.iloc[-1]), float(dd.low.iloc[-1])
+    else:                                                                # last resort: typical SENSEX day range ~0.9 %
+        atr, pdh, pdl = 750.0, 0.0, 0.0
+        print("[sensex] no daily/hourly history – ATR set to 750 pts")
     prev_oi, last_side, sent, basis = {}, None, 0, None
     st = load_state(day) if not once else {}
     rid = os.getenv("GITHUB_RUN_ID", "local")
