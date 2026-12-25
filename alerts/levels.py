@@ -483,6 +483,9 @@ def main(seg, dry=False):
     if mark and mark.exists():
         print(f"levels for {seg} {last} already sent"); return []
     names = MCX_NAMES if seg == "mcx" else NSE_NAMES
+    from alerts import holidays as HOL                                  # 25-Dec-2026: no cards on holidays
+    if (seg == "mcx" and HOL.mcx_closed()) or (seg != "mcx" and HOL.nse_closed()):
+        print(f"{seg}: exchange holiday – no levels card"); return 0
     from alerts.sensex_watch import only_today                          # 23-Dec-2026 (owner): one day SENSEX only
     if only_today():
         names = [] if seg == "mcx" else ["SENSEX"]
