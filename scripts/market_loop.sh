@@ -188,6 +188,13 @@ fi
 # every trading day 09:25-15:15 next to the other strategies. Full card every 10 min on that index's expiry day,
 # otherwise only when something happens (new call, open-call status, side change) + once an hour. Same job -> shares this
 # job's Angel session; one quote request per index per reading (candles optional), indices 1 min apart.
+# 25-Dec-2026 (owner): no runs on exchange holidays – Angel's servers time out then and every scan sent a login error.
+if [ "$(python -m alerts.holidays all 2>/dev/null)" = "closed" ]; then
+  echo "NSE and MCX closed today (holiday) – market loop not started"; exit 0
+fi
+if [ "$(python -m alerts.holidays nse 2>/dev/null)" = "closed" ]; then
+  echo "NSE/BSE holiday – index watcher off (MCX scans continue)"; INDEX_WATCH=0
+fi
 mkdir -p .cache                                                            # 24-Dec bug: log folder was missing
 SX_PID=""
 if [ "${INDEX_WATCH:-1}" = "1" ]; then
