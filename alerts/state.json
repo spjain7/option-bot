@@ -774,7 +774,7 @@
   ]
  },
  "day": {
-  "date": "2026-12-24",
+  "date": "2026-12-25",
   "alerts": 0,
   "watches": 0,
   "startup_sent": false,
@@ -16734,20 +16734,20 @@
    "oilpricesriseover3amidpersiangulfshippinginfrastructureattackscryptobriefing",
    "oilpriceforecastwti81428516andbrent90929490upsidetargetsastrumpshelvesiranstrike"
   ],
-  "day": "2026-12-24",
-  "n": 1
+  "day": "2026-12-25",
+  "n": 0
  },
  "scan": {
-  "seq": 2161,
-  "started": "2026-12-24 00:17:01.864079",
-  "finished": "2026-12-24 00:17:07.627869",
-  "seconds": 5,
+  "seq": 2162,
+  "started": "2026-12-25 08:43:16.098380",
+  "finished": "2026-12-25 08:49:53.949894",
+  "seconds": 397,
   "status": "SUCCESS",
-  "note": "api requests 0 ok 0 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 0",
+  "note": "api requests 356 ok 339 rate-limited 5 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 1",
   "api": {
-   "calls": 0,
-   "ok": 0,
-   "rate_limited": 0,
+   "calls": 356,
+   "ok": 339,
+   "rate_limited": 5,
    "skipped": 0,
    "deadline_skips": 0,
    "failed": 0,
@@ -16755,7 +16755,7 @@
    "disk_hits": 0
   },
   "errors": 0,
-  "messages": 0
+  "messages": 1
  },
  "paper": {
   "E_BUY_v1": {
@@ -29762,33 +29762,9 @@
  "health": {
   "api": [
    {
-    "t": "2026-12-23 23:17:02.426799",
-    "calls": 4,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-23 23:32:01.675844",
-    "calls": 4,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-23 23:47:01.693114",
-    "calls": 4,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-24 00:02:01.606346",
-    "calls": 0,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-24 00:17:01.864079",
-    "calls": 0,
-    "refused": 0,
+    "t": "2026-12-25 08:43:16.098380",
+    "calls": 356,
+    "refused": 5,
     "skipped": 0
    }
   ],
@@ -29798,9 +29774,9 @@
   "slow_runs": 0,
   "ws_miss": 0,
   "hist_prefetch": {
-   "day": "2026-12-23",
-   "cached": 191,
-   "total": 209
+   "day": "2026-12-25",
+   "cached": 148,
+   "total": 398
   },
   "prefetch_checked": "2026-12-23"
  },
