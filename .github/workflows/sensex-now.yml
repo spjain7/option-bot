@@ -45,10 +45,14 @@ jobs:
       - run: |
           if grep -q watch .github/sensex-now; then
             off=40
-            for ix in SENSEX NIFTY BANKNIFTY; do
-              # restarted (30 s pause) whenever it stops before 15:15 – it reloads its open call from <index>-state
-              ( while [ "$(TZ=Asia/Kolkata date +%H%M)" -lt 1515 ]; do
-                  SX_INDEX=$ix SX_OFFSET_S=$off timeout 20700 python -m alerts.sensex_watch 2>&1 | sed -u "s/^/[$ix] /"
+            list=$(grep -o "only [A-Z ]*" .github/sensex-now | sed 's/only //'); list=${list:-"SENSEX NIFTY BANKNIFTY"}
+            stop=$(grep -o "until [0-9]*" .github/sensex-now | sed 's/until //'); stop=${stop:-1515}
+            job_end=$(( $(date +%s) + 19500 ))                 # GitHub job limit: hand over to a fresh run after 5 h 25 min
+            echo "job_end=$job_end" >> $GITHUB_ENV; echo "stop=$stop" >> $GITHUB_ENV
+            for ix in $list; do
+              # restarted (30 s pause) whenever it stops before its end – it reloads its open call from <index>-state
+              ( while [ "$(TZ=Asia/Kolkata date +%H%M)" -lt $stop ] && [ $(date +%s) -lt $job_end ]; do
+                  SX_INDEX=$ix SX_OFFSET_S=$off SX_STOP_AT=$stop timeout $(( job_end - $(date +%s) )) python -m alerts.sensex_watch 2>&1 | sed -u "s/^/[$ix] /"
                   echo "[$ix] watcher stopped – restart in 30 s"; sleep 30
                 done ) &
               off=$((off + 60)); sleep 40
@@ -56,4 +60,12 @@ jobs:
             wait
           else
             python -m alerts.sensex_watch --once
+          fi
+      # still before the end time (e.g. SILVER till 23:00 on MCX): start a fresh run of this workflow to carry on
+      - name: Hand over to a new run
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          if grep -q watch .github/sensex-now && [ "$(TZ=Asia/Kolkata date +%H%M)" -lt "${stop:-1515}" ]; then
+            gh api -X POST "repos/${{ github.repository }}/actions/workflows/sensex-now.yml/dispatches" -f ref=main && echo "handed over"
           fi

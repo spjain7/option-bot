@@ -41,10 +41,16 @@ START, END, EVERY = (9, 25), (15, 15), int(os.getenv("SENSEX_WATCH_EVERY_MIN", "
 # 24-Dec-2026 (owner): "add NIFTY BANKNIFTY also in sensex script" -> one process per index, picked by SX_INDEX.
 CFG = {"SENSEX": dict(fut_exch="BFO", spot=("BSE", "99919000"), step=100, basis0=200),
        "NIFTY": dict(fut_exch="NFO", spot=("NSE", "99926000"), step=50, basis0=60),
-       "BANKNIFTY": dict(fut_exch="NFO", spot=("NSE", "99926009"), step=100, basis0=150)}
+       "BANKNIFTY": dict(fut_exch="NFO", spot=("NSE", "99926009"), step=100, basis0=150),
+       # 28-Dec-2026 (owner): "Silver option expiry today – run same way as NIFTY/SENSEX for silver also".
+       # MCX options are on the futures (nearest SILVER future), so there is no spot: basis 0. MCX trades till 23:30.
+       "SILVER": dict(fut_exch="MCX", spot=None, step=1000, basis0=0, fut_type="FUTCOM", opt_type="OPTFUT",
+                      start=(9, 15), new_from=(9, 30), new_until=(20, 0), end=(23, 0))}
 NAME = os.getenv("SX_INDEX", "SENSEX").upper()
 C = CFG[NAME]
 SPOT, STEP = C["spot"], C["step"]
+START, END = C.get("start", START), C.get("end", END)
+OPEN_T = C.get("open", (9, 0) if C["fut_exch"] == "MCX" else (9, 15))      # session open (MCX 09:00)
 WARN = "ℹ️ Info only – not a trade instruction. Expiry-day options can go to zero; size small, always use a stop."
 
 
@@ -55,8 +61,8 @@ def now_ist():
 def contracts(master, day):
     """nearest SENSEX futures and the option chain of the nearest expiry (>= today) from the Angel scrip master."""
     m = master[(master["name"] == NAME) & (master["exch_seg"] == C["fut_exch"])]
-    fut = m[(m.instrumenttype == "FUTIDX") & (m.expiry_dt >= day)].sort_values("expiry_dt")
-    opt = m[(m.instrumenttype == "OPTIDX") & (m.expiry_dt >= day)].sort_values("expiry_dt")
+    fut = m[(m.instrumenttype == C.get("fut_type", "FUTIDX")) & (m.expiry_dt >= day)].sort_values("expiry_dt")
+    opt = m[(m.instrumenttype == C.get("opt_type", "OPTIDX")) & (m.expiry_dt >= day)].sort_values("expiry_dt")
     if fut.empty or opt.empty:
         return None, None
     e = opt.expiry_dt.iloc[0]
@@ -204,7 +210,7 @@ def message(b, chain, fut_sym, now, last_side, expiry_day=True, first=False, tra
     if top:
         L += [""] + top
     L += ["",
-         f"Spot {n(sp(b['px']))} · Fut {n(b['px'])} (+{n(bs)})",
+         (f"Fut {n(b['px'])} (options are on this future)" if C["fut_exch"] == "MCX" else f"Spot {n(sp(b['px']))} · Fut {n(b['px'])} (+{n(bs)})"),
          f"Today: open {n(sp(b['open']))} · VWAP {n(sp(b['vwap']))} · first-30-min range {n(sp(b['orl']))}–{n(sp(b['orh']))}", ""]
     stop_f = b["px"] - max(0.2 * b["atr"], STEP / 2) if side == "CE" else b["px"] + max(0.2 * b["atr"], STEP / 2)
     show = side in ("CE", "PE") and trade not in (False, "hold")
@@ -218,7 +224,10 @@ def message(b, chain, fut_sym, now, last_side, expiry_day=True, first=False, tra
         L.append(f"▶ Futures: {'BUY' if s > 0 else 'SELL'} {n(b['px'])} · SL {n(stop_f)} · TGT {n(b['px'] + s * 0.4 * b['atr'])}")
     elif trade != "hold":
         up, dn = max(b["orh"], b["vwap"]), min(b["orl"], b["vwap"])
-        L += [f"🟢 CE above spot {n(sp(up))} (fut {n(up)})", f"🔴 PE below spot {n(sp(dn))} (fut {n(dn)})"]
+        if C["fut_exch"] == "MCX":
+            L += [f"🟢 CE above {n(up)}", f"🔴 PE below {n(dn)}"]
+        else:
+            L += [f"🟢 CE above spot {n(sp(up))} (fut {n(up)})", f"🔴 PE below spot {n(sp(dn))} (fut {n(dn)})"]
     if chain:
         L += ["", f"Walls: resistance {n(chain['ce_wall'])} · support {n(chain['pe_wall'])} · PCR near ATM {chain['pcr']}"]
     mark = {1: "✅", -1: "❌", 0: "➖"}
@@ -227,15 +236,15 @@ def message(b, chain, fut_sym, now, last_side, expiry_day=True, first=False, tra
     L.append(f"Checks (✅ up ❌ down): {chk}" + (" · OI change from next update" if first else ""))
     if b.get("dtc"):
         L.append(f"⭐ 12:15 day-trend rule: {b['dtc']} (tested on NIFTY/BANKNIFTY only)")
-    if expiry_day and now.hour * 60 + now.minute >= 14 * 60:
-        L.append("⏰ After 14:00 on expiry: no NEW option buys")
+    if expiry_day and now.hour * 60 + now.minute >= NEW_UNTIL[0] * 60 + NEW_UNTIL[1]:
+        L.append(f"⏰ After {NEW_UNTIL[0]:02d}:{NEW_UNTIL[1]:02d} on expiry: no NEW option buys")
     L.append("ℹ️ Info only, not advice · always use the stop")
     L = [x for i, x in enumerate(L) if x or (i and L[i - 1])]              # no double blank lines
     return "\n".join(L)
 
 
 MIN_SCORE, MAX_CALLS, MAX_LOSSES = 4, 3, 2
-NEW_FROM, NEW_UNTIL = (9, 45), (14, 0)
+NEW_FROM, NEW_UNTIL = C.get("new_from", (9, 45)), C.get("new_until", (14, 0))
 
 
 def quality(b, chain, und, now, st):
@@ -260,9 +269,9 @@ def quality(b, chain, und, now, st):
     if wall and 0 <= s * (wall - und) < 0.3 * b["atr"]:
         why.append(f"{wall:,.0f} wall only {abs(wall - und):,.0f} pts away")
     if hm < NEW_FROM[0] * 60 + NEW_FROM[1]:
-        why.append("no calls before 09:45")
+        why.append(f"no calls before {NEW_FROM[0]:02d}:{NEW_FROM[1]:02d}")
     if hm >= NEW_UNTIL[0] * 60 + NEW_UNTIL[1]:
-        why.append("no new calls after 14:00")
+        why.append(f"no new calls after {NEW_UNTIL[0]:02d}:{NEW_UNTIL[1]:02d}")
     if st.get("active"):
         why.append("a call is already open")
     if st.get("n", 0) >= MAX_CALLS:
@@ -291,7 +300,7 @@ def track(st, c5, und, basis, q, now, b):
     elif s * (best - c["tgt"]) >= 0:
         res = "✅ TARGET HIT – book it"
     elif now.hour * 60 + now.minute >= END[0] * 60 + END[1]:
-        res = "⏹ TIME EXIT (15:15)"
+        res = f"⏹ TIME EXIT ({END[0]:02d}:{END[1]:02d})"
     elif b["side"] not in (c["side"], "WAIT") and abs(b["score"]) >= MIN_SCORE:
         res = "⚠️ EXIT – market turned the other way"
     head = f"📍 OPEN: {c['k']:,.0f} {c['side']} @ ₹{c['prem']:,.0f} (at {c['time']}){pnl}"
@@ -400,7 +409,7 @@ def loop(once=False):
     rid = os.getenv("GITHUB_RUN_ID", "local")
     # 24-Dec: no owner check any more – it made the SENSEX watcher exit after the old (cancelled) job's last save.
     # One watcher job at a time is ensured by the workflow, which cancels every other watcher run before it starts.
-    spot_q = A.quotes({SPOT[0]: [SPOT[1]]}).get(SPOT[1]) or {}                # real SENSEX index from Angel
+    spot_q = (A.quotes({SPOT[0]: [SPOT[1]]}) or {}).get(SPOT[1]) or {} if SPOT else {}   # real index price from Angel
     spot_live = float(spot_q.get("ltp") or 0) or None
     while True:
         now = now_ist()
@@ -409,6 +418,9 @@ def loop(once=False):
         hm = now.hour * 60 + now.minute
         if (hm > END[0] * 60 + END[1] or (hm == END[0] * 60 + END[1] and mem.get("final"))) and not once:
             break
+        stop_at = os.getenv("SX_STOP_AT")                                   # e.g. "1445": stand-in job hands over
+        if stop_at and now.hour * 100 + now.minute >= int(stop_at):
+            print(f"[sensex] {NAME}: stop at {stop_at} – handing over"); return
         if hm == END[0] * 60 + END[1]:
             mem["final"] = True
         if hm >= START[0] * 60 + START[1] or once:
@@ -430,7 +442,7 @@ def loop(once=False):
                     if pd.notna(lt) and lt.normalize() < day:
                         print(f"[sensex] last trade {lt} – market closed today (holiday) – exit"); return
                     mem["open_ok"] = pd.notna(lt)
-                c5 = A.candles(C["fut_exch"], str(fut.token), "FIVE_MINUTE", day + pd.Timedelta(hours=9, minutes=15), now)
+                c5 = A.candles(C["fut_exch"], str(fut.token), "FIVE_MINUTE", day + pd.Timedelta(hours=OPEN_T[0], minutes=OPEN_T[1]), now)
                 c5 = c5[c5.time + pd.Timedelta(minutes=5) <= now] if c5 is not None and len(c5) else None
                 if c5 is not None and len(c5) >= 2:
                     mem["bars"] = c5
@@ -438,7 +450,7 @@ def loop(once=False):
                     bars = mem.get("bars")
                     t0 = now.floor("5min") - pd.Timedelta(minutes=5)
                     if bars is None or not len(bars):
-                        bars = pd.DataFrame([dict(time=day + pd.Timedelta(hours=9, minutes=15), open=float(fq.get("open") or fl),
+                        bars = pd.DataFrame([dict(time=day + pd.Timedelta(hours=OPEN_T[0], minutes=OPEN_T[1]), open=float(fq.get("open") or fl),
                                                   high=float(fq.get("high") or fl), low=float(fq.get("low") or fl), close=fl, volume=0)])
                     last = float(bars.close.iloc[-1])
                     hi = float(fq.get("high") or fl) if float(fq.get("high") or 0) > float(bars.high.max()) else max(last, fl)
@@ -450,7 +462,7 @@ def loop(once=False):
                     print(f"[sensex] {now:%H:%M} no futures price yet")
                 else:
                     if mem.get("h1_at") != now.floor("60min"):                 # hourly bars: one request per hour
-                        h1t = A.candles(C["fut_exch"], str(fut.token), "ONE_HOUR", day + pd.Timedelta(hours=9, minutes=15), now)
+                        h1t = A.candles(C["fut_exch"], str(fut.token), "ONE_HOUR", day + pd.Timedelta(hours=OPEN_T[0], minutes=OPEN_T[1]), now)
                         if h1t is not None and len(h1t):
                             mem["h1t"], mem["h1_at"] = h1t, now.floor("60min")
                     h1t = mem.get("h1t")
@@ -460,8 +472,9 @@ def loop(once=False):
                         c5 = c5.copy(); c5.loc[c5.index[-1], "close"] = fl
                     mem["px"] = px
                     hm_ = now.hour * 60 + now.minute
-                    if "orng" not in mem and hm_ >= 9 * 60 + 45:               # opening range, fixed after 09:45
-                        b30 = c5[c5.time < day + pd.Timedelta(hours=9, minutes=45)]
+                    or_end = day + pd.Timedelta(hours=OPEN_T[0], minutes=OPEN_T[1] + 30)
+                    if "orng" not in mem and now >= or_end:                    # opening range: first 30 min
+                        b30 = c5[c5.time < or_end]
                         if len(b30) >= 5 and (b30.volume > 0).any():
                             mem["orng"] = (float(b30.high.max()), float(b30.low.min()))
                         elif fq.get("high"):
@@ -532,7 +545,7 @@ def loop(once=False):
     if not once and not st.get("summary_sent") and now_ist().hour * 60 + now_ist().minute >= END[0] * 60 + END[1]:
         c = st.get("active")
         if c:                                                                # still open at the close of the watch
-            telegram(f"⏹ TIME EXIT (15:15) – {c['k']:,.0f} {c['side']} – square off now")
+            telegram(f"⏹ TIME EXIT ({END[0]:02d}:{END[1]:02d}) – {NAME} {c['k']:,.0f} {c['side']} – square off now")
             st.setdefault("done", []).append(dict(c, result="⏹ TIME EXIT", exit_prem=None)); st["active"] = None
         print("telegram:", telegram(summary(st))); st["summary_sent"] = True; save_state(st)
     print(f"[sensex] done – {sent} updates sent")

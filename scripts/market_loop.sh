@@ -197,10 +197,13 @@ if [ "$(python -m alerts.holidays nse 2>/dev/null)" = "closed" ]; then
 fi
 mkdir -p .cache                                                            # 24-Dec bug: log folder was missing
 SX_PID=""
-if [ "${INDEX_WATCH:-1}" = "1" ]; then
+WATCH_LIST="SILVER"                                                        # MCX: also on NSE holidays (28-Dec-2026)
+[ "${INDEX_WATCH:-1}" = "1" ] && WATCH_LIST="SENSEX NIFTY BANKNIFTY SILVER"
+if [ -n "$WATCH_LIST" ]; then
   off=40
-  for ix in SENSEX NIFTY BANKNIFTY; do
-    ( while [ "$(TZ=Asia/Kolkata date +%H%M)" -lt 1515 ]; do
+  for ix in $WATCH_LIST; do
+    endhm=1515; [ "$ix" = "SILVER" ] && endhm=2300
+    ( while [ "$(TZ=Asia/Kolkata date +%H%M)" -lt $endhm ]; do
         SX_INDEX=$ix SX_OFFSET_S=$off timeout 25200 python -m alerts.sensex_watch
         rc=$?; [ $rc -eq 0 ] && break                                       # finished for the day (or holiday / not a trading day)
         echo "[$ix] watcher stopped (rc $rc) – restart in 30 s"; sleep 30
