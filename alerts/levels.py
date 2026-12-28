@@ -98,9 +98,13 @@ def piv(h, l, c):
             "H": h, "L": l, "C": c}
 
 
-def next_session(d):
+def next_session(d, seg="nse"):
+    """next trading day after d – skips weekends AND exchange holidays (28-Dec-2026: after Christmas + the weekend the
+    cards were skipped, because 25-Dec counted as the session after 24-Dec)."""
+    from alerts import holidays as HOL
+    closed = HOL.mcx_closed if seg == "mcx" else HOL.nse_closed
     d = d + dt.timedelta(days=1)
-    while d.weekday() >= 5:
+    while closed(d):
         d += dt.timedelta(days=1)
     return d
 
@@ -471,7 +475,7 @@ def main(seg, dry=False):
     d = os.getenv("LEVELS_DIR")
     df = (load_mcx(d) if d else load_mcx()) if seg == "mcx" else (load_nse(d) if d else load_nse())
     today = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=5, minutes=30)).date()
-    last = df.date.max().date(); nxt = next_session(last)
+    last = df.date.max().date(); nxt = next_session(last, seg)
     # never post stale levels: evening NSE card needs today's file (none on a holiday); morning MCX card needs the last session
     # to be the one right before today. Late manual runs (after midnight) use the next-session rule.
     morning = os.getenv("LEVELS_PREMARKET") == "1"                     # 8 am run: last data = the previous session
