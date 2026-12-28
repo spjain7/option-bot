@@ -197,6 +197,13 @@ if [ "$(python -m alerts.holidays nse 2>/dev/null)" = "closed" ]; then
 fi
 mkdir -p .cache                                                            # 24-Dec bug: log folder was missing
 SX_PID=""
+# stock-option expiry momentum scanner (owner 28-Dec-2026) – exits at once unless today is a monthly stock expiry
+if [ "${INDEX_WATCH:-1}" = "1" ]; then
+  ( while [ "$(TZ=Asia/Kolkata date +%H%M)" -lt 1515 ]; do
+      timeout 25200 python -m alerts.stock_momo; rc=$?; [ $rc -eq 0 ] && break
+      echo "[stkmomo] stopped (rc $rc) – restart in 30 s"; sleep 30
+    done ) >> .cache/stock_momo.log 2>&1 &
+fi
 MCX_LIST="SILVER GOLD CRUDEOIL NATURALGAS COPPER ZINC"                     # MCX: also on NSE holidays (28-Dec-2026)
 WATCH_LIST="$MCX_LIST"
 # expiry-engine stocks for the day (one F&O symbol per line in alerts/expiry_watch.txt, prefixed by the date)
