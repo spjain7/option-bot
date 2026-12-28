@@ -17,6 +17,7 @@ After 14:00 on expiry day: no new option BUYS suggested (time decay is fastest) 
 """
 import json
 import os
+import signal
 import sys
 import time
 from pathlib import Path
@@ -367,7 +368,89 @@ def track(st, c5, und, basis, q, now, b):
     return L
 
 
+# ---- expiry momentum mode (owner 28-Dec-2026: "even a 5-10 point move gives option double – MOMENTUM") ----------------
+# On the index's/stock's own expiry day, 13:30-15:10: one quote request a minute (futures + chain). A burst = the last
+# 3 minutes moved >= 0.08 x daily ATR AND price broke the previous 15 minutes' high/low. Then: the cheapest out-of-the-
+# money option in the burst's direction priced about 0.02-0.10 x ATR (NIFTY ~₹4-20), target 2x, stop -40 %, out after
+# 15 min. One at a time, max 4 a day, 10 min pause after each. UNTESTED (no history of expiry-day option ticks).
+MOMO_FROM, MOMO_UNTIL, MOMO_MAX = (13, 30), (15, 10), 4
+
+
+def _late(*_):
+    raise TimeoutError("took too long")
+
+
+def momo_tick(A, fut, ch, mem, st, now, atr, basis):
+    ticks = mem.setdefault("ticks", [])
+    sub = ch[(ch.k - (mem.get("px", 0) - (basis or 0))).abs() <= 12 * STEP] if mem.get("px") else ch.iloc[0:0]
+    q = A.quotes({C["fut_exch"]: [str(fut.token)] + [str(t) for t in sub.token]}) or {}
+    fq = q.pop(str(fut.token), None) or {}
+    px = float(fq.get("ltp") or 0)
+    if not px:
+        return
+    mem["px"] = px
+    ticks.append((now, px)); del ticks[:-30]
+    und = px - (basis or 0)
+    m = st.setdefault("momo", {"n": 0, "open": None, "pause": None, "done": []})
+    o = m.get("open")
+    if o:                                                              # follow the open momentum trade
+        lp = float((q.get(o["token"]) or {}).get("ltp") or 0)
+        res = None
+        if lp and lp >= o["tgt"]:
+            res = f"✅ MOMENTUM TARGET – {o['k']:,.0f} {o['side']} ₹{o['prem']:,.1f} → ₹{lp:,.1f} ({lp / o['prem'] - 1:+.0%})"
+        elif lp and lp <= o["stop"]:
+            res = f"❌ MOMENTUM STOP – {o['k']:,.0f} {o['side']} ₹{o['prem']:,.1f} → ₹{lp:,.1f} ({lp / o['prem'] - 1:+.0%})"
+        elif now >= pd.Timestamp(o["until"]) or now.hour * 60 + now.minute >= MOMO_UNTIL[0] * 60 + MOMO_UNTIL[1]:
+            res = f"⏹ MOMENTUM TIME EXIT – {o['k']:,.0f} {o['side']} ₹{o['prem']:,.1f} → ₹{lp:,.1f}" + (f" ({lp / o['prem'] - 1:+.0%})" if lp else "")
+        if res:
+            from crude.run import telegram
+            telegram(f"⚡ {NAME} {now:%H:%M} · {res}")
+            m["done"].append(dict(o, exit=lp, result=res.split(" –")[0], exit_t=f"{now:%H:%M}"))
+            m["open"], m["pause"] = None, str(now + pd.Timedelta(minutes=10))
+            save_state(st)
+        return
+    hm = now.hour * 60 + now.minute
+    if HOURLY_ONLY or not (MOMO_FROM[0] * 60 + MOMO_FROM[1] <= hm < MOMO_UNTIL[0] * 60 + MOMO_UNTIL[1]) or m["n"] >= MOMO_MAX:
+        return
+    if m.get("pause") and now < pd.Timestamp(m["pause"]):
+        return
+    old3 = [p for t, p in ticks if now - t >= pd.Timedelta(minutes=3)]
+    prev15 = [p for t, p in ticks if pd.Timedelta(minutes=1) <= now - t <= pd.Timedelta(minutes=16)]
+    if not old3 or len(prev15) < 10:
+        return
+    mv = px - old3[-1]
+    side = "CE" if mv >= 0.08 * atr and px > max(prev15) else "PE" if -mv >= 0.08 * atr and px < min(prev15) else None
+    if not side:
+        return
+    s = 1 if side == "CE" else -1
+    lo_p, hi_p, mid = 0.02 * atr, 0.10 * atr, 0.05 * atr
+    opts = []
+    for r in sub[(sub.typ == side) & ((sub.k - und) * s > 0)].itertuples():     # out of the money only
+        lp = float((q.get(str(r.token)) or {}).get("ltp") or 0)
+        if lo_p <= lp <= hi_p:
+            opts.append((abs(lp - mid), r.k, str(r.token), lp))
+    if not opts:
+        return
+    _, k, tok, lp = min(opts)
+    m["open"] = dict(side=side, k=k, token=tok, prem=lp, tgt=round(lp * 2, 1), stop=round(lp * 0.6, 1),
+                     until=str(now + pd.Timedelta(minutes=15)), t=f"{now:%H:%M}", und=und)
+    m["n"] += 1
+    from crude.run import telegram
+    telegram(f"⚡ {NAME} MOMENTUM {now:%H:%M} · {'🟢 BUY' if s > 0 else '🔴 BUY'} {k:,.0f} {side} @ ₹{lp:,.1f}\n"
+             f"{'Up' if s > 0 else 'Down'} burst: {abs(mv):,.0f} pts in 3 min, broke the 15-min {'high' if s > 0 else 'low'} · now {und:,.0f}\n"
+             f"🎯 target ₹{lp * 2:,.1f} (2x) · ⛔ stop ₹{lp * 0.6:,.1f} · ⏱ out by {now + pd.Timedelta(minutes=15):%H:%M}\n"
+             f"🧪 Experimental (untested) · expiry options can go to zero – tiny size only")
+    save_state(st)
+
+
 def summary(st):
+    mo = (st.get("momo") or {}).get("done", [])
+    tail = ("\n⚡ Momentum: " + " · ".join(f"{x['t']} {x['k']:,.0f} {x['side']} ₹{x['prem']:,.1f}→₹{x.get('exit') or 0:,.1f}"
+                                         for x in mo)) if mo else ""
+    return _summary(st) + tail
+
+
+def _summary(st):
     d = st.get("done", [])
     if not d:
         return f"📋 {NAME} day summary: no call passed the quality checks today – no trade is also a result."
@@ -598,6 +681,20 @@ def loop(once=False):
         close_t = day + pd.Timedelta(hours=END[0], minutes=END[1], seconds=5)
         if now < close_t < nxt:
             nxt = close_t                                                    # final reading at 15:15: time exit priced
+        exp_today = (not once) and ch is not None and ch.expiry_dt.iloc[0].normalize() == day
+        while exp_today and now_ist() < nxt - pd.Timedelta(seconds=55) and not HOURLY_ONLY:
+            t_ = now_ist()                                                  # expiry momentum: a look every minute
+            if MOMO_FROM[0] * 60 + MOMO_FROM[1] - 20 <= t_.hour * 60 + t_.minute < MOMO_UNTIL[0] * 60 + MOMO_UNTIL[1] + 5:
+                try:
+                    signal.signal(signal.SIGALRM, _late); signal.alarm(50)
+                    momo_tick(A, fut, ch, mem, st, t_, atr, basis)
+                except Exception as e:
+                    print(f"[sensex] {t_:%H:%M} momentum skipped: {type(e).__name__}: {str(e)[:120]}")
+                finally:
+                    signal.alarm(0)
+                time.sleep(max(5, 60 - (now_ist() - t_).total_seconds()))
+            else:
+                break
         time.sleep(max(20, (nxt - now_ist()).total_seconds()))
     if not once and not st.get("summary_sent") and now_ist().hour * 60 + now_ist().minute >= END[0] * 60 + END[1]:
         c = st.get("active")
