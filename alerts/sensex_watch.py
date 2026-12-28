@@ -50,6 +50,8 @@ CFG = {"SENSEX": dict(fut_exch="BFO", spot=("BSE", "99919000"), step=100, basis0
 for _n, _st in (("GOLD", 500), ("CRUDEOIL", 50), ("NATURALGAS", 5), ("COPPER", 10), ("ZINC", 5)):
     CFG[_n] = dict(CFG["SILVER"], step=_st)
 NAME = os.getenv("SX_INDEX", "SENSEX").upper()
+if NAME not in CFG:                                                      # 28-Dec-2026: any F&O stock (expiry engine)
+    CFG[NAME] = dict(fut_exch="NFO", spot=None, step=None, basis0=0, fut_type="FUTSTK", opt_type="OPTSTK")
 C = CFG[NAME]
 SPOT, STEP = C["spot"], C["step"]
 START, END = C.get("start", START), C.get("end", END)
@@ -197,7 +199,7 @@ def commentary(b, chain, sp, n):
     """2-3 plain sentences: where price is vs the open / VWAP / first-30-min range, what the trend says, what to wait for."""
     p = sp(b["px"]); o, v = sp(b["open"]), sp(b["vwap"]); hi, lo = sp(b["orh"]), sp(b["orl"])
     pr = b["parts"]; up, dn = max(hi, v), min(lo, v)
-    a = f"{NAME.title()} is {n(abs(p - o))} {'above' if p >= o else 'below'} today's open and {'above' if p > v else 'below'} its average price ({n(v)})"
+    a = f"{NAME.title() if C["fut_exch"] == "MCX" else NAME} is {n(abs(p - o))} {'above' if p >= o else 'below'} today's open and {'above' if p > v else 'below'} its average price ({n(v)})"
     if p > hi:
         a += ", trading above the first-30-min high"
     elif p < lo:
@@ -421,6 +423,11 @@ def loop(once=False):
     fut, ch = contracts(master, day)
     if fut is None:
         print("[sensex] SENSEX contracts not found in the scrip master – exit"); telegram(f"⚠️ {NAME} watcher: contracts not found – no updates today."); return
+    global STEP
+    if not STEP:                                                         # stock: strike step from its own chain
+        ks = np.array(sorted(set(ch.k)))
+        STEP = float(pd.Series(np.diff(ks)).mode().iloc[0]) if len(ks) > 2 else 1.0
+        print(f"[sensex] {NAME}: strike step {STEP:g}")
     print(f"[sensex] futures {fut.symbol} · options expiry {ch.expiry_dt.iloc[0]:%d-%b} ({len(ch)} contracts)")
     def hist(iv, days):                                                   # 24-Dec: Angel refused the first request -> retry
         for i in range(4):

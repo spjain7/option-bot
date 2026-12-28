@@ -199,7 +199,9 @@ mkdir -p .cache                                                            # 24-
 SX_PID=""
 MCX_LIST="SILVER GOLD CRUDEOIL NATURALGAS COPPER ZINC"                     # MCX: also on NSE holidays (28-Dec-2026)
 WATCH_LIST="$MCX_LIST"
-[ "${INDEX_WATCH:-1}" = "1" ] && WATCH_LIST="SENSEX NIFTY BANKNIFTY $MCX_LIST"
+# expiry-engine stocks for the day (one F&O symbol per line in alerts/expiry_watch.txt, prefixed by the date)
+EXP_STOCKS=$(awk -v d="$(TZ=Asia/Kolkata date +%F)" '$1==d {print $2}' alerts/expiry_watch.txt 2>/dev/null | tr '\n' ' ')
+[ "${INDEX_WATCH:-1}" = "1" ] && WATCH_LIST="SENSEX NIFTY BANKNIFTY $EXP_STOCKS $MCX_LIST"
 if [ -n "$WATCH_LIST" ]; then
   off=40
   for ix in $WATCH_LIST; do
