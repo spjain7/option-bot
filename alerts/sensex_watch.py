@@ -46,6 +46,9 @@ CFG = {"SENSEX": dict(fut_exch="BFO", spot=("BSE", "99919000"), step=100, basis0
        # MCX options are on the futures (nearest SILVER future), so there is no spot: basis 0. MCX trades till 23:30.
        "SILVER": dict(fut_exch="MCX", spot=None, step=1000, basis0=0, fut_type="FUTCOM", opt_type="OPTFUT",
                       start=(9, 15), new_from=(9, 30), new_until=(20, 0), end=(23, 0))}
+# 28-Dec-2026 (owner): "silver and all commodity regular from today onwards"
+for _n, _st in (("GOLD", 500), ("CRUDEOIL", 50), ("NATURALGAS", 5), ("COPPER", 10), ("ZINC", 5)):
+    CFG[_n] = dict(CFG["SILVER"], step=_st)
 NAME = os.getenv("SX_INDEX", "SENSEX").upper()
 C = CFG[NAME]
 SPOT, STEP = C["spot"], C["step"]
@@ -66,6 +69,9 @@ def contracts(master, day):
     if fut.empty or opt.empty:
         return None, None
     e = opt.expiry_dt.iloc[0]
+    if C["fut_exch"] == "MCX":                                           # MCX options are on the future that
+        after = fut[fut.expiry_dt >= e]                                  # expires after them (NG Jan opt -> NG Jan fut)
+        fut = after if len(after) else fut
     ch = opt[opt.expiry_dt == e].copy()
     ch["k"] = ch["strike"] / 100.0                # Angel strikes are in paise
     ch["typ"] = ch["symbol"].str[-2:]
@@ -187,6 +193,37 @@ def read_bias(c5, h1, atr, pdh, pdl, chain, now, vwap=None, day_open=None, orng=
     return dict(side=side, score=sc, parts=parts, px=px, open=o, vwap=vwap, orh=orh, orl=orl, pdh=pdh, pdl=pdl, atr=atr, dtc=dtc)
 
 
+def commentary(b, chain, sp, n):
+    """2-3 plain sentences: where price is vs the open / VWAP / first-30-min range, what the trend says, what to wait for."""
+    p = sp(b["px"]); o, v = sp(b["open"]), sp(b["vwap"]); hi, lo = sp(b["orh"]), sp(b["orl"])
+    pr = b["parts"]; up, dn = max(hi, v), min(lo, v)
+    a = f"{NAME.title()} is {n(abs(p - o))} {'above' if p >= o else 'below'} today's open and {'above' if p > v else 'below'} its average price ({n(v)})"
+    if p > hi:
+        a += ", trading above the first-30-min high"
+    elif p < lo:
+        a += ", trading below the first-30-min low"
+    else:
+        a += f", still inside the first-30-min range ({n(lo)}–{n(hi)})"
+    t = {1: "The 1-hour trend is up", -1: "The 1-hour trend is down", 0: "The 1-hour trend is flat"}[pr.get("60m trend", 0)]
+    if b["side"] == "CE":
+        nxt = f"Buyers have the edge – bullish while it holds above {n(v)}."
+    elif b["side"] == "PE":
+        nxt = f"Sellers have the edge – bearish while it stays below {n(v)}."
+    else:
+        mixed = "signals are mixed" if any(x > 0 for x in pr.values()) and any(x < 0 for x in pr.values()) else "no clear push either way"
+        if p >= up:
+            nxt = f"Price is above the CE trigger ({n(up)}) but {mixed} – no call until the checks line up."
+        elif p <= dn:
+            nxt = f"Price is below the PE trigger ({n(dn)}) but {mixed} – no call until the checks line up."
+        else:
+            nxt = f"{mixed[0].upper() + mixed[1:]} – wait for a move above {n(up)} (CE) or below {n(dn)} (PE)."
+    if chain and chain.get("ce_wall") and chain.get("pe_wall"):
+        cw, pw = chain["ce_wall"], chain["pe_wall"]
+        nxt += (f" Heavy option writing at {n(cw)} on both sides – price tends to stick near it." if cw == pw else
+                f" Option writers cap it near {n(cw)} and support it near {n(pw)}.")
+    return f"{a}. {t}. {nxt}"
+
+
 def message(b, chain, fut_sym, now, last_side, expiry_day=True, first=False, trade=None, why=None, top=None, op=None):
     """Clean, phone-sized card. Option levels are in SPOT (strikes follow spot); futures levels in brackets / own line.
     trade=None: plain view (snapshot). trade=True: a NEW CALL that passed every quality check. trade=False: the side is
@@ -228,6 +265,7 @@ def message(b, chain, fut_sym, now, last_side, expiry_day=True, first=False, tra
             L += [f"🟢 CE above {n(up)}", f"🔴 PE below {n(dn)}"]
         else:
             L += [f"🟢 CE above spot {n(sp(up))} (fut {n(up)})", f"🔴 PE below spot {n(sp(dn))} (fut {n(dn)})"]
+    L += ["", "💬 " + commentary(b, chain, sp, n)]
     if chain:
         L += ["", f"Walls: resistance {n(chain['ce_wall'])} · support {n(chain['pe_wall'])} · PCR near ATM {chain['pcr']}"]
     mark = {1: "✅", -1: "❌", 0: "➖"}
@@ -483,7 +521,7 @@ def loop(once=False):
                     sub = ch[(ch.k - ref).abs() <= 12 * STEP]               # ATM +/- 12 strikes
                     if not ref0 or not set(map(str, sub.token)) <= set(q):     # first reading / chain moved: fetch it
                         q = A.quotes({C["fut_exch"]: [str(t) for t in sub.token]}) or {}
-                    und = synthetic(sub, q, ref) if q else None
+                    und = synthetic(sub, q, ref) if q and C["fut_exch"] != "MCX" else (px if C["fut_exch"] == "MCX" else None)
                     if once and spot_live:
                         und = spot_live                                       # snapshot: Angel's own index price
                     if und:
