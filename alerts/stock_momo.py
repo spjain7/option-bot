@@ -1,7 +1,8 @@
 """Stock-option expiry momentum scanner (owner 28-Dec-2026: "even a 5-10 point move gives the option double – I mean
 STOCK options"). INFO ONLY – no orders. EXPERIMENTAL / UNTESTED: there is no history of expiry-day option ticks to test on.
 
-Runs only on a monthly stock-expiry day (the nearest FUTSTK in Angel's scrip master expires today), 10:30-15:10 IST.
+Runs only on a monthly stock-expiry day (the nearest FUTSTK in Angel's scrip master expires today), 09:30-15:10 IST
+(prices from 09:15; before 10:00 a burst must be >= 0.6 %).
 Every minute: ONE Angel quote request per 50 stocks for the futures that expire today (~5 requests for ~218 stocks).
 A burst = the stock moved >= 0.4 % in the last 3 minutes, broke its previous 15-minute high/low, and is >= 0.5 % from
 today's open in the same direction. Then one more request for that stock's options expiring today: the cheapest
@@ -22,7 +23,8 @@ os.environ.setdefault("SX_INDEX", "STKMOMO")          # re-use the watcher's sta
 from alerts import sensex_watch as W                   # noqa: E402
 
 W.STATE_BRANCH = "stkmomo-state"
-START, END, NEW_UNTIL = (10, 30), (15, 15), (15, 10)
+START, END, NEW_UNTIL = (9, 30), (15, 15), (15, 10)       # owner 28-Dec: from the open (prices collected from 09:15)
+EARLY_UNTIL, MOVE3_EARLY = (10, 0), 0.006                  # 09:30-10:00: opening whipsaw -> needs a bigger burst (0.6 %)
 MOVE3, FROM_OPEN, BAND = 0.004, 0.005, (0.003, 0.010)
 MAX_OPEN, MAX_DAY, PAUSE_MIN, HOLD_MIN = 3, 10, 20, 15
 
@@ -38,9 +40,10 @@ def burst(ticks, px, op, now):
     if not old3 or len(prev15) < 10 or not op:
         return 0
     mv = px / old3[-1] - 1
-    if mv >= MOVE3 and px > max(prev15) and px / op - 1 >= FROM_OPEN:
+    need = MOVE3_EARLY if now.hour * 60 + now.minute < EARLY_UNTIL[0] * 60 + EARLY_UNTIL[1] else MOVE3
+    if mv >= need and px > max(prev15) and px / op - 1 >= FROM_OPEN:
         return 1
-    if -mv >= MOVE3 and px < min(prev15) and 1 - px / op >= FROM_OPEN:
+    if -mv >= need and px < min(prev15) and 1 - px / op >= FROM_OPEN:
         return -1
     return 0
 
@@ -78,7 +81,7 @@ def run():
         hm = now.hour * 60 + now.minute
         if hm > END[0] * 60 + END[1]:
             break
-        if hm >= START[0] * 60 + START[1] - 16:                         # start collecting 16 min early
+        if hm >= 9 * 60 + 15:                                            # collect from the 09:15 open
             q = {}
             for i in range(0, len(toks), 50):
                 try:
