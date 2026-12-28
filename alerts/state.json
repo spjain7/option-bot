@@ -17169,18 +17169,20 @@
    "goldpricefallsasfedhikesexpectedxauusdnear3616kucoin",
    "silverpriceforecastxagusdtumblestonear4170amidhawkishfedprospectsforearly2027www",
    "usstrikesoncubaputindiaonoilpricewatchamidinflationconcernsbusinessstandard",
-   "usnaturalgasfuturessink15onwarmerweatherforecastsqzcom"
+   "usnaturalgasfuturessink15onwarmerweatherforecastsqzcom",
+   "cubastrikeleavesglobaloilpriceslittlechangedperadabanid",
+   "usnaturalgasfuturessink15themostsincefebruaryonwarmerforecastsquartz"
   ],
   "day": "2026-12-29",
-  "n": 2
+  "n": 4
  },
  "scan": {
-  "seq": 2235,
-  "started": "2026-12-29 00:02:01.831423",
-  "finished": "2026-12-29 00:02:13.269288",
-  "seconds": 11,
+  "seq": 2236,
+  "started": "2026-12-29 00:17:01.864036",
+  "finished": "2026-12-29 00:17:06.215538",
+  "seconds": 4,
   "status": "SUCCESS",
-  "note": "api requests 0 ok 0 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 3",
+  "note": "api requests 0 ok 0 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 2",
   "api": {
    "calls": 0,
    "ok": 0,
@@ -17192,7 +17194,7 @@
    "disk_hits": 0
   },
   "errors": 0,
-  "messages": 3
+  "messages": 2
  },
  "paper": {
   "E_BUY_v1": {
@@ -29630,12 +29632,6 @@
  "health": {
   "api": [
    {
-    "t": "2026-12-28 23:02:02.399366",
-    "calls": 5,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
     "t": "2026-12-28 23:17:02.054741",
     "calls": 4,
     "refused": 0,
@@ -29655,6 +29651,12 @@
    },
    {
     "t": "2026-12-29 00:02:01.831423",
+    "calls": 0,
+    "refused": 0,
+    "skipped": 0
+   },
+   {
+    "t": "2026-12-29 00:17:01.864036",
     "calls": 0,
     "refused": 0,
     "skipped": 0
