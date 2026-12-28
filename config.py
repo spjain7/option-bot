@@ -229,3 +229,7 @@ INTEL_BLOCK          = False
 # Rules frozen in alerts/paper.py / docs/strategies/E_BUY_v1.md. There is no switch that sends it: promotion needs a new
 # reviewed change after the prospective paper test (VAL-EBUY-001) passes.
 PAPER_EBUY           = True
+
+# 28-Dec-2026 owner: "stop alert for zinc gold silver copper, keep hourly updates on" – for these the index/commodity
+# watcher sends ONE card an hour (no 10-minute cards, no new CE/PE calls); an open call is still tracked inside it.
+WATCH_HOURLY_ONLY = {"ZINC", "GOLD", "SILVER", "COPPER"}

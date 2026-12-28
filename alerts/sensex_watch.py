@@ -284,6 +284,11 @@ def message(b, chain, fut_sym, now, last_side, expiry_day=True, first=False, tra
 
 
 MIN_SCORE, MAX_CALLS, MAX_LOSSES = 4, 3, 2
+try:
+    import config as _cfg
+    HOURLY_ONLY = NAME in set(getattr(_cfg, "WATCH_HOURLY_ONLY", ()))   # owner 28-Dec: hourly card only, no calls
+except Exception:
+    HOURLY_ONLY = False
 NEW_FROM, NEW_UNTIL = C.get("new_from", (9, 45)), C.get("new_until", (14, 0))
 
 
@@ -295,6 +300,8 @@ def quality(b, chain, und, now, st):
     s = 1 if side == "CE" else -1
     hm = now.hour * 60 + now.minute
     why = []
+    if HOURLY_ONLY:
+        why.append("hourly updates only – calls switched off for this one")
     if abs(b["score"]) < MIN_SCORE:
         why.append(f"score {b['score']:+d} (needs {'+' if s > 0 else '−'}{MIN_SCORE})")
     if st.get("prev_side") != side:
@@ -571,7 +578,12 @@ def loop(once=False):
                         print(txt)
                     quiet = not once and not exp_day and os.getenv("SX_QUIET", "1") == "1"
                     event = (not once) and (top or trade is True or b["side"] != last_side or now.minute < 10)
-                    ok = telegram(txt) if (not quiet or event or not sent) else "quiet"
+                    if HOURLY_ONLY and not once:                               # one card an hour (first reading of it)
+                        hr = f"{now:%Y-%m-%d %H}"
+                        ok = telegram("🕐 HOURLY · " + txt) if mem.get("hour_sent") != hr else "hourly-only"
+                        mem["hour_sent"] = hr
+                    else:
+                        ok = telegram(txt) if (not quiet or event or not sent) else "quiet"
                     sent += 1
                     print(f"[sensex] {now:%H:%M} {b['side']} score {b['score']:+d} sent={ok}")
                     last_side = b["side"]
