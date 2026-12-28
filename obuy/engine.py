@@ -77,7 +77,8 @@ def universe(api, master, now, state):
     day = f"{now:%Y-%m-%d}"
     if state["universe"].get("day") == day:
         return state["universe"]["items"]
-    fut = master[master["instrumenttype"].isin(["FUTIDX", "FUTSTK"]) & (master["exch_seg"] == "NFO") & (master["expiry_dt"] >= now.normalize())]
+    # 28-Dec-2026: never the contract expiring TODAY – its OI unwinds on expiry day (roll-over), so OI signals are meaningless
+    fut = master[master["instrumenttype"].isin(["FUTIDX", "FUTSTK"]) & (master["exch_seg"] == "NFO") & (master["expiry_dt"] > now.normalize())]
     near = fut.sort_values("expiry_dt").groupby("name").head(1)
     stk = near[near["instrumenttype"] == "FUTSTK"]
     q = api.quotes({"NFO": list(stk["token"].astype(str))})

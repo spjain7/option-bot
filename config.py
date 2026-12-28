@@ -210,6 +210,7 @@ RSI_SHOW_HISTORY     = True      # add past statistics after similar RSI extreme
 # 4-Nov-2026 owner: futures calls only. Option-BUY engine (obuy/) and the option-buy idea attached to futures calls are OFF;
 # code and history kept (branch obuy-state, alerts ledger). Set True to bring back.
 OBUY_ENABLED         = False
+OBUY_DAYS            = {"2026-12-29"}   # 28-Dec-2026 owner: "enable our option buy setup for tomorrow" – on for these IST dates only
 OPTION_IDEAS_ENABLED = False
 # 10-Nov-2026 (owner: "park option buy / sell, we don't need option data; we need OI and volume for futures calls"):
 # the option-SELL engine (runner.py) is not run by the market loop, the WebSocket collector subscribes futures only

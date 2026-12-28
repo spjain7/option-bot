@@ -74,7 +74,7 @@ save_shallow() {   # $1 branch  $2 subdir  file – add one file on top of the b
 
 obuy() {
   # ---- option-BUY alerts – OFF 4-Nov-2026 (config.OBUY_ENABLED); history stays on branch obuy-state ----
-  python -c "import config,sys; sys.exit(0 if getattr(config,'OBUY_ENABLED',True) else 1)" 2>/dev/null || { echo "option-buy engine off (config.OBUY_ENABLED)"; return; }
+  python -c "import config,sys,datetime as d; t=(d.datetime.now(d.timezone.utc)+d.timedelta(hours=5,minutes=30)).strftime('%Y-%m-%d'); sys.exit(0 if getattr(config,'OBUY_ENABLED',True) or t in getattr(config,'OBUY_DAYS',()) else 1)" 2>/dev/null || { echo "option-buy engine off (config.OBUY_ENABLED / OBUY_DAYS)"; return; }
   if n=$(restore obuy-state obuy); then
     export OBUY_NEW_STATE=$n
     # run the latest code (fresh worktree made by options()), state stays in this job's state/obuy
