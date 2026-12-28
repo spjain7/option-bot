@@ -62,10 +62,11 @@ jobs:
             python -m alerts.sensex_watch --once
           fi
       # still before the end time (e.g. SILVER till 23:00 on MCX): start a fresh run of this workflow to carry on
+      # 28-Dec: never on a cancelled run (that made a cancel -> dispatch loop); only when this run used up its time
       - name: Hand over to a new run
-        if: always()
+        if: ${{ success() }}
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          if grep -q watch .github/sensex-now && [ "$(TZ=Asia/Kolkata date +%H%M)" -lt "${stop:-1515}" ]; then
+          if grep -q watch .github/sensex-now && [ "$(TZ=Asia/Kolkata date +%H%M)" -lt "${stop:-1515}" ] && [ $(date +%s) -ge $(( ${job_end:-0} - 120 )) ]; then
             gh api -X POST "repos/${{ github.repository }}/actions/workflows/sensex-now.yml/dispatches" -f ref=main && echo "handed over"
           fi
