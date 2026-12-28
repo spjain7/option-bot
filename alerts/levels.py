@@ -483,7 +483,9 @@ def main(seg, dry=False):
     if not ok:
         print(f"::warning::levels skipped: last data {last} is not current for {today}"); return []
     sent = os.getenv("LEVELS_SENT_DIR")                                  # one card set per segment per data day (retry crons)
-    mark = Path(sent) / f"{seg}_{last}{'_am' if morning else ''}" if sent else None
+    # 28-Dec-2026: the morning marker is keyed by the session the card is FOR (nxt), not the data day – on 25-Dec a late
+    # holiday run marked "24-Dec" and blocked 28-Dec's cards (same data day after the long weekend)
+    mark = Path(sent) / (f"{seg}_{nxt}_am" if morning else f"{seg}_{last}") if sent else None
     if mark and mark.exists():
         print(f"levels for {seg} {last} already sent"); return []
     names = MCX_NAMES if seg == "mcx" else NSE_NAMES
