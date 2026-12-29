@@ -27,8 +27,8 @@
    ],
    "exit_by": "29 Dec 15:15",
    "hi": 79.15,
-   "lo": 64.9,
-   "last": 64.9
+   "lo": 63.35,
+   "last": 63.35
   },
   {
    "id": 6,
@@ -58,7 +58,7 @@
    "exit_by": "29 Dec 15:15",
    "hi": 141.4,
    "lo": 120.9,
-   "last": 128.15
+   "last": 125.6
   },
   {
    "id": 7,
@@ -88,7 +88,7 @@
    "exit_by": "29 Dec 15:15",
    "hi": 88.0,
    "lo": 82.55,
-   "last": 86.0
+   "last": 83.8
   },
   {
    "id": 8,
@@ -118,7 +118,7 @@
    "exit_by": "29 Dec 15:15",
    "hi": 25.45,
    "lo": 22.5,
-   "last": 22.5
+   "last": 22.9
   }
  ],
  "closed": [
@@ -584,7 +584,7 @@
     "oi_change_pct": 0.118,
     "V": false,
     "OD": false,
-    "last_bar": "2026-12-29 14:15:00",
+    "last_bar": "2026-12-29 14:30:00",
     "logged": "2026-12-29 13:27:43.453077",
     "waited": 2,
     "lot": 750,
@@ -595,46 +595,6 @@
     "entry_time": "2026-12-29 13:45:00",
     "hi": 853.8,
     "lo": 851.25
-   },
-   {
-    "name": "HINDALCO",
-    "contract": null,
-    "side": "BUY",
-    "level": "PD",
-    "status": "pending",
-    "day": "2026-12-29 00:00:00",
-    "sweep_time": "2026-12-29 14:00:00",
-    "trigger": 912.3,
-    "stop": 909.6181775286655,
-    "vol_x": 0.55,
-    "oi_change_pct": 0.111,
-    "V": false,
-    "OD": false,
-    "last_bar": "2026-12-29 14:15:00",
-    "logged": "2026-12-29 14:06:16.799248",
-    "waited": 1,
-    "lot": 700,
-    "send": false
-   },
-   {
-    "name": "BSE",
-    "contract": null,
-    "side": "BUY",
-    "level": "SW",
-    "status": "pending",
-    "day": "2026-12-29 00:00:00",
-    "sweep_time": "2026-12-29 14:15:00",
-    "trigger": 4196.6,
-    "stop": 4189.457957683775,
-    "vol_x": 0.3,
-    "oi_change_pct": 0.213,
-    "V": false,
-    "OD": false,
-    "last_bar": "2026-12-29 14:15:00",
-    "logged": "2026-12-29 14:18:01.550373",
-    "waited": 0,
-    "lot": 200,
-    "send": false
    },
    {
     "name": "M&M",
@@ -674,6 +634,66 @@
     "logged": "2026-12-29 14:18:01.550373",
     "waited": 0,
     "lot": 750,
+    "send": false
+   },
+   {
+    "name": "SUNPHARMA",
+    "contract": null,
+    "side": "BUY",
+    "level": "SW",
+    "status": "pending",
+    "day": "2026-12-29 00:00:00",
+    "sweep_time": "2026-12-29 14:30:00",
+    "trigger": 2166.9,
+    "stop": 2163.6781832444776,
+    "vol_x": 0.21,
+    "oi_change_pct": 0.129,
+    "V": false,
+    "OD": false,
+    "last_bar": "2026-12-29 14:30:00",
+    "logged": "2026-12-29 14:36:29.617843",
+    "waited": 0,
+    "lot": 350,
+    "send": false
+   },
+   {
+    "name": "SHRIRAMFIN",
+    "contract": null,
+    "side": "BUY",
+    "level": "SW",
+    "status": "pending",
+    "day": "2026-12-29 00:00:00",
+    "sweep_time": "2026-12-29 14:30:00",
+    "trigger": 856.2,
+    "stop": 854.3446510228229,
+    "vol_x": 0.87,
+    "oi_change_pct": 0.449,
+    "V": false,
+    "OD": false,
+    "last_bar": "2026-12-29 14:30:00",
+    "logged": "2026-12-29 14:36:29.617843",
+    "waited": 0,
+    "lot": 825,
+    "send": false
+   },
+   {
+    "name": "TATASTEEL",
+    "contract": null,
+    "side": "BUY",
+    "level": "SW",
+    "status": "pending",
+    "day": "2026-12-29 00:00:00",
+    "sweep_time": "2026-12-29 14:30:00",
+    "trigger": 158.39,
+    "stop": 157.72748682159335,
+    "vol_x": 1.65,
+    "oi_change_pct": 0.539,
+    "V": true,
+    "OD": false,
+    "last_bar": "2026-12-29 14:30:00",
+    "logged": "2026-12-29 14:36:29.617843",
+    "waited": 0,
+    "lot": 2750,
     "send": false
    }
   ],
@@ -1660,6 +1680,59 @@
     "exit_reason": "cancelled",
     "exit": null,
     "closed": "2026-12-29 14:18:01.550373"
+   },
+   {
+    "name": "HINDALCO",
+    "contract": null,
+    "side": "BUY",
+    "level": "PD",
+    "status": "closed",
+    "day": "2026-12-29 00:00:00",
+    "sweep_time": "2026-12-29 14:00:00",
+    "trigger": 912.3,
+    "stop": 909.6181775286655,
+    "vol_x": 0.55,
+    "oi_change_pct": 0.111,
+    "V": false,
+    "OD": false,
+    "last_bar": "2026-12-29 14:30:00",
+    "logged": "2026-12-29 14:06:16.799248",
+    "waited": 2,
+    "lot": 700,
+    "send": false,
+    "exit_reason": "cancelled",
+    "exit": null,
+    "closed": "2026-12-29 14:36:29.617843"
+   },
+   {
+    "name": "BSE",
+    "contract": null,
+    "side": "BUY",
+    "level": "SW",
+    "status": "closed",
+    "day": "2026-12-29 00:00:00",
+    "sweep_time": "2026-12-29 14:15:00",
+    "trigger": 4196.6,
+    "stop": 4189.457957683775,
+    "vol_x": 0.3,
+    "oi_change_pct": 0.213,
+    "V": false,
+    "OD": false,
+    "last_bar": "2026-12-29 14:30:00",
+    "logged": "2026-12-29 14:18:01.550373",
+    "waited": 1,
+    "lot": 200,
+    "send": false,
+    "entry": 4197.3,
+    "risk": 7.842042316225161,
+    "target": 4205.142042316225,
+    "entry_time": "2026-12-29 14:30:00",
+    "hi": 4206.3,
+    "lo": 4196.5,
+    "exit_reason": "target",
+    "exit": 4205.142042316225,
+    "closed": "2026-12-29 14:36:29.617843",
+    "gross_R": 1.0
    }
   ],
   "seen": [
@@ -1705,7 +1778,10 @@
    "INDUSINDBK|2026-12-29 14:00:00|PD|1",
    "BSE|2026-12-29 14:15:00|SW|1",
    "M&M|2026-12-29 14:15:00|SW|1",
-   "BAJFINANCE|2026-12-29 14:15:00|SW|1"
+   "BAJFINANCE|2026-12-29 14:15:00|SW|1",
+   "SUNPHARMA|2026-12-29 14:30:00|SW|1",
+   "SHRIRAMFIN|2026-12-29 14:30:00|SW|1",
+   "TATASTEEL|2026-12-29 14:30:00|SW|1"
   ]
  },
  "watch1h": {
