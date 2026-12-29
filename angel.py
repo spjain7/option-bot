@@ -380,6 +380,28 @@ class Angel:
         except Exception:
             pass
         f0 = min(frm, day0 - pd.Timedelta(days=self.DAY_EXT.get(interval, 30)))
+        # 29-Dec-2026 (owner: "find Angel solution"): on 28-Dec Angel refused 611 of 2,313 requests (26 %), mostly the
+        # long history downloads, and only 186 of 398 series were ready by the open. Now history is INCREMENTAL: the
+        # newest earlier day's copy of this series (kept between days by the workflow cache) is reused and only the
+        # missing days are asked for – a 1-3 day request instead of up to 400 days. If even that is refused, the old copy
+        # is used as it is (missing at most the last session) rather than nothing.
+        old = self._prev_day_hist(kind, exch, token, interval, day0, f0)
+        if old is not None and len(old):
+            last = pd.Timestamp(old["time"].max())
+            inc = self._rest(kind, exch, token, interval, last.normalize(), day0 - pd.Timedelta(minutes=1))
+            if inc is not None and len(inc):
+                df = pd.concat([old[old["time"] < last.normalize()], inc], ignore_index=True)
+            else:
+                self.stats["hist_stale"] = self.stats.get("hist_stale", 0) + 1
+                df = old
+            df = df.drop_duplicates("time", keep="last").sort_values("time")
+            df = df[(df["time"] >= f0) & (df["time"] < day0)].reset_index(drop=True)
+            self.stats["hist_incremental"] = self.stats.get("hist_incremental", 0) + 1
+            try:
+                pd.to_pickle(dict(frm=f0, df=df), p)
+            except Exception:
+                pass
+            return df
         df = self._rest(kind, exch, token, interval, f0, day0 - pd.Timedelta(minutes=1))
         if df is None:
             return None
@@ -389,6 +411,24 @@ class Angel:
         except Exception:
             pass
         return df
+
+    def _prev_day_hist(self, kind, exch, token, interval, day0, f0):
+        """newest copy of this series saved on an EARLIER day (within 10 days) that reaches back to f0, else None."""
+        best = None
+        for q in self._dir.glob(f"day_{kind}_{exch}_{token}_{interval}_*.pkl"):
+            try:
+                d = pd.Timestamp(q.stem.rsplit("_", 1)[1])
+            except Exception:
+                continue
+            if d < day0 and (day0 - d).days <= 10 and (best is None or d > best[0]):
+                best = (d, q)
+        if not best:
+            return None
+        try:
+            e = pd.read_pickle(best[1])
+            return e["df"] if e["frm"] <= f0 + pd.Timedelta(days=(day0 - best[0]).days + 1) and len(e["df"]) else None
+        except Exception:
+            return None
 
     def day_hist_cached(self, exch, token, interval, now):
         """26-Nov: True when today's history-before-today for this series is already on disk."""

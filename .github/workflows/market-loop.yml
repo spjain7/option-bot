@@ -78,10 +78,15 @@ jobs:
             .cache/api/day_*.pkl
             .cache/api/oid_*.pkl
           key: angel-hist-${{ steps.d.outputs.day }}-${{ github.run_id }}-${{ github.job }}
-          restore-keys: angel-hist-${{ steps.d.outputs.day }}-
+          restore-keys: |
+            angel-hist-${{ steps.d.outputs.day }}-
+            angel-hist-
       - run: python -m alerts.tests.test_alerts
       - run: python -m alerts.tests.test_tradeplan
       - run: bash scripts/market_loop.sh 14:50
+      - name: Drop history copies older than 10 days (29-Dec – the cache is now carried from day to day)
+        if: ${{ always() }}
+        run: find .cache/api -name 'day_*.pkl' -mtime +10 -delete 2>/dev/null || true
       - name: Save today's Angel history cache for the next job
         if: ${{ always() }}
         uses: actions/cache/save@v4
@@ -113,8 +118,13 @@ jobs:
             .cache/api/day_*.pkl
             .cache/api/oid_*.pkl
           key: angel-hist-${{ steps.d.outputs.day }}-${{ github.run_id }}-${{ github.job }}
-          restore-keys: angel-hist-${{ steps.d.outputs.day }}-
+          restore-keys: |
+            angel-hist-${{ steps.d.outputs.day }}-
+            angel-hist-
       - run: bash scripts/market_loop.sh 19:50
+      - name: Drop history copies older than 10 days (29-Dec – the cache is now carried from day to day)
+        if: ${{ always() }}
+        run: find .cache/api -name 'day_*.pkl' -mtime +10 -delete 2>/dev/null || true
       - name: Save today's Angel history cache for the next job
         if: ${{ always() }}
         uses: actions/cache/save@v4
@@ -146,8 +156,13 @@ jobs:
             .cache/api/day_*.pkl
             .cache/api/oid_*.pkl
           key: angel-hist-${{ steps.d.outputs.day }}-${{ github.run_id }}-${{ github.job }}
-          restore-keys: angel-hist-${{ steps.d.outputs.day }}-
+          restore-keys: |
+            angel-hist-${{ steps.d.outputs.day }}-
+            angel-hist-
       - run: bash scripts/market_loop.sh 00:20
+      - name: Drop history copies older than 10 days (29-Dec – the cache is now carried from day to day)
+        if: ${{ always() }}
+        run: find .cache/api -name 'day_*.pkl' -mtime +10 -delete 2>/dev/null || true
       - name: Save today's Angel history cache for the next job
         if: ${{ always() }}
         uses: actions/cache/save@v4

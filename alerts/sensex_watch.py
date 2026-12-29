@@ -577,7 +577,12 @@ def loop(once=False):
                     if pd.notna(lt) and lt.normalize() < day:
                         print(f"[sensex] last trade {lt} – market closed today (holiday) – exit"); return
                     mem["open_ok"] = pd.notna(lt)
-                c5 = A.candles(C["fut_exch"], str(fut.token), "FIVE_MINUTE", day + pd.Timedelta(hours=OPEN_T[0], minutes=OPEN_T[1]), now)
+                # 29-Dec: candles only every 3rd reading (or until the first success) – the quote carries the rest;
+                # cuts the watchers' candle requests by two thirds (Angel's false "access rate" refusals)
+                every = int(os.getenv("SX_CANDLE_EVERY", "3"))
+                want = mem.get("bars") is None or mem.setdefault("nread", 0) % every == 0
+                mem["nread"] = mem.get("nread", 0) + 1
+                c5 = A.candles(C["fut_exch"], str(fut.token), "FIVE_MINUTE", day + pd.Timedelta(hours=OPEN_T[0], minutes=OPEN_T[1]), now) if want else None
                 c5 = c5[c5.time + pd.Timedelta(minutes=5) <= now] if c5 is not None and len(c5) else None
                 if c5 is not None and len(c5) >= 2:
                     mem["bars"] = c5
