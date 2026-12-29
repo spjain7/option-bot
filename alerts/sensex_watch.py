@@ -200,7 +200,7 @@ def commentary(b, chain, sp, n):
     """2-3 plain sentences: where price is vs the open / VWAP / first-30-min range, what the trend says, what to wait for."""
     p = sp(b["px"]); o, v = sp(b["open"]), sp(b["vwap"]); hi, lo = sp(b["orh"]), sp(b["orl"])
     pr = b["parts"]; up, dn = max(hi, v), min(lo, v)
-    a = f"{NAME.title() if C["fut_exch"] == "MCX" else NAME} is {n(abs(p - o))} {'above' if p >= o else 'below'} today's open and {'above' if p > v else 'below'} its average price ({n(v)})"
+    a = f"{NAME.title() if C['fut_exch'] == 'MCX' else NAME} is {n(abs(p - o))} {'above' if p >= o else 'below'} today's open and {'above' if p > v else 'below'} its average price ({n(v)})"
     if p > hi:
         a += ", trading above the first-30-min high"
     elif p < lo:
