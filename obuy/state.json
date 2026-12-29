@@ -28,7 +28,7 @@
    "exit_by": "29 Dec 15:15",
    "hi": 79.15,
    "lo": 75.0,
-   "last": 77.5
+   "last": 76.65
   },
   {
    "id": 6,
@@ -56,9 +56,9 @@
     "Premium fair: IV 33% vs 20-day move 37%"
    ],
    "exit_by": "29 Dec 15:15",
-   "hi": 130.0,
+   "hi": 133.95,
    "lo": 120.9,
-   "last": 130.0
+   "last": 133.95
   }
  ],
  "closed": [
@@ -483,32 +483,6 @@
  "sweep15": {
   "open": [
    {
-    "name": "HINDALCO",
-    "contract": null,
-    "side": "SELL",
-    "level": "SW",
-    "status": "open",
-    "day": "2026-11-04 00:00:00",
-    "sweep_time": "2026-11-04 09:30:00",
-    "trigger": 915.0,
-    "stop": 922.2192348723868,
-    "vol_x": 6.59,
-    "oi_change_pct": 0.365,
-    "V": true,
-    "OD": false,
-    "last_bar": "2026-11-04 11:00:00",
-    "logged": "2026-11-04 09:43:23.372607",
-    "waited": 1,
-    "lot": 700,
-    "send": false,
-    "entry": 915.0,
-    "risk": 7.219234872386778,
-    "target": 907.7807651276132,
-    "entry_time": "2026-11-04 09:45:00",
-    "hi": 919.65,
-    "lo": 909.25
-   },
-   {
     "name": "ITC",
     "contract": null,
     "side": "SELL",
@@ -533,6 +507,46 @@
     "entry_time": "2026-11-04 10:15:00",
     "hi": 283.6,
     "lo": 280.55
+   },
+   {
+    "name": "GLENMARK",
+    "contract": null,
+    "side": "SELL",
+    "level": "SW",
+    "status": "pending",
+    "day": "2026-12-29 00:00:00",
+    "sweep_time": "2026-12-29 11:15:00",
+    "trigger": 3336.5,
+    "stop": 3338.6320910530435,
+    "vol_x": 0.06,
+    "oi_change_pct": 0.0,
+    "V": false,
+    "OD": false,
+    "last_bar": "2026-12-29 11:15:00",
+    "logged": "2026-12-29 11:17:19.823185",
+    "waited": 0,
+    "lot": 375,
+    "send": false
+   },
+   {
+    "name": "ICICIBANK",
+    "contract": null,
+    "side": "SELL",
+    "level": "PD",
+    "status": "pending",
+    "day": "2026-12-29 00:00:00",
+    "sweep_time": "2026-12-29 11:15:00",
+    "trigger": 1660.5,
+    "stop": 1662.7035553650794,
+    "vol_x": 0.11,
+    "oi_change_pct": 0.036,
+    "V": false,
+    "OD": false,
+    "last_bar": "2026-12-29 11:15:00",
+    "logged": "2026-12-29 11:17:19.823185",
+    "waited": 0,
+    "lot": 700,
+    "send": false
    }
   ],
   "closed": [
@@ -794,6 +808,35 @@
     "exit": 984.6968126670073,
     "closed": "2026-11-04 11:09:47.557142",
     "gross_R": 1.0
+   },
+   {
+    "name": "HINDALCO",
+    "contract": null,
+    "side": "SELL",
+    "level": "SW",
+    "status": "closed",
+    "day": "2026-11-04 00:00:00",
+    "sweep_time": "2026-11-04 09:30:00",
+    "trigger": 915.0,
+    "stop": 922.2192348723868,
+    "vol_x": 6.59,
+    "oi_change_pct": 0.365,
+    "V": true,
+    "OD": false,
+    "last_bar": "2026-11-04 11:00:00",
+    "logged": "2026-11-04 09:43:23.372607",
+    "waited": 1,
+    "lot": 700,
+    "send": false,
+    "entry": 915.0,
+    "risk": 7.219234872386778,
+    "target": 907.7807651276132,
+    "entry_time": "2026-11-04 09:45:00",
+    "hi": 919.65,
+    "lo": 909.25,
+    "exit_reason": "cancelled",
+    "exit": null,
+    "closed": "2026-12-29 11:17:19.823185"
    }
   ],
   "seen": [
@@ -808,7 +851,9 @@
    "BEL|2026-10-30 13:00:00|PD|-1",
    "HINDALCO|2026-11-04 09:30:00|SW|-1",
    "ITC|2026-11-04 10:00:00|SW|-1",
-   "BAJFINANCE|2026-11-04 10:00:00|SW|-1"
+   "BAJFINANCE|2026-11-04 10:00:00|SW|-1",
+   "GLENMARK|2026-12-29 11:15:00|SW|-1",
+   "ICICIBANK|2026-12-29 11:15:00|PD|-1"
   ]
  },
  "watch1h": {
