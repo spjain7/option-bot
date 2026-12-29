@@ -17177,24 +17177,24 @@
   "n": 4
  },
  "scan": {
-  "seq": 2236,
-  "started": "2026-12-29 00:17:01.864036",
-  "finished": "2026-12-29 00:17:06.215538",
-  "seconds": 4,
-  "status": "SUCCESS",
-  "note": "api requests 0 ok 0 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 2",
+  "seq": 2237,
+  "started": "2026-12-29 08:45:39.565390",
+  "finished": "2026-12-29 08:52:15.918158",
+  "seconds": 396,
+  "status": "RATE_LIMITED",
+  "note": "api requests 342 ok 322 rate-limited 8 skipped 0 (budget 0) failed 1 \u00b7 errors 0 \u00b7 messages 0",
   "api": {
-   "calls": 0,
-   "ok": 0,
-   "rate_limited": 0,
+   "calls": 342,
+   "ok": 322,
+   "rate_limited": 8,
    "skipped": 0,
    "deadline_skips": 0,
-   "failed": 0,
+   "failed": 1,
    "mem_hits": 0,
    "disk_hits": 0
   },
   "errors": 0,
-  "messages": 2
+  "messages": 0
  },
  "paper": {
   "E_BUY_v1": {
@@ -29632,33 +29632,9 @@
  "health": {
   "api": [
    {
-    "t": "2026-12-28 23:17:02.054741",
-    "calls": 4,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-28 23:32:01.530798",
-    "calls": 4,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-28 23:47:02.198542",
-    "calls": 4,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-29 00:02:01.831423",
-    "calls": 0,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-29 00:17:01.864036",
-    "calls": 0,
-    "refused": 0,
+    "t": "2026-12-29 08:45:39.565390",
+    "calls": 342,
+    "refused": 9,
     "skipped": 0
    }
   ],
@@ -29668,8 +29644,8 @@
   "slow_runs": 0,
   "ws_miss": 0,
   "hist_prefetch": {
-   "day": "2026-12-28",
-   "cached": 186,
+   "day": "2026-12-29",
+   "cached": 132,
    "total": 398
   },
   "prefetch_checked": "2026-12-28"
