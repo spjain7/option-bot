@@ -197,6 +197,13 @@ if [ "$(python -m alerts.holidays nse 2>/dev/null)" = "closed" ]; then
 fi
 mkdir -p .cache                                                            # 24-Dec bug: log folder was missing
 SX_PID=""
+# level-break alerts, LOG-ONLY (owner 29-Dec-2026): NIFTY/BANKNIFTY/SENSEX every minute, records to levelbreak-state, no Telegram
+if [ "${INDEX_WATCH:-1}" = "1" ]; then
+  ( while [ "$(TZ=Asia/Kolkata date +%H%M)" -lt 1520 ]; do
+      timeout 25200 python -m alerts.level_break; rc=$?; [ $rc -eq 0 ] && break
+      echo "[levelbreak] stopped (rc $rc) – restart in 30 s"; sleep 30
+    done ) >> .cache/level_break.log 2>&1 &
+fi
 # stock-option expiry momentum scanner (owner 28-Dec-2026) – exits at once unless today is a monthly stock expiry
 if [ "${INDEX_WATCH:-1}" = "1" ]; then
   ( while [ "$(TZ=Asia/Kolkata date +%H%M)" -lt 1515 ]; do
