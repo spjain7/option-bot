@@ -1,5 +1,60 @@
 {
- "open": [],
+ "open": [
+  {
+   "id": 5,
+   "mode": "intraday",
+   "name": "TCS",
+   "kind": "stock",
+   "dir": 1,
+   "token": "156039",
+   "symbol": "TCS25JAN272500CE",
+   "K": 2500.0,
+   "expiry": "2027-01-25",
+   "lot": 250,
+   "entry": 75.75,
+   "sl": 53.02,
+   "tg": 121.2,
+   "sl_pct": 30.0,
+   "tg_pct": 60.0,
+   "opened": "2026-12-29 09:57:46.310241",
+   "exit_at": "2026-12-29 15:15:00",
+   "why": [
+    "Resistance 2,500.0 (swing low), 0.20% away",
+    "Futures crossed above VWAP (2,489.3)",
+    "RSI 68 (strong momentum)",
+    "Last 1 hour: price +0.41%, OI +2.4%",
+    "Premium fair: IV 29% vs 20-day move 29%"
+   ],
+   "exit_by": "29 Dec 15:15"
+  },
+  {
+   "id": 6,
+   "mode": "intraday",
+   "name": "GLENMARK",
+   "kind": "stock",
+   "dir": 1,
+   "token": "104598",
+   "symbol": "GLENMARK25JAN273300CE",
+   "K": 3300.0,
+   "expiry": "2027-01-25",
+   "lot": 375,
+   "entry": 121.0,
+   "sl": 84.7,
+   "tg": 193.6,
+   "sl_pct": 30.0,
+   "tg_pct": 60.0,
+   "opened": "2026-12-29 09:57:46.310241",
+   "exit_at": "2026-12-29 15:15:00",
+   "why": [
+    "Resistance 3,319.3 (pivot R2), 0.28% away",
+    "Futures crossed above VWAP (3,303.6)",
+    "RSI 62 (strong momentum)",
+    "Last 1 hour: price +1.10%, OI +2.1%",
+    "Premium fair: IV 33% vs 20-day move 37%"
+   ],
+   "exit_by": "29 Dec 15:15"
+  }
+ ],
  "closed": [
   {
    "id": 1,
@@ -135,8 +190,11 @@
    "closed": "2026-11-04 15:52:23.880236"
   }
  ],
- "done": {},
- "next_id": 5,
+ "done": {
+  "intraday|TCS|2026-12-29": "2026-12-29 09:57:46.310241",
+  "intraday|GLENMARK|2026-12-29": "2026-12-29 09:57:46.310241"
+ },
+ "next_id": 7,
  "universe": {
   "day": "2026-12-29",
   "items": [
