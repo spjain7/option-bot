@@ -505,6 +505,24 @@ def save_state(st):
         print(f"[sensex] state not saved: {type(e).__name__}")
 
 
+def newer_owner(day):
+    """30-Dec owner: "add watcher takeover". A newer GitHub run (bigger run id) running this same watcher saves its id as
+    the state's owner at start; the older watcher sees that and stops, so a restart never sends every card twice.
+    Only a NEWER run wins (24-Dec: exiting on ANY other owner made SENSEX stop after an old job's last save)."""
+    import subprocess as sp
+    mine = os.getenv("GITHUB_RUN_ID", "")
+    if not mine.isdigit():
+        return None
+    try:
+        if sp.run(["git", "fetch", "-q", "--depth", "1", "origin", STATE_BRANCH], capture_output=True, timeout=60).returncode:
+            return None
+        st = json.loads(sp.run(["git", "show", "FETCH_HEAD:state.json"], capture_output=True, text=True, timeout=30).stdout)
+        o = str(st.get("owner", ""))
+        return o if st.get("day") == f"{day:%Y-%m-%d}" and o.isdigit() and int(o) > int(mine) else None
+    except Exception:
+        return None
+
+
 def loop(once=False):
     """once=True (owner 23-Dec: 'get live actual data from GitHub'): one reading now – after the close it uses the day's
     full session and Angel's closing quotes/OI – sent at once, on any day."""
@@ -551,6 +569,8 @@ def loop(once=False):
         print("[sensex] no daily/hourly history – ATR set to 750 pts")
     prev_oi, last_side, sent, basis, mem = {}, None, 0, None, {}
     st = load_state(day) if not once else {}
+    if not once:
+        save_state(st)                                  # claim the watcher: an older run still going stops at its next reading
     rid = os.getenv("GITHUB_RUN_ID", "local")
     # 24-Dec: no owner check any more – it made the SENSEX watcher exit after the old (cancelled) job's last save.
     # One watcher job at a time is ensured by the workflow, which cancels every other watcher run before it starts.
@@ -563,6 +583,11 @@ def loop(once=False):
         hm = now.hour * 60 + now.minute
         if (hm > END[0] * 60 + END[1] or (hm == END[0] * 60 + END[1] and mem.get("final"))) and not once:
             break
+        if not once and hm >= START[0] * 60 + START[1] and now - mem.get("tk", now - pd.Timedelta(hours=1)) >= pd.Timedelta(minutes=4):
+            mem["tk"] = now
+            nw = newer_owner(day)
+            if nw:
+                print(f"[sensex] {NAME}: newer watcher run {nw} took over – stopping"); return
         stop_at = os.getenv("SX_STOP_AT")                                   # e.g. "1445": stand-in job hands over
         if stop_at and now.hour * 100 + now.minute >= int(stop_at):
             print(f"[sensex] {NAME}: stop at {stop_at} – handing over"); return
