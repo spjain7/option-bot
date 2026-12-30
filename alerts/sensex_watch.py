@@ -55,6 +55,8 @@ if NAME not in CFG:                                                      # 28-De
     CFG[NAME] = dict(fut_exch="NFO", spot=None, step=None, basis0=0, fut_type="FUTSTK", opt_type="OPTSTK")
 C = CFG[NAME]
 SPOT, STEP = C["spot"], C["step"]
+if NAME in ("SENSEX", "NIFTY", "BANKNIFTY") and not os.getenv("SENSEX_WATCH_EVERY_MIN"):
+    EVERY = 5                                       # 30-Dec: index calls were late – readings every 5 min, not 10
 START, END = C.get("start", START), C.get("end", END)
 OPEN_T = C.get("open", (9, 0) if C["fut_exch"] == "MCX" else (9, 15))      # session open (MCX 09:00)
 WARN = "ℹ️ Info only – not a trade instruction. Expiry-day options can go to zero; size small, always use a stop."
@@ -626,6 +628,12 @@ def loop(once=False):
                     und = synthetic(sub, q, ref) if q and C["fut_exch"] != "MCX" else (px if C["fut_exch"] == "MCX" else None)
                     if once and spot_live:
                         und = spot_live                                       # snapshot: Angel's own index price
+                    elif SPOT and C["fut_exch"] != "MCX" and (ch.expiry_dt.iloc[0].normalize() - day).days > 2:
+                        # 30-Dec: BANKNIFTY has monthly options only, so K+CE-PE of a contract weeks away is the FORWARD
+                        # (~350 pts above spot) – cards, strikes and levels were off. Then use Angel's own index price.
+                        sl = float(((A.quotes({SPOT[0]: [SPOT[1]]}) or {}).get(SPOT[1]) or {}).get("ltp") or 0)
+                        if sl:
+                            und = sl
                     if und:
                         basis = px - und
                     und = und or ref

@@ -31,9 +31,9 @@ os.environ.setdefault("SX_INDEX", "LEVELBREAK")        # re-use the watcher's st
 from alerts import sensex_watch as W                   # noqa: E402
 
 W.STATE_BRANCH = "levelbreak-state"
-IDX = {"NIFTY": dict(exch="NFO", step=50, rnd=100, basis0=60),
-       "BANKNIFTY": dict(exch="NFO", step=100, rnd=500, basis0=150),
-       "SENSEX": dict(exch="BFO", step=100, rnd=500, basis0=200)}
+IDX = {"NIFTY": dict(exch="NFO", step=50, rnd=100, basis0=60, spot=("NSE", "99926000")),
+       "BANKNIFTY": dict(exch="NFO", step=100, rnd=500, basis0=150, spot=("NSE", "99926009")),
+       "SENSEX": dict(exch="BFO", step=100, rnd=500, basis0=200, spot=("BSE", "99919000"))}
 START, NEW_UNTIL, END = (9, 16), (14, 45), (15, 20)
 BUF, FLOW_MIN, MAX_DAY, PAUSE_MIN = 0.0003, 15, 4, 15
 
@@ -58,8 +58,9 @@ def setup(master, day):
         opt["k"] = opt.strike.astype(float) / 100.0
         opt["typ"] = opt.symbol.str[-2:]
         e1 = opt.expiry_dt.iloc[0]
-        nxt = [d for d in sorted(opt.expiry_dt.unique()) if (pd.Timestamp(d).year, pd.Timestamp(d).month) > (e1.year, e1.month)]
-        e2 = max(d for d in opt.expiry_dt.unique() if (pd.Timestamp(d).year, pd.Timestamp(d).month) == (pd.Timestamp(nxt[0]).year, pd.Timestamp(nxt[0]).month)) if nxt else e1
+        ex = sorted(pd.Timestamp(d) for d in opt.expiry_dt.unique())
+        monthly = [d for d in ex if d == max(x for x in ex if (x.year, x.month) == (d.year, d.month))]
+        e2 = next((d for d in monthly if (d - day).days >= 14), ex[-1])     # 30-Dec fix: was skipping to Feb
         out[n] = dict(fut=fut.iloc[0], near=opt[opt.expiry_dt == e1], next=opt[opt.expiry_dt == e2], e1=e1, e2=pd.Timestamp(e2))
     return out
 
@@ -195,6 +196,9 @@ def minute(A, ix, S, st, now, hm):
             q.update(A.quotes({c["exch"]: [str(t) for t in sub.token]}) or {})
             near = sub
         und = synth(near, q, s.get("und") or fpx - c["basis0"]) or (fpx - c["basis0"])
+        if (pd.Timestamp(v["e1"]).normalize() - now.normalize()).days > 2:     # monthly-only chain: K+CE-PE is the forward
+            sl = float(((A.quotes({c["spot"][0]: [c["spot"][1]]}) or {}).get(c["spot"][1]) or {}).get("ltp") or 0)
+            und = sl or und
         basis = fpx - und
         s["prev_und"], s["und"] = s.get("und"), und
         s["ticks"].append((now, und)); del s["ticks"][:-400]
