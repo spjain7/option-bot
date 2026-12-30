@@ -17462,12 +17462,12 @@
   "n": 2
  },
  "scan": {
-  "seq": 2353,
-  "started": "2026-12-31 00:02:01.911104",
-  "finished": "2026-12-31 00:02:13.730113",
-  "seconds": 11,
+  "seq": 2354,
+  "started": "2026-12-31 00:17:02.558926",
+  "finished": "2026-12-31 00:17:08.823560",
+  "seconds": 6,
   "status": "SUCCESS",
-  "note": "api requests 0 ok 0 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 3",
+  "note": "api requests 0 ok 0 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 0",
   "api": {
    "calls": 0,
    "ok": 0,
@@ -17479,7 +17479,7 @@
    "disk_hits": 0
   },
   "errors": 0,
-  "messages": 3
+  "messages": 0
  },
  "paper": {
   "E_BUY_v1": {
@@ -30368,18 +30368,6 @@
  "health": {
   "api": [
    {
-    "t": "2026-12-30 23:02:02.664715",
-    "calls": 3,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-30 23:17:02.303910",
-    "calls": 3,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
     "t": "2026-12-30 23:32:02.619221",
     "calls": 3,
     "refused": 0,
@@ -30393,6 +30381,12 @@
    },
    {
     "t": "2026-12-31 00:02:01.911104",
+    "calls": 0,
+    "refused": 0,
+    "skipped": 0
+   },
+   {
+    "t": "2026-12-31 00:17:02.558926",
     "calls": 0,
     "refused": 0,
     "skipped": 0
