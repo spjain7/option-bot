@@ -198,6 +198,17 @@ def read_bias(c5, h1, atr, pdh, pdl, chain, now, vwap=None, day_open=None, orng=
     return dict(side=side, score=sc, parts=parts, px=px, open=o, vwap=vwap, orh=orh, orl=orl, pdh=pdh, pdl=pdl, atr=atr, dtc=dtc)
 
 
+def fp(x):
+    """price text: 1 decimal under 1,000 (NATURALGAS 260.4, ZINC 285.6), 2 under 10; whole numbers above."""
+    a = abs(x)
+    return f"{x:,.0f}" if a >= 1000 else f"{x:,.1f}" if a >= 10 else f"{x:,.2f}"
+
+
+def fk(k):
+    """strike text: 260, 262.5, 25,500"""
+    return f"{k:,g}" if abs(k) < 1000 else f"{k:,.0f}"
+
+
 def commentary(b, chain, sp, n):
     """2-3 plain sentences: where price is vs the open / VWAP / first-30-min range, what the trend says, what to wait for."""
     p = sp(b["px"]); o, v = sp(b["open"]), sp(b["vwap"]); hi, lo = sp(b["orh"]), sp(b["orl"])
@@ -222,10 +233,6 @@ def commentary(b, chain, sp, n):
             nxt = f"Price is below the PE trigger ({n(dn)}) but {mixed} – no call until the checks line up."
         else:
             nxt = f"{mixed[0].upper() + mixed[1:]} – wait for a move above {n(up)} (CE) or below {n(dn)} (PE)."
-    if chain and chain.get("ce_wall") and chain.get("pe_wall"):
-        cw, pw = chain["ce_wall"], chain["pe_wall"]
-        nxt += (f" Heavy option writing at {n(cw)} on both sides – price tends to stick near it." if cw == pw else
-                f" Option writers cap it near {n(cw)} and support it near {n(pw)}.")
     return f"{a}. {t}. {nxt}"
 
 
@@ -235,10 +242,10 @@ def message(b, chain, fut_sym, now, last_side, expiry_day=True, first=False, tra
     only building (reasons in `why`) – no trade lines. `top`: open-call status lines shown first."""
     bs = b.get("basis", 0.0)
     sp = lambda f: f - bs                                                  # futures level -> spot level
-    n = lambda x: f"{x:,.0f}"
+    n = fp
     side, sc = b["side"], b["score"]
     if trade == "hold":
-        head = f"📍 Holding the open call · market reads {side}"
+        head = {"CE": "🟢 Market reads CE", "PE": "🔴 Market reads PE", "WAIT": "⏸ Market reads WAIT"}[side] + " · holding the open call"
     elif trade is False and side in ("CE", "PE"):
         head = f"👀 {side} side building – NOT a trade yet"
     elif trade:
@@ -246,20 +253,19 @@ def message(b, chain, fut_sym, now, last_side, expiry_day=True, first=False, tra
     else:
         head = {"CE": "🟢 CE side", "PE": "🔴 PE side", "WAIT": "⏸ WAIT – no clear side"}[side]
     chg = f" (was {last_side})" if last_side and last_side != side else ""
-    L = [f"📊 {NAME} {now:%H:%M}" + (" · expiry today" if expiry_day else ""), f"{head} · score {sc:+d}/5{chg}"]
+    # 30-Dec owner: "too messy, clear message first" – headline, open call, one plain sentence, then the numbers
+    L = [f"📊 {NAME} {now:%H:%M}" + (" · expiry today" if expiry_day else "") + f" · score {sc:+d}/5{chg}", head]
     if why:
         L.append("Missing: " + " · ".join(why))
     if top:
         L += [""] + top
-    L += ["",
-         (f"Fut {n(b['px'])} (options are on this future)" if C["fut_exch"] == "MCX" else f"Spot {n(sp(b['px']))} · Fut {n(b['px'])} (+{n(bs)})"),
-         f"Today: open {n(sp(b['open']))} · VWAP {n(sp(b['vwap']))} · first-30-min range {n(sp(b['orl']))}–{n(sp(b['orh']))}", ""]
+    L += ["", "💬 " + commentary(b, chain, sp, n), ""]
     stop_f = b["px"] - max(0.2 * b["atr"], STEP / 2) if side == "CE" else b["px"] + max(0.2 * b["atr"], STEP / 2)
     show = side in ("CE", "PE") and trade not in (False, "hold")
     op = op or (option_pick(side, chain, b, now) if show else None)
     if show and op:
         tag = " 🔥🔥 can double" if op["gain"] >= 1 else " 🔥 40%+" if op["gain"] >= 0.4 else ""
-        L += [f"▶ Option: {n(op['k'])} {side} @ ₹{n(op['ltp'])} → ₹{n(op['prem_tgt'])} ({op['gain']:+.0%}){tag}",
+        L += [f"▶ Option: {fk(op['k'])} {side} @ ₹{n(op['ltp'])} → ₹{n(op['prem_tgt'])} ({op['gain']:+.0%}){tag}",
               f"   target spot {n(sp(op['tgt_fut']))} · exit if spot {'<' if side == 'CE' else '>'} {n(sp(op['stop_fut']))} (≈₹{n(op['prem_stop'])})"]
     if show:
         s = 1 if side == "CE" else -1
@@ -270,18 +276,20 @@ def message(b, chain, fut_sym, now, last_side, expiry_day=True, first=False, tra
             L += [f"🟢 CE above {n(up)}", f"🔴 PE below {n(dn)}"]
         else:
             L += [f"🟢 CE above spot {n(sp(up))} (fut {n(up)})", f"🔴 PE below spot {n(sp(dn))} (fut {n(dn)})"]
-    L += ["", "💬 " + commentary(b, chain, sp, n)]
+    L += ["", (f"Price {n(b['px'])}" if C["fut_exch"] == "MCX" else f"Spot {n(sp(b['px']))} · Fut {n(b['px'])}")
+          + f" · Open {n(sp(b['open']))} · VWAP {n(sp(b['vwap']))}",
+          f"First 30 min: {n(sp(b['orl']))}–{n(sp(b['orh']))}"]
     if chain:
-        L += ["", f"Walls: resistance {n(chain['ce_wall'])} · support {n(chain['pe_wall'])} · PCR near ATM {chain['pcr']}"]
+        L.append(f"Walls: {fk(chain['ce_wall'])} resistance · {fk(chain['pe_wall'])} support · PCR {chain['pcr']}")
     mark = {1: "✅", -1: "❌", 0: "➖"}
     names = {"vs open": "open", "vs VWAP": "VWAP", "60m trend": "1h trend", "opening range": "range", "OI change": "OI"}
     chk = " ".join(f"{names[k]} {mark[v]}" for k, v in b["parts"].items())
-    L.append(f"Checks (✅ up ❌ down): {chk}" + (" · OI change from next update" if first else ""))
-    if b.get("dtc"):
+    L.append(f"Checks: {chk}" + (" · OI from next update" if first else ""))
+    if b.get("dtc") and NAME in ("NIFTY", "BANKNIFTY"):
         L.append(f"⭐ 12:15 day-trend rule: {b['dtc']} (tested on NIFTY/BANKNIFTY only)")
     if expiry_day and now.hour * 60 + now.minute >= NEW_UNTIL[0] * 60 + NEW_UNTIL[1]:
         L.append(f"⏰ After {NEW_UNTIL[0]:02d}:{NEW_UNTIL[1]:02d} on expiry: no NEW option buys")
-    L.append("ℹ️ Info only, not advice · always use the stop")
+    L.append("ℹ️ Info only · always use the stop")
     L = [x for i, x in enumerate(L) if x or (i and L[i - 1])]              # no double blank lines
     return "\n".join(L)
 
@@ -343,7 +351,7 @@ def track(st, c5, und, basis, q, now, b):
     lo = float(new.low.min()) - basis if len(new) else und
     best, worst = (hi, lo) if s > 0 else (lo, hi)
     prem = float((q.get(c["token"]) or {}).get("ltp") or 0)
-    pnl = f" · now ₹{prem:,.0f} ({prem / c['prem'] - 1:+.0%})" if prem and c["prem"] else ""
+    pnl = f" → now ₹{fp(prem)} ({prem / c['prem'] - 1:+.0%})" if prem and c["prem"] else ""
     res = None
     if s * (worst - c["stop"]) <= 0:                                       # stop checked first (conservative)
         res = "➖ EXIT AT COST (stop was moved to entry)" if c.get("be") else "❌ STOP HIT"
@@ -353,17 +361,17 @@ def track(st, c5, und, basis, q, now, b):
         res = f"⏹ TIME EXIT ({END[0]:02d}:{END[1]:02d})"
     elif b["side"] not in (c["side"], "WAIT") and abs(b["score"]) >= MIN_SCORE:
         res = "⚠️ EXIT – market turned the other way"
-    head = f"📍 OPEN: {c['k']:,.0f} {c['side']} @ ₹{c['prem']:,.0f} (at {c['time']}){pnl}"
-    L = [head, f"   spot {und:,.0f} · target {c['tgt']:,.0f} · stop {c['stop']:,.0f}"]
+    head = f"📍 OPEN {fk(c['k'])} {c['side']} @ ₹{fp(c['prem'])} ({c['time']}){pnl}"
+    L = [head, f"   now {fp(und)} · target {fp(c['tgt'])} · stop {fp(c['stop'])}"]
     if res:
-        L.insert(0, f"{res} – {c['k']:,.0f} {c['side']}")
+        L.insert(0, f"{res} – {fk(c['k'])} {c['side']}")
         st.setdefault("done", []).append(dict(c, result=res, exit_prem=prem, exit_time=f"{now:%H:%M}"))
         if res.startswith("❌"):
             st["losses"] = st.get("losses", 0) + 1
         st["active"] = None
     elif not c.get("be") and s * (best - c["entry"]) >= 0.5 * s * (c["tgt"] - c["entry"]):
         c["be"], c["stop"] = True, c["entry"]
-        L.append(f"   🔒 half-way there – stop moved to cost {c['entry']:,.0f}; consider booking half")
+        L.append(f"   🔒 half-way there – stop moved to cost {fp(c['entry'])}; consider booking half")
         c["checked"] = str(now)
     else:
         c["checked"] = str(now)
@@ -459,7 +467,7 @@ def _summary(st):
     L = [f"📋 {NAME} day summary: {len(d)} call(s)"]
     for c in d:
         ch = f" ({c['exit_prem'] / c['prem'] - 1:+.0%})" if c.get("exit_prem") and c["prem"] else ""
-        L.append(f"• {c['time']} {c['k']:,.0f} {c['side']} @ ₹{c['prem']:,.0f} → {c['result'].split(' –')[0]}{ch}")
+        L.append(f"• {c['time']} {fk(c['k'])} {c['side']} @ ₹{fp(c['prem'])} → {c['result'].split(' –')[0]}{ch}")
     return "\n".join(L)
 
 
