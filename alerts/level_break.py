@@ -30,11 +30,22 @@ sys.path.insert(0, str(ROOT))
 os.environ.setdefault("SX_INDEX", "LEVELBREAK")        # re-use the watcher's state saving (branch levelbreak-state)
 from alerts import sensex_watch as W                   # noqa: E402
 
-W.STATE_BRANCH = "levelbreak-state"
+MCX = os.getenv("LB_SET", "").upper() == "MCX"     # 31-Dec owner: "add MCX level-break (log-only)" – SILVER/GOLD/CRUDEOIL
+W.STATE_BRANCH = "levelbreak-mcx-state" if MCX else "levelbreak-state"
 IDX = {"NIFTY": dict(exch="NFO", step=50, rnd=100, basis0=60, spot=("NSE", "99926000")),
        "BANKNIFTY": dict(exch="NFO", step=100, rnd=500, basis0=150, spot=("NSE", "99926009")),
        "SENSEX": dict(exch="BFO", step=100, rnd=500, basis0=200, spot=("BSE", "99919000"))}
 START, NEW_UNTIL, END = (9, 16), (14, 45), (15, 20)
+ORNG_END = 9 * 60 + 45                                  # first-30-min range for indices
+if MCX:
+    # MCX: options are on the future, so the future IS the price (no spot). Opening range = first hour.
+    # Only trades WITH the trend (yesterday's close vs its 20-day average) – the one filter that helped in the
+    # Aug-2024..Dec-2026 hourly COMEX test of the yesterday-high/low break (positive in 2026, flat/negative 2024-25).
+    IDX = {"SILVER": dict(exch="MCX", step=1000, rnd=1000, basis0=0),
+           "GOLD": dict(exch="MCX", step=500, rnd=500, basis0=0),
+           "CRUDEOIL": dict(exch="MCX", step=50, rnd=50, basis0=0)}
+    START, NEW_UNTIL, END = (9, 1), (22, 30), (23, 20)
+    ORNG_END = 10 * 60
 BUF, FLOW_MIN, MAX_DAY, PAUSE_MIN = 0.0003, 15, 4, 15
 
 
@@ -51,8 +62,8 @@ def setup(master, day):
     out = {}
     for n, c in IDX.items():
         m = master[(master["name"] == n) & (master["exch_seg"] == c["exch"])]
-        fut = m[(m.instrumenttype == "FUTIDX") & (m.expiry_dt >= day)].sort_values("expiry_dt")
-        opt = m[(m.instrumenttype == "OPTIDX") & (m.expiry_dt >= day)].sort_values("expiry_dt").copy()
+        fut = m[(m.instrumenttype == ("FUTCOM" if MCX else "FUTIDX")) & (m.expiry_dt >= day)].sort_values("expiry_dt")
+        opt = m[(m.instrumenttype == ("OPTFUT" if MCX else "OPTIDX")) & (m.expiry_dt >= day)].sort_values("expiry_dt").copy()
         if fut.empty or opt.empty:
             continue
         opt["k"] = opt.strike.astype(float) / 100.0
@@ -83,7 +94,7 @@ def levels(s, c, now):
     if s.get("open"):
         L["today's open"] = s["open"]
     if s.get("orng"):
-        L["first-30-min high"], L["first-30-min low"] = s["orng"]
+        L["first-hour high" if MCX else "first-30-min high"], L["first-hour low" if MCX else "first-30-min low"] = s["orng"]
     if s.get("pdh"):
         L["yesterday's high"], L["yesterday's low"] = s["pdh"], s["pdl"]
     u = s.get("und")
@@ -136,8 +147,8 @@ def run():
     import angel
     day = now_ist().normalize()
     from alerts import holidays as HOL
-    if HOL.nse_closed(day):
-        print("[levelbreak] NSE closed today – exit"); return
+    if (HOL.mcx_closed(day) if MCX else HOL.nse_closed(day)):
+        print("[levelbreak] exchange closed today – exit"); return
     master = angel.load_master()
     ix = setup(master, day)
     print("[levelbreak] log-only · " + " · ".join(f"{n}: fut {v['fut'].symbol}, near {v['e1']:%d-%b}, next {v['e2']:%d-%b}" for n, v in ix.items()))
@@ -147,12 +158,16 @@ def run():
     S = {n: dict(ticks=[], oi_hist=[]) for n in ix}
     for n, v in ix.items():                                              # yesterday's high/low (one request, cached)
         try:
-            dd = A.candles(IDX[n]["exch"], str(v["fut"].token), "ONE_DAY", day - pd.Timedelta(days=10), day - pd.Timedelta(minutes=1))
+            dd = A.candles(IDX[n]["exch"], str(v["fut"].token), "ONE_DAY", day - pd.Timedelta(days=40), day - pd.Timedelta(minutes=1))
             if dd is not None and len(dd):
                 S[n]["pdh_f"], S[n]["pdl_f"] = float(dd.high.iloc[-1]), float(dd.low.iloc[-1])
+                if len(dd) >= 21:
+                    S[n]["trend"] = 1 if float(dd.close.iloc[-1]) > float(dd.close.iloc[-21:-1].mean()) else -1
         except Exception as e:
             print(f"[levelbreak] {n} daily history skipped: {type(e).__name__}")
         st.setdefault(n, dict(n=0, open=None, used=[], pause=None, done=[]))
+        if st[n].get("orng"):                           # the market loop restarts at each job change (14:50, 19:50)
+            S[n]["orng"] = tuple(st[n]["orng"])         # – keep the opening range found earlier today
     while True:
         now = now_ist()
         hm = now.hour * 60 + now.minute
@@ -195,8 +210,8 @@ def minute(A, ix, S, st, now, hm):
             sub = v["near"][(v["near"].k - (fpx - c["basis0"])).abs() <= 8 * c["step"]]
             q.update(A.quotes({c["exch"]: [str(t) for t in sub.token]}) or {})
             near = sub
-        und = synth(near, q, s.get("und") or fpx - c["basis0"]) or (fpx - c["basis0"])
-        if (pd.Timestamp(v["e1"]).normalize() - now.normalize()).days > 2:     # monthly-only chain: K+CE-PE is the forward
+        und = fpx if MCX else (synth(near, q, s.get("und") or fpx - c["basis0"]) or (fpx - c["basis0"]))
+        if not MCX and (pd.Timestamp(v["e1"]).normalize() - now.normalize()).days > 2:     # monthly-only chain: K+CE-PE is the forward
             sl = float(((A.quotes({c["spot"][0]: [c["spot"][1]]}) or {}).get(c["spot"][1]) or {}).get("ltp") or 0)
             und = sl or und
         basis = fpx - und
@@ -204,10 +219,11 @@ def minute(A, ix, S, st, now, hm):
         s["ticks"].append((now, und)); del s["ticks"][:-400]
         if not s.get("open") and fq.get("open"):
             s["open"] = float(fq["open"]) - basis
-        if "orng" not in s and hm >= 9 * 60 + 45:
-            t30 = [p for t, p in s["ticks"] if t.hour * 60 + t.minute < 9 * 60 + 45]
+        if "orng" not in s and hm >= ORNG_END:
+            t30 = [p for t, p in s["ticks"] if t.hour * 60 + t.minute < ORNG_END]
             if len(t30) >= 10:
                 s["orng"] = (max(t30), min(t30))
+                st[n]["orng"] = list(s["orng"]); changed = True
         if s.get("pdh_f") and not s.get("pdh"):
             s["pdh"], s["pdl"] = s["pdh_f"] - basis, s["pdl_f"] - basis
         oi = {(float(r.k), r.typ): float((q.get(str(r.token)) or {}).get("opnInterest") or 0) for r in near.itertuples()}
@@ -243,6 +259,11 @@ def minute(A, ix, S, st, now, hm):
         elif (START[0] * 60 + START[1] + 4 <= hm < NEW_UNTIL[0] * 60 + NEW_UNTIL[1] and si["n"] < MAX_DAY
               and not (si.get("pause") and now < pd.Timestamp(si["pause"]))):
             br = check_break(s, L, c, now, si)
+            if br and MCX and s.get("trend") and (1 if br[0] == "CE" else -1) != s["trend"]:
+                si["used"].append(f"{'dn' if br[0] == 'PE' else 'up'}|{br[1]}|{br[2]:.0f}")
+                st["events"].append(dict(t=f"{now:%H:%M}", ix=n, ev=f"skip {br[0]} break of {br[1]} {br[2]:,.0f} – against the trend",
+                                         und=round(und, 1)))
+                br, changed = None, True
             if br:
                 side, nm, lv = br
                 fl = flow(s, lv, c["step"], now)
@@ -259,7 +280,9 @@ def minute(A, ix, S, st, now, hm):
                         tok = str(row.token.iloc[0])
                         lp = float(((A.quotes({c["exch"]: [tok]}) or {}).get(tok) or {}).get("ltp") or 0)
                         risk = abs(und - lv) + BUF * und                    # entry to the stop beyond the level
-                        si["open"] = dict(side=side, level=f"{nm} {lv:,.0f}", lv=lv, entry=und, risk=risk, stop=lv - sg * BUF * und,
+                        if MCX:                                              # MCX noise is bigger: stop at least 0.25 %
+                            risk = max(risk, 0.0025 * und)                   # (silver ~375 pts, gold ~340, crude ~19)
+                        si["open"] = dict(side=side, level=f"{nm} {lv:,.0f}", lv=lv, entry=und, risk=risk, stop=und - sg * risk,
                                           best=und, t1=False, k=atm, token=tok, prem=lp, t=f"{now:%H:%M}", exp=f"{v['e2']:%d-%b}")
                         si["open_t"] = tok; si["n"] += 1
                         ev.update(ev2=f"PAPER BUY {n} {v['e2']:%d-%b} {atm:,.0f} {side} @ {lp:g}", risk_pts=round(risk, 1))

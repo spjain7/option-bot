@@ -204,6 +204,11 @@ if [ "${INDEX_WATCH:-1}" = "1" ]; then
       echo "[levelbreak] stopped (rc $rc) – restart in 30 s"; sleep 30
     done ) >> .cache/level_break.log 2>&1 &
 fi
+# MCX level-break, LOG-ONLY (owner 31-Dec-2026): SILVER/GOLD/CRUDEOIL each minute, with-trend breaks only -> levelbreak-mcx-state
+( while [ "$(TZ=Asia/Kolkata date +%H%M)" -lt 2320 ]; do
+    LB_SET=MCX timeout 54000 python -m alerts.level_break; rc=$?; [ $rc -eq 0 ] && break
+    echo "[levelbreak-mcx] stopped (rc $rc) – restart in 30 s"; sleep 30
+  done ) >> .cache/level_break_mcx.log 2>&1 &
 # stock-option expiry momentum scanner (owner 28-Dec-2026) – exits at once unless today is a monthly stock expiry
 if [ "${INDEX_WATCH:-1}" = "1" ]; then
   ( while [ "$(TZ=Asia/Kolkata date +%H%M)" -lt 1515 ]; do
