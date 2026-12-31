@@ -2133,7 +2133,7 @@
     "061NSETEST": 4,
     "151NSETEST": 2,
     "121NSETEST": 4,
-    "101NSETEST": 1
+    "101NSETEST": 2
    }
   }
  },
@@ -3318,8 +3318,8 @@
    "date": "2026-11-09",
    "uhi": 26000.0,
    "ulo": 24843.0,
-   "ulast": 25324.5,
-   "uat": "2026-12-31 14:17:01.621931",
+   "ulast": 25334.2,
+   "uat": "2026-12-31 14:23:09.554928",
    "best_px": 26455.0,
    "worst_px": 24843.0,
    "mfe_R": 1.055,
@@ -3371,8 +3371,8 @@
    "date": "2026-11-09",
    "uhi": 65262.4,
    "ulo": 58820.4,
-   "ulast": 63069.8,
-   "uat": "2026-12-31 14:17:01.621931",
+   "ulast": 63068.2,
+   "uat": "2026-12-31 14:23:09.554928",
    "best_px": 65392.0,
    "worst_px": 58820.4,
    "mfe_R": 1.872,
@@ -17776,12 +17776,14 @@
     "AMBUJACEM",
     "ADANIENT",
     "POLYCAB",
-    "061NSETEST"
+    "061NSETEST",
+    "151NSETEST"
    ],
    "sent": 0,
    "defer": {
     "061NSETEST": 3,
-    "151NSETEST": 2
+    "151NSETEST": 2,
+    "121NSETEST": 1
    }
   }
  },
@@ -17974,23 +17976,23 @@
   "n": 4
  },
  "scan": {
-  "seq": 2377,
-  "started": "2026-12-31 14:17:01.621931",
-  "finished": "2026-12-31 14:19:05.455591",
-  "seconds": 123,
-  "status": "RATE_LIMITED",
-  "note": "api requests 18 ok 11 rate-limited 7 skipped 0 (budget 0) failed 1 \u00b7 errors 0 \u00b7 messages 0",
+  "seq": 2378,
+  "started": "2026-12-31 14:23:09.554928",
+  "finished": "2026-12-31 14:40:10.727857",
+  "seconds": 1021,
+  "status": "BUDGET_EXHAUSTED",
+  "note": "api requests 50 ok 19 rate-limited 31 skipped 28 (budget 1) failed 7 \u00b7 errors 7 \u00b7 messages 0",
   "api": {
-   "calls": 18,
-   "ok": 11,
-   "rate_limited": 7,
-   "skipped": 0,
-   "deadline_skips": 0,
-   "failed": 1,
-   "mem_hits": 3,
-   "disk_hits": 22
+   "calls": 50,
+   "ok": 19,
+   "rate_limited": 31,
+   "skipped": 28,
+   "deadline_skips": 1,
+   "failed": 7,
+   "mem_hits": 10,
+   "disk_hits": 38
   },
-  "errors": 0,
+  "errors": 7,
   "messages": 0
  },
  "paper": {
@@ -23660,6 +23662,25 @@
      "signal|COPPER|2026-12-31 09:00:00",
      "rejected|COPPER|2026-12-31 09:00:00"
     ]
+   },
+   "MCX data": {
+    "signal": 0,
+    "rejected": {},
+    "shadow": 0,
+    "sent": 0,
+    "data": 7,
+    "early": 0,
+    "setup": 0,
+    "triggered": 0,
+    "keys": [
+     "data|CRUDEOIL|1h|2026-12-31 14",
+     "data|NATURALGAS|15m|2026-12-31 14",
+     "data|NATURALGAS|1h|2026-12-31 14",
+     "data|GOLD|15m|2026-12-31 14",
+     "data|COPPER|15m|2026-12-31 14",
+     "data|COPPER|1h|2026-12-31 14",
+     "data|ZINC|15m|2026-12-31 14"
+    ]
    }
   }
  },
@@ -28093,7 +28114,7 @@
    ],
    "2026-12-31": [
     "CRUDEOIL19JAN27FUT",
-    748100.0
+    750100.0
    ]
   },
   "NATURALGAS": {
@@ -28119,7 +28140,7 @@
    ],
    "2026-12-31": [
     "NATURALGAS25JAN27FUT",
-    55220000.0
+    55230000.0
    ]
   },
   "GOLD": {
@@ -28145,7 +28166,7 @@
    ],
    "2026-12-31": [
     "GOLD05FEB27FUT",
-    12760.0
+    12747.0
    ]
   },
   "SILVER": {
@@ -28171,7 +28192,7 @@
    ],
    "2026-12-31": [
     "SILVER05MAR27FUT",
-    539370.0
+    539010.0
    ]
   },
   "COPPER": {
@@ -28197,7 +28218,7 @@
    ],
    "2026-12-31": [
     "COPPER29JAN27FUT",
-    16307500.0
+    16252500.0
    ]
   },
   "ZINC": {
@@ -28223,7 +28244,7 @@
    ],
    "2026-12-31": [
     "ZINC29JAN27FUT",
-    11400.0
+    11425.0
    ]
   },
   "ALUMINIUM": {
@@ -28249,7 +28270,7 @@
    ],
    "2026-12-31": [
     "ALUMINIUM29JAN27FUT",
-    23400.0
+    23450.0
    ]
   }
  },
@@ -28271,20 +28292,20 @@
     "ltp_at_detection": 370.9,
     "version": "v1",
     "config": "6802b67e466b37b2",
-    "roll_R": -0.1065,
+    "roll_R": -0.1583,
     "roll_px": 369.95,
     "last_time": "2026-12-31 13:00:00",
-    "roll_entry": 370.3,
+    "roll_entry": 370.55,
     "roll_risk": 4.832925145968829,
     "roll_entry_time": "2026-12-31 11:00:00",
     "stop": 365.4670748540312,
     "risk": 4.832925145968829,
     "cost_R": 0.03409994879342642,
     "entry_time": "2026-12-31 11:00:00",
-    "mfe": 0.321,
-    "mae": -0.041,
+    "mfe": 0.269,
+    "mae": -0.093,
     "last_close": 371.2,
-    "open_R": 0.1521,
+    "open_R": 0.1004,
     "trail_stop": null
    }
   ],
@@ -30749,12 +30770,6 @@
  "health": {
   "api": [
    {
-    "t": "2026-12-31 13:17:01.788659",
-    "calls": 13,
-    "refused": 5,
-    "skipped": 0
-   },
-   {
     "t": "2026-12-31 13:32:02.510620",
     "calls": 18,
     "refused": 8,
@@ -30777,6 +30792,12 @@
     "calls": 18,
     "refused": 8,
     "skipped": 0
+   },
+   {
+    "t": "2026-12-31 14:23:09.554928",
+    "calls": 50,
+    "refused": 38,
+    "skipped": 28
    }
   ],
   "open": {
@@ -30794,8 +30815,8 @@
    }
   },
   "blocks": {},
-  "bad_runs": 0,
-  "slow_runs": 0,
+  "bad_runs": 1,
+  "slow_runs": 1,
   "ws_miss": 0,
   "hist_prefetch": {
    "day": "2026-12-31",
