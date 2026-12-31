@@ -1452,19 +1452,97 @@
   ],
   "last_candidates": [
    {
-    "symbol": "LODHA",
-    "score": 55,
-    "close": 1280.0,
-    "day": "2026-12-31"
+    "symbol": "ANANDRATHI",
+    "score": 77,
+    "close": 2370.0,
+    "day": "2026-11-05"
    },
    {
-    "symbol": "TORNTPOWER",
-    "score": 21,
-    "close": 1254.5,
-    "day": "2026-12-31"
+    "symbol": "PARAGMILK",
+    "score": 70,
+    "close": 323.75,
+    "day": "2026-11-05"
+   },
+   {
+    "symbol": "INDIGO",
+    "score": 57,
+    "close": 5420.0,
+    "day": "2026-11-05"
+   },
+   {
+    "symbol": "LUMAXTECH",
+    "score": 48,
+    "close": 2255.8,
+    "day": "2026-11-05"
+   },
+   {
+    "symbol": "UNOMINDA",
+    "score": 47,
+    "close": 1335.0,
+    "day": "2026-11-05"
+   },
+   {
+    "symbol": "BALKRISIND",
+    "score": 45,
+    "close": 2401.9,
+    "day": "2026-11-05"
+   },
+   {
+    "symbol": "JSWSTEEL",
+    "score": 45,
+    "close": 1355.6,
+    "day": "2026-11-05"
+   },
+   {
+    "symbol": "TATAELXSI",
+    "score": 45,
+    "close": 3920.0,
+    "day": "2026-11-05"
+   },
+   {
+    "symbol": "ITCHOTELS",
+    "score": 45,
+    "close": 176.53,
+    "day": "2026-11-05"
+   },
+   {
+    "symbol": "AUROPHARMA",
+    "score": 38,
+    "close": 1785.0,
+    "day": "2026-11-05"
+   },
+   {
+    "symbol": "MOTILALOFS",
+    "score": 38,
+    "close": 1095.0,
+    "day": "2026-11-05"
+   },
+   {
+    "symbol": "ICICIBANK",
+    "score": 35,
+    "close": 1500.0,
+    "day": "2026-11-05"
+   },
+   {
+    "symbol": "HDFCBANK",
+    "score": 26,
+    "close": 760.0,
+    "day": "2026-11-05"
+   },
+   {
+    "symbol": "FORCEMOT",
+    "score": 26,
+    "close": 18382.0,
+    "day": "2026-11-05"
+   },
+   {
+    "symbol": "ULTRACEMCO",
+    "score": 25,
+    "close": 12250.0,
+    "day": "2026-11-05"
    }
   ],
-  "asof": "2026-12-31",
+  "asof": "2026-11-05",
   "last_candidates_by_setup": {
    "HI52VOL": [
     {
@@ -1650,10 +1728,15 @@
     "symbol": "LODHA",
     "setup": "BO50",
     "day": "2026-12-31"
+   },
+   {
+    "symbol": "ANANDRATHI",
+    "setup": "BO50",
+    "day": "2026-11-05"
    }
   ]
  },
- "processed": "2026-12-31",
+ "processed": "2026-11-05",
  "dip": {
   "pending": [],
   "open": [],
@@ -1697,7 +1780,12 @@
     "sessions": 1
    }
   ],
-  "last_found": [],
-  "asof": "2026-12-31"
+  "last_found": [
+   {
+    "symbol": "ASHOKLEY",
+    "rule": "S2"
+   }
+  ],
+  "asof": "2026-11-05"
  }
 }

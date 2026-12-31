@@ -1,5 +1,61 @@
 {
- "pending": [],
+ "pending": [
+  {
+   "key": "INE439A01020",
+   "setup": "M_ATH_CONF",
+   "symbol": "ASAHIINDIA",
+   "day": "2026-11-05",
+   "close": 1020.8,
+   "atr": 116.05,
+   "turnover_cr": 9.4,
+   "segment": null,
+   "conf": "not extended (13 % above EMA200) + no run-up (20-day +4.6 %)"
+  },
+  {
+   "key": "INE196A01026",
+   "setup": "M_ATH_CONF",
+   "symbol": "MARICO",
+   "day": "2026-11-05",
+   "close": 887.75,
+   "atr": 67.31,
+   "turnover_cr": 122.8,
+   "segment": null,
+   "conf": "strong trend ADX 31 + not extended (11 % above EMA200)"
+  },
+  {
+   "key": "INE713T01028",
+   "setup": "M_ATH_CONF",
+   "symbol": "APOLLO",
+   "day": "2026-11-05",
+   "close": 434.65,
+   "atr": 59.6,
+   "turnover_cr": 223.6,
+   "segment": null,
+   "conf": "not extended (24 % above EMA200) + no run-up (20-day +4.8 %)"
+  },
+  {
+   "key": "INE089A01031",
+   "setup": "M_ATH_CONF",
+   "symbol": "DRREDDY",
+   "day": "2026-11-05",
+   "close": 1366.0,
+   "atr": 136.49,
+   "turnover_cr": 209.3,
+   "segment": null,
+   "conf": "strong trend ADX 34 + not extended (10 % above EMA200)"
+  },
+  {
+   "key": "INE570L01029",
+   "setup": "M_ATH_CONF",
+   "symbol": "SAILIFE",
+   "day": "2026-11-05",
+   "close": 1594.5,
+   "atr": 158.14,
+   "turnover_cr": 64.6,
+   "segment": null,
+   "conf": "not extended (26 % above EMA200) + no run-up (20-day +2.1 %)"
+  }
+ ],
  "open": [
   {
    "key": "INE511C01022",
@@ -311,12 +367,25 @@
   "INE073K01018|2026-12-04|W_RETEST_DP",
   "INE784R01023|2026-12-04|W_HI52_DP",
   "INE0BWX01014|2026-12-18|W_HI52_DP",
-  "INE208C01025|2026-12-18|W_HI52_DP"
+  "INE208C01025|2026-12-18|W_HI52_DP",
+  "INE439A01020|2026-11-05|M_ATH_CONF",
+  "INE196A01026|2026-11-05|M_ATH_CONF",
+  "INE713T01028|2026-11-05|M_ATH_CONF",
+  "INE089A01031|2026-11-05|M_ATH_CONF",
+  "INE570L01029|2026-11-05|M_ATH_CONF"
  ],
  "last_candidates": {
-  "M_ATH_CONF": []
+  "W_RETEST_DP": [],
+  "W_HI52_DP": [],
+  "M_ATH_CONF": [
+   "ASAHIINDIA",
+   "MARICO",
+   "APOLLO",
+   "DRREDDY",
+   "SAILIFE"
+  ]
  },
- "lowdp_day": "2026-12-31",
- "asof": "2026-12-31",
- "processed": "2026-12-31"
+ "lowdp_day": "2026-11-05",
+ "asof": "2026-11-05",
+ "processed": "2026-11-05"
 }
