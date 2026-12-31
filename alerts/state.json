@@ -756,21 +756,12 @@
   "BANKNIFTY25JAN27FUT|2026-12-31": []
  },
  "day": {
-  "date": "2026-12-31",
-  "alerts": 1,
+  "date": "2027-01-01",
+  "alerts": 0,
   "watches": 0,
-  "startup_sent": true,
+  "startup_sent": false,
   "eod_sent": false,
-  "outcomes": [
-   {
-    "name": "COPPER",
-    "tf": "3h",
-    "side": "BUY",
-    "result": "stop-loss hit -1.00R"
-   }
-  ],
-  "watch1h_sum_NFO": true,
-  "rep_nse": true
+  "outcomes": []
  },
  "history": [],
  "oi": {
@@ -17546,30 +17537,32 @@
    "oilslidesasuscrudebuildoutweighshouthiattacksonsaudisitesbiggofinance",
    "goldpricefaces17annuallossasfedminutescomeintofocusfxstreet",
    "goldpricefallsagainasthefedsignalsmoreratehikeskitco",
-   "investingliveasiapacificmarketustoput15tariffonrefinedcopperfromjanuary1investin"
+   "investingliveasiapacificmarketustoput15tariffonrefinedcopperfromjanuary1investin",
+   "potentialusstrikesandmiddleeastconflictdeepensupplyriskforbrentcrudeoilfuturestr",
+   "naturalgasforwardssignalsubdued2027beforebroad2028recoverynaturalgasintelligence"
   ],
-  "day": "2026-12-31",
-  "n": 4
+  "day": "2027-01-01",
+  "n": 2
  },
  "scan": {
-  "seq": 2414,
-  "started": "2026-12-31 23:47:01.437809",
-  "finished": "2026-12-31 23:47:09.083533",
-  "seconds": 7,
+  "seq": 2415,
+  "started": "2027-01-01 00:02:01.827726",
+  "finished": "2027-01-01 00:02:16.760855",
+  "seconds": 14,
   "status": "SUCCESS",
-  "note": "api requests 3 ok 3 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 0",
+  "note": "api requests 2 ok 2 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 3",
   "api": {
-   "calls": 3,
-   "ok": 3,
+   "calls": 2,
+   "ok": 2,
    "rate_limited": 0,
    "skipped": 0,
    "deadline_skips": 0,
    "failed": 0,
    "mem_hits": 0,
-   "disk_hits": 18
+   "disk_hits": 0
   },
   "errors": 0,
-  "messages": 0
+  "messages": 3
  },
  "paper": {
   "E_BUY_v1": {
@@ -30665,18 +30658,6 @@
  "health": {
   "api": [
    {
-    "t": "2026-12-31 22:47:01.755494",
-    "calls": 3,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-31 23:02:01.192731",
-    "calls": 3,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
     "t": "2026-12-31 23:17:01.716483",
     "calls": 3,
     "refused": 0,
@@ -30693,13 +30674,16 @@
     "calls": 3,
     "refused": 0,
     "skipped": 0
+   },
+   {
+    "t": "2027-01-01 00:02:01.827726",
+    "calls": 2,
+    "refused": 0,
+    "skipped": 0
    }
   ],
   "open": {},
-  "blocks": {
-   "2026-12-31 12:15:00": true,
-   "2026-12-31 15:30:00": true
-  },
+  "blocks": {},
   "bad_runs": 0,
   "slow_runs": 0,
   "ws_miss": 0,
