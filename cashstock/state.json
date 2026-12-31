@@ -1,18 +1,10 @@
 {
- "holdings": [
-  "STLTECH",
-  "CUPID",
-  "SBC",
-  "SANSERA",
-  "HFCL",
-  "SHREEJISPG",
-  "TFCILTD",
-  "LAURUSLABS",
-  "WELCORP",
-  "SHILPAMED"
- ],
- "last_rebalance": "2026-11-30",
- "pending": null,
+ "holdings": [],
+ "last_rebalance": "2026-12-31",
+ "pending": {
+  "entry_day": "2027-01-01",
+  "buys": []
+ },
  "early": "2026-12-28",
  "breakout": {
   "pending": [],
@@ -49,12 +41,12 @@
     "t2": 12170.0,
     "hi": 12090.0,
     "lo": 9813.0,
-    "last": 11665.0,
-    "sessions": 28,
-    "checked": "2026-12-30",
+    "last": 11193.0,
+    "sessions": 29,
+    "checked": "2026-12-31",
     "t1_hit": true,
     "t2_hit": false,
-    "exit_next_open": false,
+    "exit_next_open": true,
     "version": "cash-bo-0.2 (CASHQ-BUY + HI52VOL + MOMBURST, experimental)"
    },
    {
@@ -89,9 +81,9 @@
     "t2": 2732.76,
     "hi": 2783.9,
     "lo": 2066.0,
-    "last": 2613.2,
-    "sessions": 28,
-    "checked": "2026-12-30",
+    "last": 2658.8,
+    "sessions": 29,
+    "checked": "2026-12-31",
     "t1_hit": true,
     "t2_hit": true,
     "exit_next_open": false,
@@ -129,52 +121,12 @@
     "t2": 631.52,
     "hi": 548.7,
     "lo": 488.35,
-    "last": 525.55,
-    "sessions": 26,
-    "checked": "2026-12-30",
+    "last": 523.0,
+    "sessions": 27,
+    "checked": "2026-12-31",
     "t1_hit": false,
     "t2_hit": false,
     "exit_next_open": false,
-    "version": "cash-bo-0.2 (CASHQ-BUY + HI52VOL + MOMBURST, experimental)"
-   },
-   {
-    "key": "INE437A01024",
-    "setup": "HI52VOL",
-    "symbol": "APOLLOHOSP",
-    "day": "2026-11-20",
-    "close": 9200.0,
-    "atr": 220.16,
-    "ema50": 8445.03,
-    "score": 55,
-    "parts": {
-     "rs": 10,
-     "trend": 25,
-     "base": 0,
-     "entry": 10,
-     "breadth": 10
-    },
-    "rs126": 0.618,
-    "adx": 30.4,
-    "tight": 1.03,
-    "clv": 0.83,
-    "breadth50": 0.58,
-    "turnover_cr": 359.0,
-    "volx": 2.68,
-    "day_ret": 0.0529,
-    "entry": 9280.0,
-    "entry_day": "2026-11-23",
-    "stop": 8619.52,
-    "risk": 660.48,
-    "t1": 9940.48,
-    "t2": 10600.96,
-    "hi": 9720.0,
-    "lo": 8975.5,
-    "last": 9373.5,
-    "sessions": 26,
-    "checked": "2026-12-30",
-    "t1_hit": false,
-    "t2_hit": false,
-    "exit_next_open": true,
     "version": "cash-bo-0.2 (CASHQ-BUY + HI52VOL + MOMBURST, experimental)"
    },
    {
@@ -209,9 +161,9 @@
     "t2": 228.85,
     "hi": 190.68,
     "lo": 166.02,
-    "last": 182.26,
-    "sessions": 25,
-    "checked": "2026-12-30",
+    "last": 183.0,
+    "sessions": 26,
+    "checked": "2026-12-31",
     "t1_hit": false,
     "t2_hit": false,
     "exit_next_open": false,
@@ -249,9 +201,9 @@
     "t2": 9551.72,
     "hi": 8530.0,
     "lo": 7890.5,
-    "last": 8362.5,
-    "sessions": 24,
-    "checked": "2026-12-30",
+    "last": 8485.5,
+    "sessions": 25,
+    "checked": "2026-12-31",
     "t1_hit": false,
     "t2_hit": false,
     "exit_next_open": false,
@@ -289,52 +241,12 @@
     "t2": 2317.06,
     "hi": 2249.0,
     "lo": 1822.0,
-    "last": 2145.8,
-    "sessions": 23,
-    "checked": "2026-12-30",
+    "last": 2128.6,
+    "sessions": 24,
+    "checked": "2026-12-31",
     "t1_hit": true,
     "t2_hit": false,
     "exit_next_open": false,
-    "version": "cash-bo-0.2 (CASHQ-BUY + HI52VOL + MOMBURST, experimental)"
-   },
-   {
-    "key": "INE258A01024",
-    "setup": "HI52VOL",
-    "symbol": "BEML",
-    "day": "2026-11-27",
-    "close": 2346.1,
-    "atr": 94.65,
-    "ema50": 2030.94,
-    "score": 47,
-    "parts": {
-     "rs": 22,
-     "trend": 15,
-     "base": 0,
-     "entry": 0,
-     "breadth": 10
-    },
-    "rs126": 0.762,
-    "adx": 24.5,
-    "tight": 1.02,
-    "clv": 0.89,
-    "breadth50": 0.56,
-    "turnover_cr": 44.8,
-    "volx": 22.37,
-    "day_ret": 0.1499,
-    "entry": 2323.0,
-    "entry_day": "2026-11-30",
-    "stop": 2039.05,
-    "risk": 283.95,
-    "t1": 2606.95,
-    "t2": 2890.9,
-    "hi": 2607.0,
-    "lo": 2256.1,
-    "last": 2395.6,
-    "sessions": 22,
-    "checked": "2026-12-30",
-    "t1_hit": true,
-    "t2_hit": false,
-    "exit_next_open": true,
     "version": "cash-bo-0.2 (CASHQ-BUY + HI52VOL + MOMBURST, experimental)"
    },
    {
@@ -369,9 +281,9 @@
     "t2": 4076.82,
     "hi": 3533.9,
     "lo": 3232.0,
-    "last": 3370.9,
-    "sessions": 21,
-    "checked": "2026-12-30",
+    "last": 3377.0,
+    "sessions": 22,
+    "checked": "2026-12-31",
     "t1_hit": false,
     "t2_hit": false,
     "exit_next_open": false,
@@ -409,9 +321,9 @@
     "t2": 1197.78,
     "hi": 1109.0,
     "lo": 997.6,
-    "last": 1075.1,
-    "sessions": 21,
-    "checked": "2026-12-30",
+    "last": 1063.5,
+    "sessions": 22,
+    "checked": "2026-12-31",
     "t1_hit": false,
     "t2_hit": false,
     "exit_next_open": false,
@@ -449,9 +361,9 @@
     "t2": 238.49,
     "hi": 208.9,
     "lo": 180.9,
-    "last": 199.7,
-    "sessions": 21,
-    "checked": "2026-12-30",
+    "last": 204.36,
+    "sessions": 22,
+    "checked": "2026-12-31",
     "t1_hit": false,
     "t2_hit": false,
     "exit_next_open": false,
@@ -529,9 +441,9 @@
     "t2": 2372.2,
     "hi": 2198.0,
     "lo": 1848.0,
-    "last": 2150.0,
-    "sessions": 19,
-    "checked": "2026-12-30",
+    "last": 2109.7,
+    "sessions": 20,
+    "checked": "2026-12-31",
     "t1_hit": true,
     "t2_hit": false,
     "exit_next_open": false,
@@ -567,9 +479,9 @@
     "t2": 1408.08,
     "hi": 1244.8,
     "lo": 1089.9,
-    "last": 1168.8,
-    "sessions": 17,
-    "checked": "2026-12-30",
+    "last": 1168.7,
+    "sessions": 18,
+    "checked": "2026-12-31",
     "t1_hit": false,
     "t2_hit": false,
     "exit_next_open": false,
@@ -606,10 +518,10 @@
     "t1": 420.27,
     "t2": 477.54,
     "hi": 404.05,
-    "lo": 335.0,
-    "last": 337.65,
-    "sessions": 17,
-    "checked": "2026-12-30",
+    "lo": 334.1,
+    "last": 362.85,
+    "sessions": 18,
+    "checked": "2026-12-31",
     "t1_hit": false,
     "t2_hit": false,
     "exit_next_open": false,
@@ -646,10 +558,10 @@
     "t1": 434.21,
     "t2": 485.72,
     "hi": 431.45,
-    "lo": 366.8,
-    "last": 385.9,
-    "sessions": 17,
-    "checked": "2026-12-30",
+    "lo": 366.0,
+    "last": 386.2,
+    "sessions": 18,
+    "checked": "2026-12-31",
     "t1_hit": false,
     "t2_hit": false,
     "exit_next_open": false,
@@ -1411,6 +1323,96 @@
     "exit_reason": "close below the 50-day EMA \u2013 sold at the next open",
     "R": -0.412,
     "pnl_100": -2925
+   },
+   {
+    "key": "INE437A01024",
+    "setup": "HI52VOL",
+    "symbol": "APOLLOHOSP",
+    "day": "2026-11-20",
+    "close": 9200.0,
+    "atr": 220.16,
+    "ema50": 8445.03,
+    "score": 55,
+    "parts": {
+     "rs": 10,
+     "trend": 25,
+     "base": 0,
+     "entry": 10,
+     "breadth": 10
+    },
+    "rs126": 0.618,
+    "adx": 30.4,
+    "tight": 1.03,
+    "clv": 0.83,
+    "breadth50": 0.58,
+    "turnover_cr": 359.0,
+    "volx": 2.68,
+    "day_ret": 0.0529,
+    "entry": 9280.0,
+    "entry_day": "2026-11-23",
+    "stop": 8619.52,
+    "risk": 660.48,
+    "t1": 9940.48,
+    "t2": 10600.96,
+    "hi": 9720.0,
+    "lo": 8975.5,
+    "last": 9373.5,
+    "sessions": 26,
+    "checked": "2026-12-31",
+    "t1_hit": false,
+    "t2_hit": false,
+    "exit_next_open": true,
+    "version": "cash-bo-0.2 (CASHQ-BUY + HI52VOL + MOMBURST, experimental)",
+    "exit": 9443.0,
+    "exit_day": "2026-12-31",
+    "exit_reason": "close below the 50-day EMA \u2013 sold at the next open",
+    "R": 0.247,
+    "pnl_100": 16300
+   },
+   {
+    "key": "INE258A01024",
+    "setup": "HI52VOL",
+    "symbol": "BEML",
+    "day": "2026-11-27",
+    "close": 2346.1,
+    "atr": 94.65,
+    "ema50": 2030.94,
+    "score": 47,
+    "parts": {
+     "rs": 22,
+     "trend": 15,
+     "base": 0,
+     "entry": 0,
+     "breadth": 10
+    },
+    "rs126": 0.762,
+    "adx": 24.5,
+    "tight": 1.02,
+    "clv": 0.89,
+    "breadth50": 0.56,
+    "turnover_cr": 44.8,
+    "volx": 22.37,
+    "day_ret": 0.1499,
+    "entry": 2323.0,
+    "entry_day": "2026-11-30",
+    "stop": 2039.05,
+    "risk": 283.95,
+    "t1": 2606.95,
+    "t2": 2890.9,
+    "hi": 2607.0,
+    "lo": 2256.1,
+    "last": 2395.6,
+    "sessions": 22,
+    "checked": "2026-12-31",
+    "t1_hit": true,
+    "t2_hit": false,
+    "exit_next_open": true,
+    "version": "cash-bo-0.2 (CASHQ-BUY + HI52VOL + MOMBURST, experimental)",
+    "exit": 2386.0,
+    "exit_day": "2026-12-31",
+    "exit_reason": "close below the 50-day EMA \u2013 sold at the next open",
+    "R": 0.222,
+    "pnl_100": 6300
    }
   ],
   "seen": [
@@ -1450,25 +1452,19 @@
   ],
   "last_candidates": [
    {
-    "symbol": "CRAFTSMAN",
-    "score": 61,
-    "close": 14193.0,
-    "day": "2026-12-30"
+    "symbol": "LODHA",
+    "score": 55,
+    "close": 1280.0,
+    "day": "2026-12-31"
    },
    {
-    "symbol": "BIOCON",
-    "score": 35,
-    "close": 448.4,
-    "day": "2026-12-30"
-   },
-   {
-    "symbol": "POWERGRID",
-    "score": 16,
-    "close": 273.7,
-    "day": "2026-12-30"
+    "symbol": "TORNTPOWER",
+    "score": 21,
+    "close": 1254.5,
+    "day": "2026-12-31"
    }
   ],
-  "asof": "2026-12-30",
+  "asof": "2026-12-31",
   "last_candidates_by_setup": {
    "HI52VOL": [
     {
@@ -1482,38 +1478,7 @@
      "day": "2026-12-04"
     }
    ],
-   "MOMBURST": [
-    {
-     "symbol": "CRAFTSMAN",
-     "close": 14193.0,
-     "day": "2026-12-30"
-    },
-    {
-     "symbol": "SANSERA",
-     "close": 5511.5,
-     "day": "2026-12-30"
-    },
-    {
-     "symbol": "LENSKART",
-     "close": 745.0,
-     "day": "2026-12-30"
-    },
-    {
-     "symbol": "CPPLUS",
-     "close": 4720.5,
-     "day": "2026-12-30"
-    },
-    {
-     "symbol": "PAYTM",
-     "close": 1700.0,
-     "day": "2026-12-30"
-    },
-    {
-     "symbol": "SYRMA",
-     "close": 1709.0,
-     "day": "2026-12-30"
-    }
-   ]
+   "MOMBURST": []
   },
   "skipped_limit": [
    {
@@ -1680,10 +1645,15 @@
     "symbol": "CPPLUS",
     "setup": "MOMBURST",
     "day": "2026-12-30"
+   },
+   {
+    "symbol": "LODHA",
+    "setup": "BO50",
+    "day": "2026-12-31"
    }
   ]
  },
- "processed": "2026-12-30",
+ "processed": "2026-12-31",
  "dip": {
   "pending": [],
   "open": [],
@@ -1704,7 +1674,7 @@
     "down": 8.0,
     "rsi": 13.1,
     "paper_reason": "paper rule",
-    "last": 1136.6
+    "last": 1150.0
    }
   ],
   "paper_closed": [
@@ -1728,6 +1698,6 @@
    }
   ],
   "last_found": [],
-  "asof": "2026-12-30"
+  "asof": "2026-12-31"
  }
 }
