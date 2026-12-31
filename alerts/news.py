@@ -18,6 +18,8 @@ import pandas as pd
 
 NEWS_ENABLED = True
 NEWS_MAX_DAY = 4                      # high-impact headline alerts per day (all commodities together)
+HEADLINE_ALERTS = False               # 31-Dec-2026 owner: "no meaning of this type updates" – standalone headline cards off
+                                      # (scheduled-event heads-ups with measured moves stay; calls still carry news lines)
 EVENT_LEAD_MIN = (45, 120)            # event heads-up sent when the event is this many minutes away
 
 QUERY = {
@@ -281,7 +283,7 @@ def alerts(state, now):
                      "Usual move in that hour: " + " · ".join(mv),
                      "SL may slip · new entries: wait for the candle after the release."]
             msgs.append("\n".join(lines))
-    for name in QUERY:
+    for name in (QUERY if HEADLINE_ALERTS else ()):
         if ns["n"] >= NEWS_MAX_DAY:
             break
         for h in headlines(name, now_n, hours=1):

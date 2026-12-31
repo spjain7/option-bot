@@ -19,6 +19,7 @@ assert "OPEC output cut" in out[0] and "AGAINST this SELL" in out[0] and "EIA cr
 assert "Gold slips" not in out[0], "gold headline must not appear under crude"
 assert out[1] == "📊 day report"
 st = {}
+N.HEADLINE_ALERTS = True                                  # headline cards are off in production (31-Dec); test the logic
 a = N.alerts(st, T)
 assert any("HIGH-IMPACT" in m and "OPEC" in m for m in a), a
 assert N.alerts(st, T + pd.Timedelta(minutes=15)) == [], "same headline must not repeat"
