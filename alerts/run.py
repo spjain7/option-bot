@@ -82,7 +82,7 @@ def scan():
         print(f"::warning::cash morning check failed: {type(e).__name__}: {e}")
     try:                                                      # 4-Nov-2026: MCX news / event context – never blocks a call
         from alerts import news as NW
-        msgs = NW.enrich(msgs, now) + NW.alerts(state, now)
+        msgs = NW.enrich(msgs, now) + NW.alerts(state, now, api, master)
     except Exception as e:
         print(f"::warning::news step failed: {type(e).__name__}: {e}")
     from alerts import strategies as STR                      # 4-Nov: shadow-call messages are logged, never sent

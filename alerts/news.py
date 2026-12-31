@@ -197,16 +197,176 @@ def story(title, timeout=8):
     return _STORY[head]
 
 
-def news_msg(name, h):
-    """3-Dec-2026 owner: clearer news alert – commodity and time up front, headline on its own, source, tone tag explained."""
-    t = tone(name, h["title"])
+# 31-Dec-2026 owner: "don't switch off – improve with detailed impact and news". Each topic: keywords, the commodities it
+# moves, direction for each (+1 up / -1 down) and WHY in plain words. Rule of thumb from how these markets usually react –
+# not a forecast; the card also shows how the benchmark actually moved since the headline.
+PLAYBOOK = [
+    ("tariff", ["tariff", "import duty", "duties"],
+     {"COPPER": -1, "ZINC": -1, "ALUMINIUM": -1, "SILVER": -1, "CRUDEOIL": -1, "GOLD": 1},
+     "Tariffs make metal dearer inside the US and slow world trade. Traders often ship metal into the US BEFORE a tariff "
+     "starts; once it starts that rush ends, US buying slows and LME / MCX prices usually soften, while the US (COMEX) "
+     "price holds a premium. Gold tends to gain as a trade-war hedge."),
+    ("opec cut", ["output cut", "production cut", "opec+ cut", "cuts output", "extend cuts"], {"CRUDEOIL": 1},
+     "Less oil supply from OPEC+ supports crude prices."),
+    ("opec hike", ["output hike", "production increase", "raise output", "boost output", "unwind cuts"], {"CRUDEOIL": -1},
+     "More OPEC+ oil on the market usually pushes crude lower."),
+    ("stock draw", ["inventory draw", "stocks fall", "drawdown", "storage draw", "inventories fall"],
+     {"CRUDEOIL": 1, "NATURALGAS": 1}, "Stockpiles falling means demand is beating supply – supportive for prices."),
+    ("stock build", ["inventory build", "stocks rise", "storage build", "inventories rise", "injection"],
+     {"CRUDEOIL": -1, "NATURALGAS": -1}, "Stockpiles rising means supply is beating demand – pressure on prices."),
+    ("fed dovish", ["rate cut", "cuts rates", "dovish", "easing"], {"GOLD": 1, "SILVER": 1, "COPPER": 1, "CRUDEOIL": 1},
+     "Lower US rates weaken the dollar and lower the cost of holding gold and silver – usually bullish for metals."),
+    ("fed hawkish", ["rate hike", "raises rates", "hawkish", "higher for longer"], {"GOLD": -1, "SILVER": -1, "COPPER": -1},
+     "Higher US rates strengthen the dollar – usually bearish for gold, silver and base metals."),
+    ("conflict", ["war", "attack", "missile", "strike on", "drone", "sanction", "embargo", "explosion"],
+     {"CRUDEOIL": 1, "GOLD": 1, "SILVER": 1, "NATURALGAS": 1},
+     "Conflict or sanctions raise supply risk for oil and gas and send money into gold as a safe haven."),
+    ("peace", ["ceasefire", "peace deal", "truce", "sanctions lifted"], {"CRUDEOIL": -1, "GOLD": -1},
+     "Less conflict risk takes the risk premium out of oil and gold."),
+    ("china stimulus", ["stimulus", "china demand", "pboc", "infrastructure spending"],
+     {"COPPER": 1, "ZINC": 1, "ALUMINIUM": 1, "CRUDEOIL": 1}, "China is the biggest buyer of metals and oil – stimulus lifts demand."),
+    ("supply hit", ["mine strike", "outage", "supply disruption", "shutdown", "force majeure", "smelter"],
+     {"COPPER": 1, "ZINC": 1, "ALUMINIUM": 1, "CRUDEOIL": 1, "NATURALGAS": 1}, "Lost supply tightens the market – supportive."),
+    ("weather cold", ["cold", "freeze", "winter storm", "arctic", "heatwave"], {"NATURALGAS": 1},
+     "Extreme weather lifts gas demand for heating / power."),
+    ("weather mild", ["mild weather", "warm weather", "warmer"], {"NATURALGAS": -1}, "Mild weather cuts gas demand."),
+    ("hurricane", ["hurricane", "tropical storm"], {"CRUDEOIL": 1, "NATURALGAS": 1},
+     "Gulf of Mexico storms can shut oil and gas output and LNG terminals."),
+    ("dollar up", ["dollar rises", "strong dollar", "dollar jumps"], {"GOLD": -1, "SILVER": -1, "COPPER": -1, "CRUDEOIL": -1},
+     "A stronger dollar makes commodities dearer abroad – usually bearish."),
+    ("dollar down", ["dollar falls", "weak dollar", "dollar slides"], {"GOLD": 1, "SILVER": 1, "COPPER": 1, "CRUDEOIL": 1},
+     "A weaker dollar usually lifts commodity prices."),
+]
+BENCH = {"COPPER": ("HG=F", "COMEX copper"), "CRUDEOIL": ("CL=F", "WTI crude"), "NATURALGAS": ("NG=F", "Henry Hub gas"),
+         "GOLD": ("GC=F", "COMEX gold"), "SILVER": ("SI=F", "COMEX silver"), "ALUMINIUM": ("ALI=F", "COMEX aluminium")}
+
+
+def playbook(name, title):
+    """-> (topic, direction, why) for the first topic whose words are in the headline and that moves this commodity."""
+    t = " " + re.sub(r"\s+-\s+[^-]{2,40}$", "", title).lower() + " "
+    for topic, words, eff, why in PLAYBOOK:
+        if name in eff and any(re.search(r"(?<![a-z])" + re.escape(w) + r"(?:s|es|ed|d|ing)?(?![a-z])", t) for w in words):
+            return topic, eff[name], why
+    return None, 0, ""
+
+
+def reaction(name, since, timeout=8):
+    """% move of the world benchmark (Yahoo 5-min) from the headline time to now, plus today's move. None if unavailable."""
+    if name not in BENCH:
+        return None
+    sym, label = BENCH[name]
+    try:
+        import json
+        url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?interval=5m&range=2d"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            res = json.load(r)["chart"]["result"][0]
+        if not res.get("timestamp"):
+            return None                                   # market shut / no bars: show nothing rather than stale numbers
+        ts = pd.to_datetime(res["timestamp"], unit="s") + pd.Timedelta(hours=5, minutes=30)   # IST
+        cl = pd.Series(res["indicators"]["quote"][0]["close"], index=ts).dropna()
+        if len(cl) < 2:
+            return None
+        last = float(cl.iloc[-1])
+        prev = float(res["meta"].get("chartPreviousClose") or res["meta"].get("previousClose") or 0)
+        before = cl[cl.index <= since] if since is not None else cl.iloc[:0]
+        mv = (last / float(before.iloc[-1]) - 1) if len(before) else None
+        return dict(label=label, last=last, since=mv, day=(last / prev - 1) if prev else None)
+    except Exception as e:
+        print(f"[news] {name}: benchmark move unavailable {type(e).__name__}")
+        return None
+
+
+_API = {}
+
+
+def mcx_move(name, now):
+    """MCX near-month future from Angel (set by alerts(.., api, master)): last price, % vs yesterday's close, day range."""
+    api, master = _API.get("api"), _API.get("master")
+    if api is None or master is None:
+        return None
+    try:
+        day = pd.Timestamp(now).normalize()
+        m = master[(master["name"] == name) & (master["exch_seg"] == "MCX") & (master["instrumenttype"] == "FUTCOM")
+                   & (master["expiry_dt"] > day)].sort_values("expiry_dt")
+        if m.empty:
+            return None
+        tok = str(m.token.iloc[0])
+        q = (api.quotes({"MCX": [tok]}) or {}).get(tok) or {}
+        lp, pc = float(q.get("ltp") or 0), float(q.get("close") or 0)
+        if not lp:
+            return None
+        return dict(label=f"MCX {name} {m.expiry_dt.iloc[0]:%b} fut", last=lp, day=(lp / pc - 1) if pc else None,
+                    since=None, hi=float(q.get("high") or 0), lo=float(q.get("low") or 0))
+    except Exception as e:
+        print(f"[news] {name}: MCX price unavailable {type(e).__name__}")
+        return None
+
+
+def related(name, h, now, n=3):
+    """other headlines of the last 24 h on the same story (>= 2 shared key words)."""
+    key = set(w for w in re.findall(r"[a-z]{4,}", _short(h["title"], 300).lower())) - {"price", "prices", "market", "says", "with", "from"}
+    out = []
+    for o in headlines(name, now, hours=24):
+        if o["title"] == h["title"]:
+            continue
+        if len(key & set(re.findall(r"[a-z]{4,}", o["title"].lower()))) >= 2:
+            out.append(o)
+        if len(out) >= n:
+            break
+    return out
+
+
+def news_msg(name, h, now=None):
+    """3-Dec-2026: commodity and time up front, headline, source. 31-Dec-2026 owner: detailed impact – what happened, why
+    it matters, which way it usually pushes MCX, how the benchmark has actually moved, related coverage, what to watch."""
+    now = now if now is not None else (h["time"] or pd.Timestamp.now())
     head = re.sub(r"[*_`\[\]]", "", _short(h["title"], 200))           # no Markdown control characters
     when = f" · {h['time']:%d-%b %H:%M} IST" if h["time"] is not None else ""
     src = _publisher(h["title"])
     st = story(h["title"])
-    return "\n".join([f"📰 {name} – HIGH-IMPACT NEWS{when}", "━━━━━━━━━━━━━━", f"“{head}”", *([f"Source: {src}"] if src else []), "",
-                      "📝 What happened", st or "No summary found – headline only.", "",
-                      f"Headline tone: {t}", "(word tag only – not a price forecast, not a trade signal)"])
+    topic, d, why = playbook(name, h["title"])
+    rel = related(name, h, now)
+    rx = reaction(name, h["time"])
+    L = [f"📰 {name} – HIGH-IMPACT NEWS{when}", "━━━━━━━━━━━━━━", f"“{head}”", *([f"Source: {src}"] if src else []), ""]
+    if d:
+        L.append(f"🎯 Usual effect on MCX {name}: {'▲ BULLISH' if d > 0 else '▼ BEARISH'} ({topic})")
+    else:
+        L.append(f"🎯 Usual effect on MCX {name}: unclear – headline tone {tone(name, h['title'])}")
+    L += ["", "📝 What happened", st or ("Only the headline is out so far." + (" Related coverage below." if rel else ""))]
+    if why:
+        L += ["", "💡 Why it matters", why,
+              "MCX prices = world price × USD/INR, so a weaker rupee cushions a fall and a stronger rupee adds to it."]
+    mx = mcx_move(name, now)
+    if mx:
+        L += ["", f"📊 {mx['label']} {fp_(mx['last'])}" + (f" · {mx['day']:+.2%} vs yesterday" if mx["day"] is not None else "")
+              + (f" · day range {fp_(mx['lo'])}–{fp_(mx['hi'])}" if mx["hi"] and mx["lo"] else "")]
+        if d and mx["day"] is not None and abs(mx["day"]) >= 0.002:
+            L[-1] += " ✅ moving with the news" if (mx["day"] > 0) == (d > 0) else " ⚠️ not moving with the news yet"
+    if rx:
+        mv = []
+        if rx["since"] is not None:
+            mv.append(f"{rx['since']:+.2%} since the headline")
+        if rx["day"] is not None:
+            mv.append(f"{rx['day']:+.2%} today")
+        if mv:
+            conf = ""
+            if d and rx["since"] is not None and abs(rx["since"]) >= 0.002:
+                conf = " ✅ market agrees" if (rx["since"] > 0) == (d > 0) else " ⚠️ market NOT agreeing yet"
+            L += ["", f"📈 {rx['label']} {fp_(rx['last'])}: " + " · ".join(mv) + conf]
+    if rel:
+        L += ["", "🗞 Related coverage (24 h)"] + [f"• {_short(o['title'], 110)}" for o in rel]
+    if d:
+        L += ["", "👀 What to watch",
+              f"• {'PE' if d < 0 else 'CE'} side only if MCX {name} confirms: {'breaks below' if d < 0 else 'breaks above'} "
+              f"the day's {'low' if d < 0 else 'high'} / first-30-min range – the watcher flags it.",
+              f"• No fresh {'CE' if d < 0 else 'PE'} buys against the news for the next hour."]
+    L += ["", "ℹ️ Usual reaction from past behaviour, not a guarantee · always use a stop"]
+    return "\n".join(L)
+
+
+def fp_(x):
+    return f"{x:,.0f}" if abs(x) >= 1000 else f"{x:,.2f}"
 
 
 def _short(title, n=95):
@@ -258,8 +418,9 @@ def enrich(msgs, now):
     return out
 
 
-def alerts(state, now):
-    """Event heads-ups + high-impact headline alerts. Dedup in state['news']."""
+def alerts(state, now, api=None, master=None):
+    """Event heads-ups + high-impact headline alerts. Dedup in state['news']. api/master (optional): MCX price on the card."""
+    _API.update(api=api, master=master)
     if not NEWS_ENABLED:
         return []
     now_n = pd.Timestamp(now).tz_localize(None) if pd.Timestamp(now).tzinfo else pd.Timestamp(now)
@@ -291,6 +452,6 @@ def alerts(state, now):
                 continue
             ns["seen"] = (ns["seen"] + [hid])[-300:]
             ns["n"] += 1
-            msgs.append(news_msg(name, h))
+            msgs.append(news_msg(name, h, now_n))
             break
     return msgs
