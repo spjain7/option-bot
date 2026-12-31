@@ -17456,30 +17456,32 @@
    "copperfallsasusdollarstayshighaftercubastrikesminingcomau",
    "investorswillreturntogoldandsilverafterlatefedpivotpgmswillstabilizebutwontrally",
    "oilslidesasuscrudebuildoutweighshouthiattacksonsaudisitesbiggofinance",
-   "goldpricefaces17annuallossasfedminutescomeintofocusfxstreet"
+   "goldpricefaces17annuallossasfedminutescomeintofocusfxstreet",
+   "goldpricefallsagainasthefedsignalsmoreratehikeskitco",
+   "investingliveasiapacificmarketustoput15tariffonrefinedcopperfromjanuary1investin"
   ],
   "day": "2026-12-31",
-  "n": 2
+  "n": 4
  },
  "scan": {
-  "seq": 2354,
-  "started": "2026-12-31 00:17:02.558926",
-  "finished": "2026-12-31 00:17:08.823560",
-  "seconds": 6,
-  "status": "SUCCESS",
-  "note": "api requests 0 ok 0 rate-limited 0 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 0",
+  "seq": 2355,
+  "started": "2026-12-31 08:45:40.866888",
+  "finished": "2026-12-31 08:52:19.366759",
+  "seconds": 398,
+  "status": "RATE_LIMITED",
+  "note": "api requests 340 ok 328 rate-limited 8 skipped 0 (budget 0) failed 1 \u00b7 errors 0 \u00b7 messages 2",
   "api": {
-   "calls": 0,
-   "ok": 0,
-   "rate_limited": 0,
+   "calls": 340,
+   "ok": 328,
+   "rate_limited": 8,
    "skipped": 0,
    "deadline_skips": 0,
-   "failed": 0,
+   "failed": 1,
    "mem_hits": 0,
    "disk_hits": 0
   },
   "errors": 0,
-  "messages": 0
+  "messages": 2
  },
  "paper": {
   "E_BUY_v1": {
@@ -30368,27 +30370,9 @@
  "health": {
   "api": [
    {
-    "t": "2026-12-30 23:32:02.619221",
-    "calls": 3,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-30 23:47:02.805674",
-    "calls": 3,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-31 00:02:01.911104",
-    "calls": 0,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
-    "t": "2026-12-31 00:17:02.558926",
-    "calls": 0,
-    "refused": 0,
+    "t": "2026-12-31 08:45:40.866888",
+    "calls": 340,
+    "refused": 9,
     "skipped": 0
    }
   ],
@@ -30398,8 +30382,8 @@
   "slow_runs": 0,
   "ws_miss": 0,
   "hist_prefetch": {
-   "day": "2026-12-30",
-   "cached": 191,
+   "day": "2026-12-31",
+   "cached": 131,
    "total": 216
   },
   "prefetch_checked": "2026-12-30"
