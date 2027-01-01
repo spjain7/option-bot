@@ -881,49 +881,49 @@
    "ltp": 288.05
   },
   "GOLD05FEB27FUT": {
-   "time": "2027-01-01 12:47:01.642445",
-   "oi": 12299.0,
-   "ltp": 124139.0
+   "time": "2027-01-01 13:02:02.158964",
+   "oi": 12296.0,
+   "ltp": 124250.0
   },
   "SILVER05MAR27FUT": {
-   "time": "2027-01-01 12:47:01.642445",
-   "oi": 527400.0,
-   "ltp": 150200.0
+   "time": "2027-01-01 13:02:02.158964",
+   "oi": 527520.0,
+   "ltp": 150228.0
   },
   "CRUDEOIL19JAN27FUT": {
-   "time": "2027-01-01 12:47:01.642445",
-   "oi": 709900.0,
-   "ltp": 7586.0
+   "time": "2027-01-01 13:02:02.158964",
+   "oi": 710300.0,
+   "ltp": 7583.0
   },
   "NATURALGAS25JAN27FUT": {
-   "time": "2027-01-01 12:47:01.642445",
-   "oi": 53973750.0,
-   "ltp": 252.2
+   "time": "2027-01-01 13:02:02.158964",
+   "oi": 54010000.0,
+   "ltp": 252.5
   },
   "COPPER29JAN27FUT": {
-   "time": "2027-01-01 12:47:01.642445",
-   "oi": 16602500.0,
-   "ltp": 1213.3
+   "time": "2027-01-01 13:02:02.158964",
+   "oi": 16607500.0,
+   "ltp": 1213.35
   },
   "ZINC29JAN27FUT": {
-   "time": "2027-01-01 12:47:01.642445",
-   "oi": 11635.0,
-   "ltp": 368.55
+   "time": "2027-01-01 13:02:02.158964",
+   "oi": 11625.0,
+   "ltp": 368.4
   },
   "ALUMINIUM29JAN27FUT": {
-   "time": "2027-01-01 12:47:01.642445",
+   "time": "2027-01-01 13:02:02.158964",
    "oi": 23075.0,
    "ltp": 265.55
   },
   "NIFTY25JAN27FUT": {
-   "time": "2027-01-01 12:47:01.642445",
-   "oi": 12152660.0,
-   "ltp": 25435.1
+   "time": "2027-01-01 13:02:02.158964",
+   "oi": 12142715.0,
+   "ltp": 25407.7
   },
   "BANKNIFTY25JAN27FUT": {
-   "time": "2027-01-01 12:47:01.642445",
-   "oi": 1396080.0,
-   "ltp": 63166.0
+   "time": "2027-01-01 13:02:02.158964",
+   "oi": 1395420.0,
+   "ltp": 63081.0
   }
  },
  "bo_active": [
@@ -940,7 +940,7 @@
    "n": 2,
    "last_candle": "2026-12-01 00:00:00",
    "tick": 1.0,
-   "checked": "2027-01-01 12:30:00",
+   "checked": "2027-01-01 12:45:00",
    "contract": "GOLD04DEC26FUT",
    "key": "GOLD|1M|2026-10-01 00:00:00",
    "token": "495213",
@@ -960,7 +960,7 @@
    "n": 8,
    "last_candle": "2026-12-21 09:00:00",
    "tick": 1.0,
-   "checked": "2027-01-01 12:30:00",
+   "checked": "2027-01-01 12:45:00",
    "contract": "SILVER04DEC26FUT",
    "key": "SILVER|1w|2026-10-26 09:00:00",
    "token": "495214",
@@ -980,7 +980,7 @@
    "n": 2,
    "last_candle": "2026-12-01 00:00:00",
    "tick": 1.0,
-   "checked": "2027-01-01 12:30:00",
+   "checked": "2027-01-01 12:45:00",
    "contract": "SILVER04DEC26FUT",
    "key": "SILVER|1M|2026-10-01 00:00:00",
    "token": "495214",
@@ -1000,7 +1000,7 @@
    "n": 37,
    "last_candle": "2026-12-31 09:15:00",
    "tick": 0.1,
-   "checked": "2027-01-01 12:30:00",
+   "checked": "2027-01-01 12:45:00",
    "contract": "NIFTY23NOV26FUT",
    "key": "NIFTY|1d|2026-11-06 09:15:00|CONFLICT",
    "token": "61471",
@@ -1056,7 +1056,7 @@
    "n": 6,
    "last_candle": "2026-12-21 09:00:00",
    "tick": 1.0,
-   "checked": "2027-01-01 12:30:00",
+   "checked": "2027-01-01 12:45:00",
    "contract": "GOLD04DEC26FUT",
    "key": "GOLD|1w|2026-11-09 09:00:00",
    "token": "495213",
@@ -1096,7 +1096,7 @@
    "n": 1,
    "last_candle": "2026-12-01 00:00:00",
    "tick": 1.0,
-   "checked": "2027-01-01 12:30:00",
+   "checked": "2027-01-01 12:45:00",
    "contract": "CRUDEOIL18DEC26FUT",
    "key": "CRUDEOIL|1M|2026-11-02 00:00:00",
    "token": "576264",
@@ -1136,7 +1136,7 @@
    "n": 1,
    "last_candle": "2026-12-01 00:00:00",
    "tick": 0.05,
-   "checked": "2027-01-01 12:30:00",
+   "checked": "2027-01-01 12:45:00",
    "contract": "ZINC31DEC26FUT",
    "key": "ZINC|1M|2026-11-02 00:00:00",
    "token": "581719",
@@ -1194,7 +1194,7 @@
    "n": 0,
    "last_candle": "2026-12-01 00:00:00",
    "tick": 0.1,
-   "checked": "2027-01-01 12:30:00",
+   "checked": "2027-01-01 12:45:00",
    "contract": "NATURALGAS25JAN27FUT",
    "key": "NATURALGAS|1M|2026-12-01 00:00:00",
    "token": "581135",
@@ -2140,7 +2140,7 @@
     "RELIANCE"
    ],
    "defer": {
-    "161NSETEST": 2
+    "161NSETEST": 3
    }
   }
  },
@@ -3325,14 +3325,14 @@
    "date": "2026-11-09",
    "uhi": 26000.0,
    "ulo": 24843.0,
-   "ulast": 25430.1,
-   "uat": "2027-01-01 12:47:01.642445",
+   "ulast": 25410.0,
+   "uat": "2027-01-01 13:02:02.158964",
    "best_px": 26455.0,
    "worst_px": 24843.0,
    "mfe_R": 1.055,
    "mae_R": -0.081,
    "excursion_measure": "15-min candle highs/lows",
-   "excursion_upd": "2027-01-01 12:30:00",
+   "excursion_upd": "2027-01-01 12:45:00",
    "t1_hit": false,
    "stop_touched": false,
    "rolled_from": [
@@ -3378,8 +3378,8 @@
    "date": "2026-11-09",
    "uhi": 65262.4,
    "ulo": 58820.4,
-   "ulast": 63179.0,
-   "uat": "2027-01-01 12:47:01.642445",
+   "ulast": 63080.0,
+   "uat": "2027-01-01 13:02:02.158964",
    "best_px": 65392.0,
    "worst_px": 58820.4,
    "mfe_R": 1.872,
@@ -8506,13 +8506,13 @@
    "uhi": 278.2,
    "ulo": 263.4,
    "ulast": 265.55,
-   "uat": "2027-01-01 12:47:01.642445",
+   "uat": "2027-01-01 13:02:02.158964",
    "best_px": 263.4,
    "worst_px": 279.75,
    "mfe_R": 1.185,
    "mae_R": -0.16,
    "excursion_measure": "15-min candle highs/lows",
-   "excursion_upd": "2027-01-01 12:30:00",
+   "excursion_upd": "2027-01-01 12:45:00",
    "t1_hit": false,
    "stop_touched": false
   },
@@ -8575,14 +8575,14 @@
    "date": "2026-12-29",
    "uhi": 372.3,
    "ulo": 362.1,
-   "ulast": 368.8,
-   "uat": "2027-01-01 12:47:01.642445",
+   "ulast": 367.55,
+   "uat": "2027-01-01 13:02:02.158964",
    "best_px": 372.3,
    "worst_px": 359.0,
    "mfe_R": 0.51,
    "mae_R": -0.338,
    "excursion_measure": "15-min candle highs/lows",
-   "excursion_upd": "2027-01-01 12:30:00",
+   "excursion_upd": "2027-01-01 12:45:00",
    "t1_hit": false,
    "stop_touched": false
   },
@@ -17415,12 +17415,12 @@
    }
   ],
   "last": {
-   "CRUDEOIL|MCX": "2026-12-31 21:00:00",
-   "NATURALGAS|MCX": "2026-12-31 21:00:00",
-   "GOLD|MCX": "2026-12-31 21:00:00",
-   "SILVER|MCX": "2026-12-31 21:00:00",
+   "CRUDEOIL|MCX": "2027-01-01 09:00:00",
+   "NATURALGAS|MCX": "2027-01-01 09:00:00",
+   "GOLD|MCX": "2027-01-01 09:00:00",
+   "SILVER|MCX": "2027-01-01 09:00:00",
    "COPPER|MCX": "2026-12-31 13:00:00",
-   "ZINC|MCX": "2026-12-31 13:00:00",
+   "ZINC|MCX": "2027-01-01 09:00:00",
    "ALUMINIUM|MCX": "2026-11-17 17:00:00",
    "CUMMINSIND|NFO": "2026-11-05 09:15:00",
    "PIIND|NFO": "2026-11-18 09:15:00",
@@ -17791,23 +17791,23 @@
   "n": 4
  },
  "scan": {
-  "seq": 2430,
-  "started": "2027-01-01 12:47:01.642445",
-  "finished": "2027-01-01 12:57:10.536538",
-  "seconds": 608,
+  "seq": 2431,
+  "started": "2027-01-01 13:02:02.158964",
+  "finished": "2027-01-01 13:07:43.886693",
+  "seconds": 341,
   "status": "RATE_LIMITED",
-  "note": "api requests 52 ok 28 rate-limited 24 skipped 1 (budget 0) failed 5 \u00b7 errors 0 \u00b7 messages 0",
+  "note": "api requests 18 ok 7 rate-limited 11 skipped 11 (budget 0) failed 2 \u00b7 errors 3 \u00b7 messages 0",
   "api": {
-   "calls": 52,
-   "ok": 28,
-   "rate_limited": 24,
-   "skipped": 1,
+   "calls": 18,
+   "ok": 7,
+   "rate_limited": 11,
+   "skipped": 11,
    "deadline_skips": 0,
-   "failed": 5,
-   "mem_hits": 3,
-   "disk_hits": 21
+   "failed": 2,
+   "mem_hits": 5,
+   "disk_hits": 26
   },
-  "errors": 0,
+  "errors": 3,
   "messages": 0
  },
  "paper": {
@@ -23179,54 +23179,71 @@
      "signal|COPPER|2026-12-31 13:00:00",
      "rejected|COPPER|2026-12-31 13:00:00"
     ]
+   },
+   "RB_MCX_4h_MACD0_BUY": {
+    "signal": 2,
+    "rejected": {
+     "daily trend not up": 2
+    },
+    "shadow": 0,
+    "sent": 0,
+    "data": 0,
+    "early": 0,
+    "setup": 0,
+    "triggered": 0,
+    "keys": [
+     "signal|CRUDEOIL|2027-01-01 09:00:00",
+     "rejected|CRUDEOIL|2027-01-01 09:00:00",
+     "signal|SILVER|2027-01-01 09:00:00",
+     "rejected|SILVER|2027-01-01 09:00:00"
+    ]
+   },
+   "RB_MCX_2h_EMA921_BUY": {
+    "signal": 1,
+    "rejected": {
+     "daily trend not up": 1
+    },
+    "shadow": 0,
+    "sent": 0,
+    "data": 0,
+    "early": 0,
+    "setup": 0,
+    "triggered": 0,
+    "keys": [
+     "signal|GOLD|2027-01-01 11:00:00",
+     "rejected|GOLD|2027-01-01 11:00:00"
+    ]
+   },
+   "MCX data": {
+    "signal": 0,
+    "rejected": {},
+    "shadow": 0,
+    "sent": 0,
+    "data": 2,
+    "early": 0,
+    "setup": 0,
+    "triggered": 0,
+    "keys": [
+     "data|COPPER|1h|2027-01-01 13",
+     "data|ALUMINIUM|1h|2027-01-01 13"
+    ]
+   },
+   "INDEX data": {
+    "signal": 0,
+    "rejected": {},
+    "shadow": 0,
+    "sent": 0,
+    "data": 1,
+    "early": 0,
+    "setup": 0,
+    "triggered": 0,
+    "keys": [
+     "data|BANKNIFTY|15m|2027-01-01 13"
+    ]
    }
   }
  },
  "rulebook_seen": [
-  "RB_STK_1d_RSI80_BUY|SRF|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_TD9P_SELL|SRF|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_TD9_SELL|SRF|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_WPR20_SELL|SRF|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_STOCH80_SELL|SRF|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_FISHER_SELL|SRF|2026-12-29 09:15:00",
-  "RB_STK_1d_RSI80_BUY|SOLARINDS|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_TD9P_SELL|SOLARINDS|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_TD9_SELL|SOLARINDS|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_WPR20_SELL|SOLARINDS|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_STOCH80_SELL|SOLARINDS|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_FISHER_SELL|SOLARINDS|2026-12-29 09:15:00",
-  "RB_STK_1d_RSI80_BUY|SHRIRAMFIN|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_TD9P_SELL|SHRIRAMFIN|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_TD9_SELL|SHRIRAMFIN|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_WPR20_SELL|SHRIRAMFIN|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_STOCH80_SELL|SHRIRAMFIN|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_FISHER_SELL|SHRIRAMFIN|2026-12-29 09:15:00",
-  "RB_STK_1d_RSI80_BUY|LICI|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_TD9P_SELL|LICI|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_TD9_SELL|LICI|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_WPR20_SELL|LICI|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_STOCH80_SELL|LICI|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_FISHER_SELL|LICI|2026-12-29 09:15:00",
-  "RB_STK_1d_RSI80_BUY|RVNL|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_TD9P_SELL|RVNL|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_TD9_SELL|RVNL|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_WPR20_SELL|RVNL|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_STOCH80_SELL|RVNL|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_FISHER_SELL|RVNL|2026-12-29 09:15:00",
-  "RB_STK_1d_RSI80_BUY|POWERINDIA|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_TD9P_SELL|POWERINDIA|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_TD9_SELL|POWERINDIA|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_WPR20_SELL|POWERINDIA|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_STOCH80_SELL|POWERINDIA|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_FISHER_SELL|POWERINDIA|2026-12-29 09:15:00",
-  "RB_STK_1d_RSI80_BUY|PHOENIXLTD|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_TD9P_SELL|PHOENIXLTD|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_TD9_SELL|PHOENIXLTD|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_WPR20_SELL|PHOENIXLTD|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_STOCH80_SELL|PHOENIXLTD|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_FISHER_SELL|PHOENIXLTD|2026-12-29 09:15:00",
-  "RB_STK_1d_RSI80_BUY|PAYTM|2026-12-29 09:15:00",
-  "RB_STK_1d_REV_TD9P_SELL|PAYTM|2026-12-29 09:15:00",
   "RB_STK_1d_REV_TD9_SELL|PAYTM|2026-12-29 09:15:00",
   "RB_STK_1d_REV_WPR20_SELL|PAYTM|2026-12-29 09:15:00",
   "RB_STK_1d_REV_STOCH80_SELL|PAYTM|2026-12-29 09:15:00",
@@ -26182,7 +26199,51 @@
   "RB_MCX_1d_RETEST_BUY|COPPER|2026-12-31 13:00:00",
   "RB_MCX_1d_BO55_BUY|COPPER|2026-12-31 13:00:00",
   "RB_MCX_1d_RSIX_BUY|COPPER|2026-12-31 13:00:00",
-  "RB_MCX_1d_BO10_COPPER_BUY|COPPER|2026-12-31 13:00:00"
+  "RB_MCX_1d_BO10_COPPER_BUY|COPPER|2026-12-31 13:00:00",
+  "RB_MCX_4h_EMA1348_BUY|CRUDEOIL|2027-01-01 09:00:00",
+  "RB_MCX_4h_MACD0_BUY|CRUDEOIL|2027-01-01 09:00:00",
+  "RB_MCX_2h_MOMO_BUY|CRUDEOIL|2027-01-01 11:00:00",
+  "RB_MCX_2h_EMA921_BUY|CRUDEOIL|2027-01-01 11:00:00",
+  "RB_MCX_4h_EMA921_SELL|CRUDEOIL|2027-01-01 09:00:00",
+  "RB_MCX_1h_MACD_SELL_PDL|CRUDEOIL|2027-01-01 12:00:00",
+  "RB_MCX_4h_BO20_SELL_SB|CRUDEOIL|2027-01-01 09:00:00",
+  "RB_MCX_1h_MACD_BUY|CRUDEOIL|2027-01-01 12:00:00",
+  "RB_MCX_1h_OIBO_BUY_EXP|CRUDEOIL|2027-01-01 12:00:00",
+  "RB_MCX_1h_OIBO_SELL_EXP|CRUDEOIL|2027-01-01 12:00:00",
+  "RB_MCX_4h_EMA1348_BUY|NATURALGAS|2027-01-01 09:00:00",
+  "RB_MCX_4h_MACD0_BUY|NATURALGAS|2027-01-01 09:00:00",
+  "RB_MCX_2h_MOMO_BUY|NATURALGAS|2027-01-01 11:00:00",
+  "RB_MCX_2h_EMA921_BUY|NATURALGAS|2027-01-01 11:00:00",
+  "RB_MCX_1h_MACD_BUY|NATURALGAS|2027-01-01 12:00:00",
+  "RB_MCX_1h_OIBO_BUY_EXP|NATURALGAS|2027-01-01 12:00:00",
+  "RB_MCX_1h_OIBO_SELL_EXP|NATURALGAS|2027-01-01 12:00:00",
+  "RB_MCX_4h_EMA1348_BUY|GOLD|2027-01-01 09:00:00",
+  "RB_MCX_4h_MACD0_BUY|GOLD|2027-01-01 09:00:00",
+  "RB_MCX_2h_MOMO_BUY|GOLD|2027-01-01 11:00:00",
+  "RB_MCX_2h_EMA921_BUY|GOLD|2027-01-01 11:00:00",
+  "RB_MCX_4h_EMA921_SELL|GOLD|2027-01-01 09:00:00",
+  "RB_MCX_1h_MACD_SELL_PDL|GOLD|2027-01-01 12:00:00",
+  "RB_MCX_4h_BO20_SELL_SB|GOLD|2027-01-01 09:00:00",
+  "RB_MCX_1h_MACD_BUY|GOLD|2027-01-01 12:00:00",
+  "RB_MCX_1h_OIBO_BUY_EXP|GOLD|2027-01-01 12:00:00",
+  "RB_MCX_1h_OIBO_SELL_EXP|GOLD|2027-01-01 12:00:00",
+  "RB_MCX_4h_BO10_GOLD_BUY|GOLD|2027-01-01 09:00:00",
+  "RB_MCX_4h_EMA1348_BUY|SILVER|2027-01-01 09:00:00",
+  "RB_MCX_4h_MACD0_BUY|SILVER|2027-01-01 09:00:00",
+  "RB_MCX_2h_MOMO_BUY|SILVER|2027-01-01 11:00:00",
+  "RB_MCX_2h_EMA921_BUY|SILVER|2027-01-01 11:00:00",
+  "RB_MCX_4h_EMA921_SELL|SILVER|2027-01-01 09:00:00",
+  "RB_MCX_1h_MACD_SELL_PDL|SILVER|2027-01-01 12:00:00",
+  "RB_MCX_4h_BO20_SELL_SB|SILVER|2027-01-01 09:00:00",
+  "RB_MCX_1h_MACD_BUY|SILVER|2027-01-01 12:00:00",
+  "RB_MCX_1h_OIBO_BUY_EXP|SILVER|2027-01-01 12:00:00",
+  "RB_MCX_1h_OIBO_SELL_EXP|SILVER|2027-01-01 12:00:00",
+  "RB_MCX_2h_MOMO_BUY|ZINC|2027-01-01 11:00:00",
+  "RB_MCX_2h_EMA921_BUY|ZINC|2027-01-01 11:00:00",
+  "RB_MCX_1h_MACD_SELL_PDL|ZINC|2027-01-01 12:00:00",
+  "RB_MCX_1h_MACD_BUY|ZINC|2027-01-01 12:00:00",
+  "RB_MCX_1h_OIBO_BUY_EXP|ZINC|2027-01-01 12:00:00",
+  "RB_MCX_1h_OIBO_SELL_EXP|ZINC|2027-01-01 12:00:00"
  ],
  "mcxdtc": {
   "open": [],
@@ -27616,7 +27677,7 @@
    ],
    "2027-01-01": [
     "CRUDEOIL19JAN27FUT",
-    709900.0
+    710300.0
    ]
   },
   "NATURALGAS": {
@@ -27642,7 +27703,7 @@
    ],
    "2027-01-01": [
     "NATURALGAS25JAN27FUT",
-    53973750.0
+    54010000.0
    ]
   },
   "GOLD": {
@@ -27668,7 +27729,7 @@
    ],
    "2027-01-01": [
     "GOLD05FEB27FUT",
-    12299.0
+    12296.0
    ]
   },
   "SILVER": {
@@ -27694,7 +27755,7 @@
    ],
    "2027-01-01": [
     "SILVER05MAR27FUT",
-    527400.0
+    527520.0
    ]
   },
   "COPPER": {
@@ -27720,7 +27781,7 @@
    ],
    "2027-01-01": [
     "COPPER29JAN27FUT",
-    16602500.0
+    16607500.0
    ]
   },
   "ZINC": {
@@ -27746,7 +27807,7 @@
    ],
    "2027-01-01": [
     "ZINC29JAN27FUT",
-    11635.0
+    11625.0
    ]
   },
   "ALUMINIUM": {
@@ -30522,12 +30583,6 @@
  "health": {
   "api": [
    {
-    "t": "2027-01-01 11:47:02.050104",
-    "calls": 6,
-    "refused": 0,
-    "skipped": 0
-   },
-   {
     "t": "2027-01-01 12:02:02.203039",
     "calls": 7,
     "refused": 0,
@@ -30544,6 +30599,12 @@
     "calls": 52,
     "refused": 29,
     "skipped": 1
+   },
+   {
+    "t": "2027-01-01 13:02:02.158964",
+    "calls": 18,
+    "refused": 13,
+    "skipped": 11
    }
   ],
   "open": {
@@ -30552,10 +30613,16 @@
     "last": "2027-01-01 12:47:01.642445",
     "day": "2027-01-01",
     "sent_today": 1
+   },
+   "block12:15": {
+    "since": "2027-01-01 13:02:02.158964",
+    "last": "2027-01-01 13:02:02.158964",
+    "day": "2027-01-01",
+    "sent_today": 1
    }
   },
   "blocks": {},
-  "bad_runs": 0,
+  "bad_runs": 1,
   "slow_runs": 0,
   "ws_miss": 0,
   "hist_prefetch": {
