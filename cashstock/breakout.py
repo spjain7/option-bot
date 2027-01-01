@@ -318,9 +318,15 @@ def step(st, F, msgs):
                 done = (c, d, "time exit (250 sessions)"); break
             if np.isfinite(e50) and c < e50:
                 r["exit_next_open"] = True
-                msgs.append("\n".join([f"⚠️ SELL AT NEXT OPEN – {r['symbol']}  ·  cash positional (EXPERIMENTAL)",
-                                        f"Close {_f(c)} on {d:%d-%b} is below the 50-day EMA {_f(e50)}.",
-                                        f"Entry {_f(r['entry'])} · now {_pct(c, r['entry'])} · {inr((c - r['entry']) * QTY)} per {QTY} shares",
+                # 1-Jan-2027 owner: "what is the meaning of this alert" – it is the EXIT of our earlier BUY, not a new short
+                msgs.append("\n".join([f"🔔 EXIT YOUR BUY – {r['symbol']} · sell at tomorrow's open",
+                                        f"(cash positional, EXPERIMENTAL – closes the BUY sent on {pd.Timestamp(r['entry_day']):%d-%b} at {_f(r['entry'])})",
+                                        "",
+                                        f"Why: it closed at {_f(c)} on {d:%d-%b}, below its 50-day average ({_f(e50)}) – the up-trend has weakened, "
+                                        "and this strategy's rule is to get out at the next open.",
+                                        f"Result so far: {_pct(c, r['entry'])} · {inr((c - r['entry']) * QTY)} per {QTY} shares "
+                                        f"({'profit – book it' if c > r['entry'] else 'loss – exit to limit it'})",
+                                        "Only for those who bought on that call. This is NOT a short-sell call.",
                                         WARN]))
         if done:
             px, d, why = done
