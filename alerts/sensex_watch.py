@@ -141,10 +141,14 @@ def option_pick(side, chain, b, now):
     s = 1 if side == "CE" else -1
     atr, px = b["atr"], b["px"]
     wall = chain["ce_wall"] if s > 0 else chain["pe_wall"]
-    move = 0.4 * atr
+    # 1-Jan-2027 owner: "regular stop loss hit – improve". The 0.2-ATR stop sat inside normal intraday noise: replaying
+    # the watcher's price checks on 60 days of 5-min NIFTY/BANKNIFTY/SENSEX, 42 % of calls hit that stop (37 % won);
+    # a 0.35-ATR stop with a 0.7-ATR target: 30 % stops, 46 % won, same or better total R. Indices only (tested there).
+    wide = NAME in ("NIFTY", "BANKNIFTY", "SENSEX")
+    move = (0.7 if wide else 0.4) * atr
     if wall and s * (wall - (px - b.get("basis", 0.0))) >= 0.15 * atr:  # wall is a strike = underlying terms
         move = min(move, s * (wall - (px - b.get("basis", 0.0))))                                # stop the target at the OI wall if it is closer
-    tgt, stop = px + s * move, px - s * max(0.2 * atr, STEP / 2)        # futures levels
+    tgt, stop = px + s * move, px - s * max((0.35 if wide else 0.2) * atr, STEP / 2)   # futures levels
     bs = b.get("basis", 0.0)                                             # futures - underlying
     t = chain["rows"]; t = t[(t.typ == side) & (t.ltp > 0)]
     best = None
@@ -324,7 +328,7 @@ def quality(b, chain, und, now, st):
     if b["parts"].get("60m trend") == -s:
         why.append("1h trend against it")
     wall = chain and (chain["ce_wall"] if s > 0 else chain["pe_wall"])
-    if wall and 0 <= s * (wall - und) < 0.3 * b["atr"]:
+    if wall and 0 <= s * (wall - und) < (0.35 if NAME in ("NIFTY", "BANKNIFTY", "SENSEX") else 0.3) * b["atr"]:   # room >= the stop
         why.append(f"{wall:,.0f} wall only {abs(wall - und):,.0f} pts away")
     if hm < NEW_FROM[0] * 60 + NEW_FROM[1]:
         why.append(f"no calls before {NEW_FROM[0]:02d}:{NEW_FROM[1]:02d}")
