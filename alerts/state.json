@@ -883,37 +883,37 @@
    "ltp": 288.05
   },
   "GOLD05FEB27FUT": {
-   "time": "2027-01-01 17:17:01.779850",
+   "time": "2027-01-01 17:32:02.238876",
    "oi": 12283.0,
    "ltp": 124590.0
   },
   "SILVER05MAR27FUT": {
-   "time": "2027-01-01 17:17:01.779850",
+   "time": "2027-01-01 17:32:02.238876",
    "oi": 525990.0,
    "ltp": 150614.0
   },
   "CRUDEOIL19JAN27FUT": {
-   "time": "2027-01-01 17:17:01.779850",
+   "time": "2027-01-01 17:32:02.238876",
    "oi": 727000.0,
    "ltp": 7615.0
   },
   "NATURALGAS25JAN27FUT": {
-   "time": "2027-01-01 17:17:01.779850",
+   "time": "2027-01-01 17:32:02.238876",
    "oi": 52961250.0,
    "ltp": 254.7
   },
   "COPPER29JAN27FUT": {
-   "time": "2027-01-01 17:17:01.779850",
+   "time": "2027-01-01 17:32:02.238876",
    "oi": 16322500.0,
    "ltp": 1214.5
   },
   "ZINC29JAN27FUT": {
-   "time": "2027-01-01 17:17:01.779850",
+   "time": "2027-01-01 17:32:02.238876",
    "oi": 11555.0,
    "ltp": 368.6
   },
   "ALUMINIUM29JAN27FUT": {
-   "time": "2027-01-01 17:17:01.779850",
+   "time": "2027-01-01 17:32:02.238876",
    "oi": 22985.0,
    "ltp": 265.9
   },
@@ -2148,7 +2148,7 @@
     "HBLENGINE": 1,
     "161NSETEST": 2,
     "041NSETEST": 1,
-    "031NSETEST": 1
+    "031NSETEST": 2
    }
   }
  },
@@ -8514,7 +8514,7 @@
    "uhi": 278.2,
    "ulo": 263.4,
    "ulast": 265.9,
-   "uat": "2027-01-01 17:17:01.779850",
+   "uat": "2027-01-01 17:32:02.238876",
    "best_px": 263.4,
    "worst_px": 279.75,
    "mfe_R": 1.185,
@@ -8584,7 +8584,7 @@
    "uhi": 372.3,
    "ulo": 362.1,
    "ulast": 368.6,
-   "uat": "2027-01-01 17:17:01.779850",
+   "uat": "2027-01-01 17:32:02.238876",
    "best_px": 372.3,
    "worst_px": 359.0,
    "mfe_R": 0.51,
@@ -17806,13 +17806,16 @@
     "RECLTD",
     "RELIANCE",
     "161NSETEST",
-    "041NSETEST"
+    "041NSETEST",
+    "031NSETEST",
+    "081NSETEST"
    ],
    "sent": 0,
    "defer": {
     "AMBUJACEM": 1,
     "161NSETEST": 2,
-    "031NSETEST": 1
+    "031NSETEST": 1,
+    "101NSETEST": 1
    }
   }
  },
@@ -18011,24 +18014,24 @@
   "n": 4
  },
  "scan": {
-  "seq": 2446,
-  "started": "2027-01-01 17:17:01.779850",
-  "finished": "2027-01-01 17:19:19.219289",
-  "seconds": 137,
+  "seq": 2447,
+  "started": "2027-01-01 17:32:02.238876",
+  "finished": "2027-01-01 17:33:22.686018",
+  "seconds": 80,
   "status": "SUCCESS",
-  "note": "api requests 31 ok 18 rate-limited 5 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 0",
+  "note": "api requests 20 ok 15 rate-limited 3 skipped 0 (budget 0) failed 0 \u00b7 errors 0 \u00b7 messages 1",
   "api": {
-   "calls": 31,
-   "ok": 18,
-   "rate_limited": 5,
+   "calls": 20,
+   "ok": 15,
+   "rate_limited": 3,
    "skipped": 0,
    "deadline_skips": 0,
    "failed": 0,
-   "mem_hits": 8,
+   "mem_hits": 6,
    "disk_hits": 15
   },
   "errors": 0,
-  "messages": 0
+  "messages": 1
  },
  "paper": {
   "E_BUY_v1": {
@@ -27025,7 +27028,8 @@
  "feed": {
   "MCX": {
    "day": "2027-01-01",
-   "dead_scans": 1
+   "dead_scans": 2,
+   "warned": "2027-01-01 17:32:02.238876"
   },
   "NFO": {
    "day": "2027-01-01",
@@ -30858,6 +30862,12 @@
     "t": "2027-01-01 17:17:01.779850",
     "calls": 31,
     "refused": 5,
+    "skipped": 0
+   },
+   {
+    "t": "2027-01-01 17:32:02.238876",
+    "calls": 20,
+    "refused": 3,
     "skipped": 0
    }
   ],
